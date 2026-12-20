@@ -254,6 +254,34 @@ html.navc nav{background:color-mix(in srgb,var(--nav) 55%,transparent)}
 .hnum.todo{background:#555;opacity:.85}
 .leaflet-container{cursor:default}
 
+.mtt{display:flex;flex-direction:column;align-items:center;min-width:0}#mSub{color:#d6e4da;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}#mSub[hidden]{display:none}
+.jfab{top:calc(70px + env(safe-area-inset-top));background:var(--acc);border-color:var(--acc);color:#1a0d04;width:52px;height:52px;box-shadow:0 6px 18px #0007}
+.jfab:not([hidden])~#mMe{top:calc(132px + env(safe-area-inset-top))}
+.mfab[hidden]{display:none}
+.rfoot{left:0;right:0;bottom:0;border-radius:24px 24px 0 0;padding:12px 14px calc(8px + env(safe-area-inset-bottom));max-height:62vh;overflow:auto;gap:8px}
+.rhole{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.rh{font:600 16px var(--fb);color:#d6e4da}.rh b{font:700 30px var(--fh);color:#fff;margin-left:4px}
+.rft{color:#d6e4da}.rft b{font:700 30px var(--fh);color:#fff}
+.rpar{border:1.5px solid #ffb27f;color:#ffb27f;border-radius:99px;padding:2px 10px;font-weight:700;align-self:center}
+.rtools{margin-left:auto;display:flex;gap:6px;align-self:center}
+.rnote{background:rgb(255 59 48/.18);border:1px solid rgb(255 59 48/.45);border-radius:12px;padding:8px 10px;font-size:14px}.rnote[hidden]{display:none}
+.rdist{font-size:15px;color:#fff;font-weight:600;text-align:center}
+.rfoot .scr{border-top:1px solid rgb(255 255 255/.15);color:#fff}.rfoot .scr .tot{color:#c9d8ce}.rfoot .scr .sc-u{color:#5ee08f}.rfoot .scr .sc-o{color:#ffb27f}
+.rfoot .qty .b{background:var(--acc);color:#1a0d04;border-color:var(--acc);border-radius:50%;width:44px;min-height:44px;padding:0;font-size:22px;font-weight:700}
+.rfoot .qty .b:disabled{opacity:.35}.rfoot .qty output{color:#fff;font:700 24px var(--fh);min-width:44px;text-align:center}
+.radd{gap:8px;flex-wrap:nowrap}.radd input{flex:1;min-width:0;min-height:36px;padding:4px 10px}.radd [hidden]{display:none}
+.rtabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;border-top:1px solid rgb(255 255 255/.15);padding-top:6px;margin:0 -6px}.rtabs::-webkit-scrollbar{display:none}
+.rtabs button{flex:none;min-width:46px;padding:8px 6px 10px;background:none;border:0;color:#c9d8ce;font:700 18px var(--fh);border-bottom:3px solid transparent;cursor:pointer}
+.rtabs button.done{color:#fff}.rtabs button[aria-current=true]{color:#fff;border-bottom-color:var(--acc)}
+.jsheet{position:fixed;left:0;right:0;bottom:0;z-index:60;max-height:85dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);border-radius:24px 24px 0 0;box-shadow:0 -10px 40px #0008;padding:12px 14px calc(12px + env(safe-area-inset-bottom));animation:scup .3s cubic-bezier(.2,.9,.25,1.1)}
+.jsheet[hidden]{display:none}.jhead{justify-content:space-between;flex-wrap:nowrap;margin-bottom:8px}.jhead b{font:700 22px var(--fh)}
+#jBody{overflow:auto;flex:1;min-height:0}
+#jBody .composer{position:sticky;bottom:0;left:auto;transform:none;width:auto;margin-top:8px}
+#jBody .chat{min-height:0!important}
+.resume{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 66px);z-index:15;display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:99px;border:1px solid rgb(255 255 255/.4);background:color-mix(in srgb,var(--pine) 82%,transparent);color:#fff;font:700 14px var(--fb);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 6px 20px #0005;cursor:pointer}
+.resume[hidden]{display:none}.rdot{width:9px;height:9px;border-radius:50%;background:#ff3b30;animation:rp 1.4s infinite}
+@keyframes rp{50%{opacity:.3}}
+#cardSheet{z-index:70}
+
 .gps .row{flex-wrap:wrap}
 .keyrow{display:flex;gap:8px;flex-wrap:nowrap}
 </style>
@@ -463,10 +491,11 @@ html.navc nav{background:color-mix(in srgb,var(--nav) 55%,transparent)}
 <div id="mapv" hidden role="dialog" aria-label="Hole map">
 <div id="mapwrap"><div id="map"></div></div>
 <div class="mbar">
-<button class="b s" id="mClose">Close</button>
-<div class="mtitle"><button class="mnav" id="mPrev" aria-label="Previous hole">‹</button><h3 id="mTitle">Hole</h3><button class="mnav" id="mNext" aria-label="Next hole">›</button></div>
-<button class="b s" id="mCourse">All holes</button>
+<button class="b s" id="mClose">Close</button><button class="b s" id="mMin" hidden aria-label="Minimize round">⌄ Hide</button>
+<div class="mtitle"><button class="mnav" id="mPrev" aria-label="Previous hole">‹</button><div class="mtt"><h3 id="mTitle">Hole</h3><span id="mSub" hidden></span></div><button class="mnav" id="mNext" aria-label="Next hole">›</button></div>
+<button class="b s" id="mCourse">All holes</button><button class="b s" id="mEnd" hidden>End round</button>
 </div>
+<button class="mfab jfab" id="mJarvis" hidden aria-label="Ask Jarvis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg></button>
 <button class="mfab" id="mMe" aria-label="Center on me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg></button>
 
 <div class="mfoot alt" id="mFootSetup" hidden>
@@ -489,12 +518,26 @@ html.navc nav{background:color-mix(in srgb,var(--nav) 55%,transparent)}
 <div class="row"><button class="b" id="dFinish" hidden>Finish this line</button><button class="b lite" id="dUndo">Undo</button><button class="b lite" id="dClear">Clear drawings</button><button class="b pp" id="dDone">Done</button></div>
 </div>
 
+<div class="mfoot alt rfoot" id="mFootRound" hidden>
+<div class="rhole"><span class="rh">Hole <b id="rNum">1</b></span><span class="rft"><b id="rFt">—</b> ft</span><span class="rpar" id="rPar">Par —</span><span class="rtools"><button class="b s" id="rFollow" aria-pressed="false">Follow</button><button class="b s" id="rEdit">Edit map</button></span></div>
+<div class="rnote" id="rNote" hidden></div>
+<div class="rdist" id="rDist"></div>
+<button class="b pp" id="rMapIt" hidden>Map this hole</button>
+<div id="rRows"></div>
+<div class="row radd"><button class="b s" id="rAddB">+ Add player</button><input id="rName" maxlength="20" placeholder="Name" hidden><button class="b s" id="rAddGo" hidden>Add</button><button class="b s" id="rCard">Full card</button></div>
+<div class="rtabs" id="rTabs"></div>
+</div>
 <div class="mfoot alt" id="mFootCourse" hidden>
 <div class="big2" id="cHead">Course map</div>
 <div class="mmsg" id="cMsg">Tap a hole number to open that hole.</div>
 <div class="row"><button class="b pp" id="cNextUn">Map the next hole</button></div>
 </div>
 </div>
+<div class="jsheet" id="jSheet" hidden role="dialog" aria-label="Jarvis">
+<div class="row jhead"><b id="jTitle">Jarvis</b><span class="row" style="gap:6px"><button class="b s" id="jWx">Check weather</button><button class="b s p" id="jClose">Done</button></span></div>
+<div id="jBody"></div>
+</div>
+<button class="resume" id="resumeBar" hidden><span class="rdot"></span><span id="resumeT">Resume round</span></button>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -611,7 +654,7 @@ function drawGrid(){const c=course(),n=c?c.holes.length:1,P=players();let hd='<t
 for(let i=1;i<=n;i++){hd+=`<th>${i}</th>`;pr+=`<td>${parOf(i)||'–'}</td>`}hd+='<th>Tot</th><th>±</th>';pr+=`<td>${c?c.holes.reduce((a,x)=>a+(+x.par||0),0)||'–':'–'}</td><td></td>`;
 const rows=P.map(pl=>{let r=`<td>${esc(pl.name)}</td>`;for(let i=1;i<=n;i++){const x=getSc(pl.id,i),p=parOf(i);r+=`<td class="${i===S.round.hole?'cur ':''}${x&&p?(x<p?'b2':x>p?'bo':''):''}">${x||''}</td>`}const T=totals(pl.id);return`<tr>${r}<td><b>${T.t||''}</b></td><td>${T.k?vpTxt(T.vp):''}</td></tr>`}).join('');
 $('scGrid').innerHTML=`<div class="scgrid"><table><thead><tr>${hd}</tr></thead><tbody><tr class="mute">${pr}</tr>${rows}</tbody></table></div>`}
-async function startRound(){if(typeof openMapView==='function'){await openMapView('hole');openCard()}else{$('holeSheet').hidden=false;openCard()}}
+async function startRound(){if(typeof startPhoneRound==='function'){startPhoneRound();return}if(typeof openMapView==='function'){await openMapView('hole');openCard()}else{$('holeSheet').hidden=false;openCard()}}
 function openCard(){scEdit=false;$('cardSheet').hidden=false;drawCard()}
 function cardGo(d){const c=course();if(!c)return;const from=S.round.hole,to=((from-1+d+c.holes.length)%c.holes.length)+1;
 if(d>0&&typeof holeQuip==='function')holeQuip(getSc('me',from),parOf(from));
@@ -1069,7 +1112,7 @@ const BAS_SVG='<svg viewBox="0 0 36 36" width="36" height="36"><circle cx="18" c
 const MANDO_SVG='<svg viewBox="0 0 28 28" width="28" height="28"><circle cx="14" cy="14" r="12" fill="#f5c400" stroke="#fff" stroke-width="2.5"/><text x="14" y="19" text-anchor="middle" font-size="13" font-weight="700" fill="#1a1a1a" font-family="Barlow,sans-serif">M</text></svg>';
 const meSvg=()=>`<svg viewBox="0 0 64 64" width="64" height="64">${heading!=null?`<path d="M32 32L19 3A32 32 0 0 1 45 3Z" fill="rgb(47 139 255/.4)" transform="rotate(${Math.round(heading)} 32 32)"/>`:''}<circle cx="32" cy="32" r="8" fill="#2f8bff" stroke="#fff" stroke-width="3"/></svg>`;
 /* rotation: hole view puts the tee at the bottom and the basket at the top, like a scorecard */
-function rotDeg(){const h=curHole();if(headUp&&heading!=null)return heading;if(mode==='hole'&&panel==='hole'&&h.tee&&h.basket)return brg(h.tee,h.basket);return 0}
+function rotDeg(){const h=curHole();if(headUp&&heading!=null)return heading;if(mode==='hole'&&(panel==='hole'||panel==='round')&&h.tee&&h.basket)return brg(h.tee,h.basket);return 0}
 const vw=()=>$('mapv').clientWidth||innerWidth,vh=()=>$('mapv').clientHeight||innerHeight;
 function sizeWrap(){const w=$('mapwrap'),W=vw(),H=vh(),d=Math.ceil(Math.hypot(W,H)),rot=rotDeg()!==0||headUp;
 const [a,b]=rot?[d,d]:[W,H];if(w.style.width!==a+'px')Object.assign(w.style,{width:a+'px',height:b+'px',marginLeft:-a/2+'px',marginTop:-b/2+'px'});map?.invalidateSize({pan:false})}
@@ -1086,16 +1129,19 @@ z=Math.min(z,20);const pc=map.project(c,z),sy=(bot-top)/2,v={x:-sy*Math.sin(t),y
 map.setView(map.unproject(Lf.point(pc.x+v.x,pc.y+v.y),z),z,{animate:false})}
 function fitView(){if(!map)return;const c=course(),h=curHole();
 if(mode==='course'){const P=c?c.holes.flatMap(x=>[x.tee,x.basket]).filter(Boolean).map(ll):[];if(P.length)fitPts(P,0);else if(me)map.setView([me.lat,me.lon],17,{animate:false});else map.setView([39.5,-98.35],4,{animate:false});return}
-if(panel==='hole'&&!headUp&&h.tee&&h.basket){fitPts([h.tee,...(h.path||[]),h.basket].map(ll),brg(h.tee,h.basket));return}
+if((panel==='hole'||panel==='round')&&!headUp&&h.tee&&h.basket){fitPts([h.tee,...(h.path||[]),h.basket].map(ll),brg(h.tee,h.basket));return}
 if(panel==='draw'){const P=[h.tee,...(h.path||[]),h.basket,...(h.ob||[]).flatMap(o=>o.pts)].filter(Boolean).map(ll);if(P.length>1){fitPts(P,0);return}}
 const at=h.tee||h.basket||me;if(at)map.setView(ll(at),19,{animate:false});else if(!map._loaded)map.setView([39.5,-98.35],4,{animate:false})}
 /* panels */
-function showPanel(p){panel=p;['Setup','Nav','Draw','Course'].forEach(k=>$('mFoot'+k).hidden=true);
-$({setup:'mFootSetup',hole:'mFootNav',draw:'mFootDraw',course:'mFootCourse'}[p]).hidden=false;
+function showPanel(p){panel=p;['Setup','Nav','Draw','Course','Round'].forEach(k=>$('mFoot'+k).hidden=true);
+$({setup:'mFootSetup',hole:'mFootNav',draw:'mFootDraw',course:'mFootCourse',round:'mFootRound'}[p]).hidden=false;
 if(p!=='draw'){tool=null;draft=[];document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed','false'))}
-if(p!=='hole'&&headUp)setHead(false);if(p!=='setup')setTap(false);
+if(p!=='hole'&&p!=='round'&&headUp)setHead(false);if(p!=='setup')setTap(false);
 const c=course();$('mCourse').hidden=mode==='course'||!c;$('mPrev').hidden=$('mNext').hidden=mode==='course'||!c;
 $('mTitle').textContent=mode==='course'?c.name:c?`Hole #${S.round.hole}`:'This hole';
+const inR=!!S.round.active&&!!c;$('mClose').hidden=inR;$('mMin').hidden=$('mEnd').hidden=!inR;$('mJarvis').hidden=!inR;$('mSub').hidden=!inR;
+if(inR){$('mCourse').hidden=p!=='round';$('mPrev').hidden=$('mNext').hidden=p==='round';if(p==='round'){$('mTitle').textContent=c.name;$('mSub').textContent=c.layout||c.city||''}}
+if(p==='round')drawRound();
 if(p==='setup')drawSetup();sizeWrap();featKey='';fitView();drawMap();requestAnimationFrame(()=>{sizeWrap();fitView();drawMap()});setTimeout(()=>{sizeWrap();fitView()},400)}
 function drawSetup(){const h=curHole(),isTee=step==='tee';
 $('sStep').textContent=`Step ${isTee?1:2} of 2`;$('sHead').textContent=isTee?'Mark the tee pad':'Mark the basket';
@@ -1103,7 +1149,7 @@ $('sMsg').textContent=tapPlace?`Now tap the ${isTee?'tee pad':'basket'} on the s
 $('sGps').textContent='Use my spot';$('sBack').hidden=isTee;$('sSkip').hidden=!(isTee?h.tee:h.basket)}
 function setTap(on){tapPlace=on;$('sTap').setAttribute('aria-pressed',on);if(panel==='setup')drawSetup()}
 function afterMark(){const h=curHole();if(step==='tee'&&(!h.basket||remark)){step='basket';tapPlace=false;drawSetup();featKey='';drawMap();return}
-remark=false;Quip?.say?.(`Hole #${S.round.hole} mapped. ${h.dist} feet. Let's go.`);toast(`Hole mapped: ${h.dist} ft`);showPanel('hole')}
+remark=false;Quip?.say?.(`Hole #${S.round.hole} mapped. ${h.dist} feet. Let's go.`);toast(`Hole mapped: ${h.dist} ft`);showPanel(back())}
 $('sGps').onclick=async e=>{const b=e.currentTarget,k=step==='tee'?'tee':'basket';b.disabled=true;
 try{const p=await gpsAverage(acc=>b.textContent=`Locking GPS… ±${ft(acc)} ft`);setMark(k,p);toast(`${k==='tee'?'Tee':'Basket'} marked, accurate to about ${ft(p.acc)} ft`);afterMark()}catch(x){gpsErr(x)}
 b.disabled=false;b.textContent='Use my spot'};
@@ -1133,7 +1179,7 @@ $('dUndo').onclick=()=>{if(draft.length){draft.pop();$('dFinish').hidden=draft.l
 const h=holeObj(),k=tool==='path'?'path':tool==='mando'?'mandos':(tool==='ob'||tool==='zone')?'ob':(h.ob?.length?'ob':h.mandos?.length?'mandos':'path');if(h[k]?.length){h[k]=h[k].slice(0,-1);commit()}};
 $('dClear').onclick=e=>{const b=e.currentTarget;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to clear';setTimeout(()=>{b.dataset.sure='';b.textContent='Clear drawings'},3000);return}
 const h=holeObj();delete h.path;delete h.ob;delete h.mandos;draft=[];commit();b.dataset.sure='';b.textContent='Clear drawings';toast('Drawings cleared for this hole')};
-$('dDone').onclick=()=>{if(draft.length)finishDraft();showPanel('hole')};
+$('dDone').onclick=()=>{if(draft.length)finishDraft();showPanel(back())};
 $('mDraw').onclick=()=>showPanel('draw');
 $('mScore').onclick=()=>openCard();
 /* course overview */
@@ -1146,7 +1192,7 @@ if(!n)(h.path||[]).forEach(p=>Lf.circleMarker(ll(p),{radius:4,color:'#fff',weigh
 if(h.tee)Lf.marker(ll(h.tee),{icon:pin(TEE_SVG,n?26:34),interactive:false}).addTo(g);
 if(h.basket)Lf.marker(ll(h.basket),{icon:pin(BAS_SVG,n?24:36),interactive:false}).addTo(g);
 if(n&&(h.tee||h.basket)){const mk=Lf.marker(ll(h.tee||h.basket),{icon:NUM(n,h.tee&&h.basket),zIndexOffset:600}).addTo(g);mk.on('click',()=>goHole(n))}}
-function goHole(n){S.round.hole=n;saveRound();renderCaddy();openMapView('hole')}
+function goHole(n){S.round.hole=n;saveRound();renderCaddy();updResume();openMapView(S.round.active&&course()?'round':'hole')}
 function drawFeat(){if(!map)return;const c=course(),h=curHole();
 const key=JSON.stringify(mode==='course'?[mode,c?.id,c?.holes]:[mode,panel,c?.id,S.round.hole,h.tee,h.basket,h.path,h.ob,h.mandos,draft,tool]);if(key===featKey)return;featKey=key;
 feat?.remove();feat=Lf.layerGroup().addTo(map);
@@ -1162,9 +1208,9 @@ function drawMap(){if(!map||$('mapv').hidden)return;drawFeat();const h=curHole()
 const keep=(k,p,mk)=>{if(!p){lay[k]?.remove();delete lay[k];return}if(lay[k])lay[k].setLatLng(p);else lay[k]=mk(p).addTo(map)};
 const showMe=me;keep('acc',showMe&&[me.lat,me.lon],p=>Lf.circle(p,{radius:me.acc,color:'#2f8bff',weight:1,fillOpacity:.12,interactive:false}));if(lay.acc&&me)lay.acc.setRadius(me.acc);
 keep('me',showMe&&[me.lat,me.lon],p=>Lf.marker(p,{icon:pin(meSvg(),64),interactive:false,zIndexOffset:1000}));const el=lay.me?.getElement();if(el)el.innerHTML=meSvg();
-const toB=mode==='hole'&&panel==='hole'&&me&&h.basket;if(toB){const L=[[me.lat,me.lon],ll(h.basket)];if(lay.m2b)lay.m2b.setLatLngs(L);else lay.m2b=Lf.polyline(L,{color:'#ff6b1a',weight:3,opacity:.9,interactive:false}).addTo(map)}else{lay.m2b?.remove();delete lay.m2b}
+const toB=mode==='hole'&&(panel==='hole'||panel==='round')&&me&&h.basket;if(toB){const L=[[me.lat,me.lon],ll(h.basket)];if(lay.m2b)lay.m2b.setLatLngs(L);else lay.m2b=Lf.polyline(L,{color:'#ff6b1a',weight:3,opacity:.9,interactive:false}).addTo(map)}else{lay.m2b?.remove();delete lay.m2b}
 $('mapwrap').style.transform=rotDeg()?`rotate(${-rotDeg()}deg)`:'';drawFinder()}
-function drawFinder(){if(panel!=='hole')return;const h=curHole(),c=course(),t=h.basket,par=c?.holes[S.round.hole-1]?.par;let msg='';
+function drawFinder(){if(panel==='round'){drawRoundDist();return}if(panel!=='hole')return;const h=curHole(),c=course(),t=h.basket,par=c?.holes[S.round.hole-1]?.par;let msg='';
 $('mDist').innerHTML=`${h.dist||'—'} ft${par?` <small style="font-size:20px;opacity:.8">Par ${par}</small>`:''}`;
 if(!me)msg='Tee to basket. Finding you…';else{const d=Math.round(distFt(me,t)),b=brg(me,t),rel=b-(heading??rotDeg()),n=((rel%360)+540)%360-180;$('arrow').style.transform=`rotate(${rel}deg)`;
 msg=`You're ${d} ft from the basket. `+(heading==null?'':Math.abs(n)<12?'It is straight ahead.':`It is ${Math.round(Math.abs(n))}° to your ${n>0?'right':'left'}.`)+` GPS ±${ft(me.acc)} ft.`}
@@ -1182,16 +1228,53 @@ function addImagery(i){imgIdx=i;imgOk=0;imgBad=0;imgLayer?.remove();const [u,a,n
 imgLayer=Lf.tileLayer(u,{maxNativeZoom:nz,maxZoom:21,attribution:a,crossOrigin:false}).addTo(map);imgLayer.bringToBack();
 imgLayer.on('tileload',()=>{imgOk++});imgLayer.on('tileerror',()=>{imgBad++;if(!imgOk&&imgBad>=4&&imgIdx<IMG.length-1)addImagery(imgIdx+1);else if(!imgOk&&imgBad>=4)toast('Satellite photos could not load. Check your signal.')});
 clearTimeout(imgTimer);imgTimer=setTimeout(()=>{if(!imgOk&&imgIdx<IMG.length-1&&!$('mapv').hidden)addImagery(imgIdx+1)},6000)}
-async function openMapView(m){mode=m;$('mapv').hidden=false;document.body.style.overflow='hidden';startWatch();
+async function openMapView(m){const rd=m==='round';if(rd)m='hole';mode=m;$('mapv').hidden=false;document.body.style.overflow='hidden';startWatch();
 try{Lf=await loadLeaflet()}catch(e){toast('The map could not load. Check your connection.');return}
 if(!map){map=Lf.map('map',{zoomControl:false,maxZoom:21,zoomSnap:0,attributionControl:true});
 addImagery(0);
 map.on('click',e=>{const p={lat:+e.latlng.lat.toFixed(7),lon:+e.latlng.lng.toFixed(7)};
 if(panel==='setup'&&tapPlace){setMark(step==='tee'?'tee':'basket',p);toast((step==='tee'?'Tee':'Basket')+' placed');tapPlace=false;afterMark();return}
 if(panel==='draw'&&tool)drawTap(p)})}
-const h=curHole();try{if(m==='course')showPanel('course');else if(h.tee&&h.basket)showPanel('hole');else{step=h.tee?'basket':'tee';remark=false;showPanel('setup')}}catch(e){toast('Map problem: '+e.message);$('mFootSetup').hidden=false;panel='setup';drawSetup()}}
+const h=curHole();try{if(m==='course')showPanel('course');else if(rd)showPanel('round');else if(h.tee&&h.basket)showPanel('hole');else{step=h.tee?'basket':'tee';remark=false;showPanel('setup')}}catch(e){toast('Map problem: '+e.message);$('mFootSetup').hidden=false;panel='setup';drawSetup()}}
 $('openMap').onclick=()=>openMapView('hole');
 function openCourseMap(id){if(S.round.courseId!==id){S.round.courseId=id;S.round.hole=1;S.round.strokes={};S.round.mates={};saveRound();renderCaddy()}openMapView('course')}
+
+/* ---------- round screen ---------- */
+const back=()=>S.round.active&&course()?'round':'hole';
+function drawRound(){const c=course(),h=curHole(),i=S.round.hole,par=parOf(i),mapped=h.tee&&h.basket;
+$('rNum').textContent=i;$('rFt').textContent=h.dist||'—';$('rPar').textContent='Par '+(par||'—');
+const ob=(h.ob||[]).length,notes=[h.notes,ob?`${ob} OB ${ob>1?'zones':'zone'} drawn`:''].filter(Boolean).join(' · ');$('rNote').hidden=!notes;$('rNote').textContent=notes?'⚠ '+notes:'';
+$('rMapIt').hidden=!!mapped;$('rFollow').hidden=!mapped;$('rFollow').setAttribute('aria-pressed',headUp);
+$('rRows').innerHTML=players().map(pl=>{const n=getSc(pl.id),T=totals(pl.id);
+return`<div class="scr"><div><div class="nm">${esc(pl.name)}</div><div class="tot">${T.k?`${T.t} thru ${T.k} · <span class="${T.vp<0?'sc-u':T.vp>0?'sc-o':''}">${vpTxt(T.vp)}</span>`:'E (0)'}</div></div><span></span>
+<div class="row qty" style="gap:6px;flex-wrap:nowrap"><button class="b" data-sc="${esc(pl.id)}" data-d="-1" ${n?'':'disabled'} aria-label="One fewer for ${esc(pl.name)}">−</button><output>${n||'–'}</output><button class="b" data-sc="${esc(pl.id)}" data-d="1" aria-label="One more for ${esc(pl.name)}">+</button></div></div>`}).join('');
+const n=c.holes.length;$('rTabs').innerHTML=Array.from({length:n},(_,k)=>`<button data-h="${k+1}" class="${getSc('me',k+1)?'done':''}" aria-current="${k+1===i}">${k+1}</button>`).join('');
+$('rTabs').querySelector('[aria-current=true]')?.scrollIntoView({inline:'center',block:'nearest'});drawRoundDist()}
+function drawRoundDist(){const h=curHole();if(!(h.tee&&h.basket)){$('rDist').textContent='This hole is not mapped yet.';return}
+let t=`Tee to basket ${h.dist} ft`;if(me){t+=` · You ${Math.round(distFt(me,h.basket))} ft`}$('rDist').textContent=t}
+$('rRows').addEventListener('click',e=>{const b=e.target.closest('button[data-sc]');if(!b)return;const pid=b.dataset.sc,cur=getSc(pid),d=+b.dataset.d,par=parOf(S.round.hole);
+setSc(pid,cur===0&&d>0&&par?par:cur+d);drawRound();if(pid==='me')drawStrokes()});
+$('rTabs').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const to=+b.dataset.h,from=S.round.hole;if(to===from)return;if(to===from+1)holeQuip(getSc('me',from),parOf(from));goHole(to)});
+$('rAddB').onclick=()=>{$('rAddB').hidden=true;$('rName').hidden=$('rAddGo').hidden=false;$('rName').focus()};
+const addMate=()=>{const v=$('rName').value.trim();if(v){S.round.players=[...(S.round.players||[]),{id:uid(),name:v}];saveRound()}$('rName').value='';$('rName').hidden=$('rAddGo').hidden=true;$('rAddB').hidden=false;drawRound()};
+$('rAddGo').onclick=addMate;$('rName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addMate()}});
+$('rCard').onclick=()=>{openCard();$('scFull').click()};
+$('rMapIt').onclick=()=>{step=curHole().tee?'basket':'tee';remark=false;showPanel('setup')};
+$('rEdit').onclick=()=>{const h=curHole();if(h.tee&&h.basket)showPanel('hole');else $('rMapIt').click()};
+$('rFollow').onclick=()=>setHead(!headUp).then(()=>{$('rFollow').setAttribute('aria-pressed',headUp)});
+function updResume(){const c=course(),on=!!S.round.active&&!!c&&$('mapv').hidden;$('resumeBar').hidden=!on;if(on)$('resumeT').textContent=`Resume round · ${c.name} · Hole ${S.round.hole}`}
+function minimizeRound(){closeJarvis();setHead(false);$('mapv').hidden=true;document.body.style.overflow='';stopWatch();updResume();renderCaddy()}
+$('mMin').onclick=minimizeRound;
+$('resumeBar').onclick=()=>{$('resumeBar').hidden=true;openMapView('round')};
+$('mEnd').onclick=e=>{const b=e.currentTarget;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap to end';setTimeout(()=>{b.dataset.sure='';b.textContent='End round'},3000);return}
+b.dataset.sure='';b.textContent='End round';const T=totals('me');S.round.active=false;saveRound();minimizeRound();$('mClose').hidden=false;toast(T.k?`Round ended: ${T.t} through ${T.k} (${vpTxt(T.vp)}). Your card is saved.`:'Round ended.');if(T.k)Quip?.say?.(T.vp<0?`Great round! ${vpTxt(T.vp)}.`:`Round in the books. ${vpTxt(T.vp)}.`)};
+function startPhoneRound(){S.round.active=true;saveRound();openMapView('round')}
+/* Jarvis over the round: borrow the chat from the Caddy tab */
+let jMoved=null;
+function openJarvis(){if(jMoved)return;const ids=['chat','sugg','chF','aiNote'];jMoved=ids.map(id=>{const el=$(id);return[el,el.parentNode,el.nextSibling]});
+ids.forEach(id=>$('jBody').append($(id)));$('jTitle').textContent=caddyName();$('jSheet').hidden=false;drawChat();$('chat').lastElementChild?.scrollIntoView({block:'end'})}
+function closeJarvis(){if(!jMoved)return;jMoved.forEach(([el,par,nx])=>par.insertBefore(el,nx&&nx.parentNode===par?nx:null));jMoved=null;$('jSheet').hidden=true}
+$('mJarvis').onclick=openJarvis;$('jClose').onclick=closeJarvis;$('jWx').onclick=()=>liveWx(true);
 
 /* ---------- Jarvis says (header quips) ---------- */
 const Quip=(()=>{let last='',timer=0,hold=0;const el=$('quip'),sp=el.querySelector('span');
@@ -1235,6 +1318,7 @@ $('impGo').onclick=()=>{try{const d=JSON.parse($('impT').value);if(!Array.isArra
 const merge=(cur,inc)=>{const m=new Map(cur.map(x=>[x.id,x]));inc.forEach(x=>{const y={...x};delete y.kind;m.set(y.id,y)});return[...m.values()]};
 S.discs=merge(S.discs,d.discs);S.courses=merge(S.courses,d.courses);if(d.bags?.list?.length)S.bags=d.bags;if(d.profile){const p={...d.profile};delete p.kind;S.profile={...S.profile,...p}}
 lsSave();renderAll();$('impT').value='';$('impT').hidden=$('impGo').hidden=true;toast(`Loaded ${d.discs.length} discs and ${d.courses.length} courses`)}catch(e){toast('That backup text could not be read')}};
+updResume();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
