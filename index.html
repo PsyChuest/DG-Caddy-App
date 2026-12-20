@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DG Caddy</title>
+<meta name="theme-color" content="#12372a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DG Caddy">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f1,#0c1a14);--card:light-dark(#fff,#13261d);--ink:light-dark(#12231b,#e8efe9);--mute:light-dark(#5b6b62,#9db1a5);--pine:#12372a;--pine2:light-dark(#1d5240,#2a6b52);--acc:#ff6b1a;--line:light-dark(#dfe5dc,#24392e);--head:#e9f1ec;--tag:#2f6fd6;--ontag:#fff;--onacc:#1a0d04;--onpine2:#fff;--fh:"Barlow Condensed",Barlow,sans-serif;--fb:Barlow,system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--fb);overflow-x:clip}
+h1,h2,h3{font-family:var(--fh);line-height:1.05;margin:0}
+header{background:var(--pine);color:var(--head);padding:calc(10px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 10px calc(16px + env(safe-area-inset-left))}
+.wrap{max-width:1000px;margin:0 auto}
+header h1{font-size:28px;letter-spacing:.5px}
+header h1 b{color:var(--acc)}
+header .wrap{gap:12px}
+.quip{flex:1;min-width:0;display:flex;justify-content:flex-end;background:none;border:0;padding:0;color:var(--head);font:500 13px/1.3 var(--fb);text-align:right;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.quip span{display:inline-block;text-align:left;padding:5px 11px;border-radius:14px 14px 4px 14px;background:color-mix(in srgb,var(--head) 14%,transparent);opacity:.95;max-width:100%;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.quip span:empty{visibility:hidden}
+.quip.in span{animation:qin .5s cubic-bezier(.2,.9,.25,1.2)}
+.quip.out span{animation:qout .25s ease-in forwards}
+@keyframes qin{from{opacity:0;transform:translateY(8px) scale(.94)}to{opacity:.95;transform:none}}
+@keyframes qout{to{opacity:0;transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){.quip.in span,.quip.out span{animation:none}}
+header .wrap{display:flex;align-items:center}
+header p{margin:4px 0 14px;color:#b9cdc1;font-size:15px}
+nav{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));z-index:8;width:min(440px,calc(100% - 24px));transform:translateX(-50%);display:grid;grid-template-columns:repeat(4,1fr);padding:4px;border-radius:30px;background:linear-gradient(160deg,light-dark(rgb(255 255 255/.42),rgb(255 255 255/.12)),light-dark(rgb(255 255 255/.14),rgb(255 255 255/.03)));-webkit-backdrop-filter:blur(14px) saturate(2) brightness(1.06);backdrop-filter:blur(14px) saturate(2) brightness(1.06);border:1px solid light-dark(rgb(255 255 255/.7),rgb(255 255 255/.18));box-shadow:inset 0 1px 0 rgb(255 255 255/.75),inset 0 -1px 1px rgb(255 255 255/.18),inset 0 0 18px rgb(255 255 255/.1),0 10px 30px rgb(0 0 0/.22);transition:transform .38s cubic-bezier(.2,.9,.25,1.15),opacity .3s}
+nav.away{transform:translate(-50%,calc(100% + 24px + env(safe-area-inset-bottom)));opacity:0}
+nav button{border-radius:26px}
+nav button[aria-selected=true]{background:light-dark(rgb(255 255 255/.5),rgb(255 255 255/.12));box-shadow:inset 0 1px 0 rgb(255 255 255/.6)}
+nav button{background:none;border:0;color:var(--mute);font:600 11px var(--fb);display:flex;flex-direction:column;align-items:center;gap:3px;min-height:52px;padding:6px 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+nav svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s cubic-bezier(.3,1.6,.5,1)}
+nav button[aria-selected=true]{color:var(--ink)}
+nav button[aria-selected=true] svg{stroke-width:2.4;transform:scale(1.08)}
+nav button[aria-selected=true] svg :first-child{fill:var(--acc);stroke:var(--acc)}
+nav button:active svg{transform:scale(.88)}
+@media(prefers-reduced-motion:reduce){nav,nav svg{transition:none}}
+main{padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
+section[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+label{display:block;font-size:13px;color:var(--mute);font-weight:600}
+input,select,textarea{font:16px var(--fb);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px;width:100%}
+textarea{min-height:70px;resize:vertical}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.b{font:600 16px var(--fb);min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.p{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+button.s{min-height:36px;padding:6px 10px;font-size:14px}
+button:disabled{opacity:.55;cursor:default}
+.f{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr))}
+.mute{color:var(--mute);font-size:14px}
+.hole{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:16px;align-items:center}
+@media(max-width:560px){.hole{grid-template-columns:1fr}.hole svg{max-width:220px;margin:auto}}
+.big{font:700 clamp(40px,9vw,60px)/1 var(--fh)}
+.ctitle{font:700 22px var(--fh);border:0;background:none;padding:4px 26px 4px 0;width:auto;max-width:100%;min-width:0;color:var(--ink)}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.hnums{display:flex;align-items:baseline;gap:14px}
+.hn{display:flex;align-items:baseline;gap:4px;margin:0;font:600 15px var(--fb);color:var(--mute)}
+.hn input{width:3.4em;padding:2px 4px;font:700 30px/1.1 var(--fh);color:var(--ink);text-align:right;border:0;border-bottom:2px solid var(--line);border-radius:0;background:none;min-height:0}
+.hn.par input{width:1.6em;text-align:left}
+#comp[hidden]{display:none}.hn input::-webkit-inner-spin-button,.hn input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.hn input{-moz-appearance:textfield;appearance:textfield}
+.hn input:focus{border-bottom-color:var(--acc);outline:0}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px;margin-top:14px}.hgrid .strk{margin:0;flex-direction:column;align-items:flex-start;gap:8px}.strk.elev b{font:700 20px var(--fh)}
+.hnote{margin:12px 0 0;padding:10px 12px;border-radius:14px;border:1px solid var(--line);font-size:14px}
+#tName[readonly]{background:none;border-color:transparent;font-weight:700;padding-left:2px;cursor:default}
+.lnk{background:none;border:0;padding:0;color:var(--pine2);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+#hNum b{font-size:18px}
+.strk{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;padding:10px 12px;border-radius:14px;background:var(--bg)}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--line);font-size:14px;margin:2px 4px 2px 0}
+.wind{font-weight:600}
+.chat{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.msg{padding:12px 14px;border-radius:12px;white-space:pre-wrap;max-width:92%}
+.msg.u{align-self:flex-end;background:var(--pine2);color:var(--onpine2)}
+.msg.a{align-self:flex-start;background:var(--bg);border:1px solid var(--line)}
+.msg.a b{color:var(--acc)}
+.disc{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.disc:first-child{border-top:0}
+.dot{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 15px var(--fh);color:#fff}
+.fl{font:600 15px var(--fh);letter-spacing:.5px}
+.out{opacity:.5}
+.ov{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:12px;z-index:9}
+.ov[hidden]{display:none}
+.ov .card{width:min(640px,100%);max-height:92vh;overflow:auto;margin:0}
+.ht{width:100%;border-collapse:collapse;font-size:14px}
+.ht td,.ht th{padding:4px;border-bottom:1px solid var(--line);text-align:left}
+.ht input,.ht select{min-height:38px;padding:6px;font-size:16px}
+.scroll{overflow-x:auto}
+.toast{position:fixed;bottom:calc(92px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--pine);color:#fff;padding:10px 16px;border-radius:10px;z-index:10}
+.toast[hidden]{display:none}
+a{color:var(--acc)}
+.pick{display:grid;gap:10px;margin:12px 0}
+.opt{display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 14px;align-items:center;text-align:left;width:100%;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:16px var(--fb);cursor:pointer}
+.opt svg{grid-row:span 2;width:52px;height:52px;padding:12px;border-radius:14px;background:var(--pine2);stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.opt b{font:700 21px var(--fh)}
+.opt span{color:var(--mute);font-size:14px}
+.opt:hover{border-color:var(--acc)}
+.res{display:grid;gap:8px;margin-top:12px}
+.res .opt{grid-template-columns:44px minmax(0,1fr);padding:12px}
+.res .dot{grid-row:span 2}
+.snap img{width:100%;max-height:260px;object-fit:contain;border-radius:14px;background:var(--bg);margin-top:10px}
+.qty output{min-width:44px;text-align:center;font:700 22px var(--fh)}
+.qty .b{min-width:44px;min-height:44px}
+.dn{font:700 22px/1.1 var(--fh)}
+.stack{display:inline-block;margin-left:4px;padding:1px 8px;border-radius:99px;background:var(--tag);color:var(--ontag);font-size:13px;font-weight:600;white-space:nowrap}
+#discs .disc{grid-template-columns:44px minmax(0,1fr)}
+.ctl{grid-column:2;gap:8px}
+.ctl .b[data-ed]{margin-left:auto}
+.more{width:44px;min-height:36px;padding:0;display:grid;place-items:center;border-radius:99px}
+.more svg{width:20px;height:20px;fill:currentColor}
+.disc .qty output{min-width:28px;font-size:18px}
+.disc .qty .b{min-width:36px;min-height:36px;padding:0}
+.bagtabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none}
+.bagtabs::-webkit-scrollbar{display:none}
+.dsep{margin:16px 0 4px;font-size:14px;color:var(--mute);font-weight:600}
+.inb{font-size:13px;color:var(--pine2);font-weight:600}
+#dPlasS{width:100%}#dPlasS+input:not([hidden]){margin-top:6px}
+.dbags{gap:6px;flex-wrap:wrap}.dbags .chip{display:inline-flex;align-items:center;gap:6px;cursor:pointer}.dbags input{width:18px;min-height:18px;margin:0}
+.chip{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:8px 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px var(--fb);cursor:pointer}
+.chip[aria-selected=true]{background:var(--pine2);border-color:var(--pine2);color:var(--onpine2)}
+.chip svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.chip.add{border-style:dashed;color:var(--mute)}
+.phead{position:relative;display:flex;align-items:center;gap:16px;padding-top:30px}
+.medal{position:absolute;top:10px;right:12px;display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 6px;border-radius:99px;background:linear-gradient(160deg,#ffd27a,#e9a23b);color:#3b2400;font-size:14px;box-shadow:inset 0 1px 0 rgb(255 255 255/.6),0 1px 3px rgb(0 0 0/.15)}
+.medal svg{width:18px;height:18px;fill:none;stroke:#3b2400;stroke-width:1.8}
+.pname textarea{border:0;background:none;padding:2px 0;min-height:0;resize:none;font-size:15px;color:var(--mute);border-radius:0;border-bottom:1px dashed transparent}
+.pname textarea:hover,.pname textarea:focus{border-bottom-color:var(--line)}
+.av{position:relative;flex:none;width:84px;height:84px;border-radius:50%;border:3px solid var(--acc);background:var(--pine2);color:#fff;padding:0;cursor:pointer;overflow:visible;font:700 32px var(--fh)}
+.av img[hidden],.av span[hidden]{display:none}
+.av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.av i{position:absolute;right:-4px;bottom:-4px;width:30px;height:30px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center}
+.av i svg{width:16px;height:16px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round}
+.pname{display:grid;gap:2px;flex:1}
+.pname input{font:700 28px/1.1 var(--fh);border:0;background:none;padding:4px 0;min-height:0;border-bottom:1px dashed transparent;border-radius:0}
+.pname input:hover,.pname input:focus{border-bottom-color:var(--line)}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;margin-bottom:14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.seg button{min-height:40px;border:0;border-radius:10px;background:none;color:var(--mute);font:600 14px var(--fb);cursor:pointer;padding:6px 2px}
+.seg button[aria-selected=true]{background:var(--pine2);color:var(--onpine2)}
+.plist{margin:8px 0 0;padding-left:20px}.plist li{margin-bottom:8px}
+.danger{color:#c0392b;border-color:#c0392b}
+.tl{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;font-size:15px;padding:6px 0;border-top:1px solid var(--line)}
+.tl b{font:700 18px var(--fh)}
+.bars{display:grid;gap:6px;margin-top:10px}
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr) 54px;gap:8px;align-items:center;font-size:14px}
+.bar div{height:10px;border-radius:99px;background:var(--acc)}
+.cbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.cchip{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px var(--fb);cursor:pointer;width:auto;max-width:100%}
+.cchip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cchip svg{flex:none;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cchip.ic{width:38px;padding:0;justify-content:center}
+select.cchip{padding-right:28px}
+.sugg{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.sugg .b{min-height:38px;padding:6px 14px;font-size:15px;border-radius:99px}
+.sugg[hidden]{display:none}
+.composer{position:fixed;left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 24px));bottom:calc(80px + env(safe-area-inset-bottom));z-index:7;display:flex;gap:8px;padding:5px;border-radius:99px;background:linear-gradient(160deg,light-dark(rgb(255 255 255/.42),rgb(255 255 255/.12)),light-dark(rgb(255 255 255/.14),rgb(255 255 255/.03)));-webkit-backdrop-filter:blur(14px) saturate(2) brightness(1.06);backdrop-filter:blur(14px) saturate(2) brightness(1.06);border:1px solid light-dark(rgb(255 255 255/.7),rgb(255 255 255/.18));box-shadow:inset 0 1px 0 rgb(255 255 255/.75),inset 0 -1px 1px rgb(255 255 255/.18),0 8px 24px rgb(0 0 0/.18);transition:bottom .38s cubic-bezier(.2,.9,.25,1.15)}
+body:has(nav.away) .composer{bottom:calc(12px + env(safe-area-inset-bottom))}
+#v-caddy{padding-bottom:70px}
+html.navc .composer{background:color-mix(in srgb,var(--nav) 55%,transparent)}
+.composer input::placeholder{color:var(--mute)}
+.composer input{flex:1;border:0;background:none;border-radius:20px}
+.composer .b{width:44px;padding:0;border-radius:50%;display:grid;place-items:center}
+.composer svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.chat{min-height:0;margin:6px 0}
+.chat:has(.msg){min-height:calc(100dvh - 330px)}
+.cchip[hidden]{display:none}
+.hstep{padding:0;gap:0}.hstep button{background:none;border:0;color:inherit;font:inherit;min-height:36px;cursor:pointer;padding:0 10px}.hstep #cPrev,.hstep #cNext{font-size:22px;line-height:1;padding:0 12px}.hstep #cHole{padding:0 4px}.hstep:has(#cPrev[hidden]) #cHole{padding:0 14px}.hstep button[hidden]{display:none}.msg .wxe{display:block;margin-top:8px;min-height:32px;padding:4px 12px;font-size:13px}
+.cend{margin-left:auto;display:flex;gap:8px}
+.hi{padding:6px 4px 0}.hi h2{font-size:28px}.hi p{font-size:15px}
+.hl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.hl button.o{all:unset;cursor:pointer;display:grid;gap:2px}.hl b{font-weight:600}
+.pw{margin-top:14px}
+.pw .pr{display:grid;grid-template-columns:44px minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:14px;margin-top:6px}
+.pw .pr div{height:12px;border-radius:99px;background:var(--acc)}
+.pw .pr b{text-align:right;font:700 17px var(--fh)}
+.lbl{font-size:13px;color:var(--mute);font-weight:600;margin:14px 0 0}
+html.navc nav{background:color-mix(in srgb,var(--nav) 55%,transparent)}
+.cgrid{display:grid;gap:2px;margin-top:6px}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.crow:first-child{border-top:0}
+.crow span{font-size:15px}.crow small{display:block;color:var(--mute);font-size:13px}
+.crow input[type=color]{width:52px;height:40px;padding:2px;border-radius:10px;cursor:pointer;min-height:0}
+.presets{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px}
+.pre{flex:none;display:grid;gap:6px;justify-items:center;background:none;border:0;color:var(--ink);font:600 13px var(--fb);cursor:pointer;padding:0}
+.pre i{display:grid;grid-template-columns:1fr 1fr;width:56px;height:56px;border-radius:16px;overflow:hidden;border:2px solid var(--line)}
+.pre i b{display:block}
+.pre{position:relative}
+.pre .x{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 14px/1 var(--fb);display:grid;place-items:center;cursor:pointer;padding:0}
+.pre .x.sure{background:#c0392b;color:#fff;border-color:#c0392b}
+.fprev{margin:6px 0 0;padding:12px;border-radius:12px;background:var(--bg)}
+.fprev h3{font-size:26px}
+.gps{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.gps .b{flex:1 1 120px}
+#mapv{position:fixed;inset:0;z-index:20;background:#000;overflow:hidden}
+#mapv[hidden]{display:none}
+#mapwrap{position:absolute;left:50%;top:50%;transition:transform .25s linear}
+#map{width:100%;height:100%;background:#1b2a22}
+.mbar{position:absolute;left:0;right:0;top:0;z-index:2;display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:linear-gradient(#000a,#0000)}
+.mbar .b,.mfoot .b{background:rgb(255 255 255/.16);color:#fff;border-color:rgb(255 255 255/.3);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.mbar .b[aria-pressed=true],.mfoot .b[aria-pressed=true]{background:var(--acc);color:#1a0d04;border-color:var(--acc)}
+.mbar h3{color:#fff;font-size:22px;flex:1}
+.mfoot{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:2;display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;padding:14px;border-radius:24px;color:#fff;background:rgb(10 20 15/.45);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);border:1px solid rgb(255 255 255/.25);box-shadow:inset 0 1px 0 rgb(255 255 255/.35)}
+.mfoot .big{font-size:40px}
+#arrow{width:96px;height:96px;transition:transform .2s linear}
+.mfoot .row{margin-top:6px}
+.mfoot .b{min-height:38px;padding:6px 10px;font-size:13px}
+.mfoot .row{gap:6px}
+.mmsg{font-size:14px;color:#d6e4da}
+.me-ic,.pin-ic{background:none;border:0}
+@media(prefers-reduced-motion:reduce){#mapwrap,#arrow{transition:none}}
+
+.gps .row{flex-wrap:wrap}
+.keyrow{display:flex;gap:8px;flex-wrap:nowrap}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1><span data-cn>Jarvis</span></h1><button class="quip" id="quip" aria-live="polite" title="Tap to hear more"><span></span></button>
+</div></header>
+
+<main class="wrap">
+<!-- CADDY -->
+<section id="v-caddy">
+<div class="cbar">
+<span class="cchip hstep"><button id="cPrev" aria-label="Previous hole">‹</button><button id="cHole" aria-label="Hole details"><span id="cHoleT">No live course</span></button><button id="cNext" aria-label="Next hole">›</button></span>
+<button class="cchip" id="cWx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h8"/></svg><span id="cWxT">Check weather</span></button>
+<select id="bagSel" class="cchip" aria-label="Bag the caddy uses"></select>
+<span class="cend"><button class="cchip ic" id="chHist" aria-label="Past chats"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
+<button class="cchip ic" id="chClear" aria-label="New chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></span>
+</div>
+<div class="chat" id="chat"></div>
+<div class="sugg" id="sugg"><button class="b" id="ask">What should I throw here?</button><button class="b" data-q="Which disc should I reach for in a headwind?">Which disc in a headwind?</button><button class="b" data-q="Look at my bag. What gaps does it have and what should I add?">What's missing in my bag?</button><button class="b" data-q="Give me three quick tips to make my forehand more accurate.">Fix my forehand</button></div>
+<form id="chF" class="composer"><input id="chIn" placeholder="Ask anything about your next shot…" autocomplete="off"><button class="b p" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form>
+<p class="mute" id="aiNote" style="margin:6px 4px 0"></p>
+<div class="ov" id="holeSheet" hidden><div class="card">
+<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2 id="cTitle" class="ctitle">No live course</h2><button class="b s" data-close>Done</button></div>
+<div class="hrow">
+<div class="row" style="gap:2px;flex-wrap:nowrap"><button class="b s" id="hPrev" aria-label="Previous hole">‹</button><span id="hNum" class="fl">Hole 1</span><button class="b s" id="hNext" aria-label="Next hole">›</button></div>
+<div class="hnums"><label class="hn"><input id="qDist" type="number" inputmode="numeric" placeholder="—" aria-label="Distance in feet"><span>ft</span></label><label class="hn par"><span>Par</span><input id="qPar" type="number" inputmode="numeric" placeholder="—" aria-label="Par"></label></div>
+</div>
+<div class="hgrid"><div class="strk"><span class="lbl" style="margin:0">Throws this hole</span><div class="row qty" style="gap:0;flex-wrap:nowrap"><button class="b s" id="sM" aria-label="One fewer throw">−</button><output id="sN" aria-live="polite">0</output><button class="b s" id="sP" aria-label="One more throw">+</button></div><span class="mute" id="sTot"></span></div>
+<div class="strk elev"><span class="lbl" style="margin:0">Elevation</span><b id="hElev">—</b><span class="mute" style="font-size:12px">From course info</span></div></div>
+<p class="hnote" id="hNotes" hidden></p>
+<p class="mute" id="hNoC" style="margin:12px 0 0" hidden>Start a course from the <button class="lnk" id="goC">Courses</button> tab to step through its holes and keep score.</p>
+<div class="gps">
+<div class="row"><button class="b" id="mTee">Mark tee here</button><button class="b" id="mBas">Mark basket here</button><button class="b p" id="openMap">Map</button></div>
+<p class="mute" id="gpsInfo" style="margin:8px 0 0"></p>
+</div>
+<svg id="comp" hidden viewBox="0 0 170 170" role="img" aria-label="Wind compared to the hole"></svg>
+</div></div>
+<div class="ov" id="wxSheet" hidden><div class="card">
+<div class="row" style="justify-content:space-between"><h2>Weather</h2><div class="row" style="gap:8px"><button class="b s p" id="wGet">Get live weather</button><button class="b s" data-close>Done</button></div></div>
+<p class="mute" id="wSrc" style="margin:6px 0 10px">Pick a course with a location, or type a city in Profile, then tap Get live weather. You can also type it in yourself.</p>
+<div class="f">
+<label>Temp (°F)<input id="wTemp" type="number" inputmode="numeric"></label>
+<label>Wind (mph)<input id="wSpd" type="number" inputmode="numeric"></label>
+<label>Gusts (mph)<input id="wGust" type="number" inputmode="numeric"></label>
+<label>Wind from<select id="wDir"></select></label>
+</div>
+<label style="margin-top:10px">Conditions<input id="wCond" placeholder="e.g. light rain, wet grass"></label>
+<p class="wind" id="wRel" style="margin:12px 0 0"></p>
+</div></div>
+<div class="ov" id="histSheet" hidden><div class="card"><div class="row" style="justify-content:space-between"><h2>Past chats</h2><button class="b s" data-close>Done</button></div><div id="histL"></div></div></div>
+</section>
+
+<!-- BAG -->
+<section id="v-bag" hidden>
+<div class="bagtabs" id="bagTabs" role="tablist" aria-label="Your bags"></div>
+<div class="card">
+<div class="row" style="justify-content:space-between"><h2>Discs</h2><button class="b p" id="addDisc">Add disc</button></div>
+<div id="discs"></div>
+</div>
+</section>
+
+<!-- COURSES -->
+<section id="v-courses" hidden>
+<div class="card">
+<div class="row" style="justify-content:space-between"><h2>Courses</h2><button class="b p" id="addCourse">Add course</button></div>
+<p class="mute">UDisc doesn't offer a public connection for other apps yet, so this looks up a course's UDisc and course-guide listings on the web and fills in the holes for you to check. Set which way each hole throws so the caddy can read the wind.</p>
+<div id="courses"></div>
+</div>
+</section>
+
+<!-- PROFILE -->
+<section id="v-me" hidden>
+<div class="card phead">
+<span class="medal" id="pBadge" title="Discs in your collection"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><b id="pCount">0</b></span>
+<button class="av" id="avBtn" aria-label="Change profile photo"><img id="avImg" alt="" hidden><span id="avIni">?</span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i></button>
+<input type="file" id="avF" accept="image/*" hidden>
+<div class="pname"><input id="pName" placeholder="Your name" maxlength="40" aria-label="Your name"><textarea id="pBio" rows="2" maxlength="140" placeholder="Add a bio, like your home course or favorite shot" aria-label="Your bio"></textarea></div>
+</div>
+<div class="seg" role="tablist" aria-label="Profile sections">
+<button role="tab" data-pt="throw" aria-selected="true">Throwing</button><button role="tab" data-pt="set" aria-selected="false">Settings</button><button role="tab" data-pt="cust" aria-selected="false">Customize</button><button role="tab" data-pt="priv" aria-selected="false">Privacy</button>
+</div>
+
+<div id="pt-throw">
+<div class="card">
+<h2>Throwing customization</h2>
+<p class="mute"><span data-cn>Jarvis</span> uses this to size its advice to your arm.</p>
+<div class="f">
+<label>Throwing hand<select id="pHand"><option>Right</option><option>Left</option></select></label>
+<label>Main throw<select id="pStyle"><option>Backhand</option><option>Forehand</option><option>Both</option></select></label>
+<label>Furthest backhand (ft)<input id="pMax" type="number" inputmode="numeric" placeholder="e.g. 320"></label>
+<label>Furthest forehand (ft)<input id="pFh" type="number" inputmode="numeric" placeholder="optional"></label>
+</div>
+<div id="pwr"></div>
+<label style="margin-top:10px">Anything else <span data-cn>Jarvis</span> should know<textarea id="pNotes" placeholder="e.g. my forehand is weak past 200 ft, I'd rather lay up than risk OB"></textarea></label>
+</div>
+<div class="card">
+<h2>Measure a throw</h2>
+<p class="mute">Walk from where you threw to where the disc landed and count your steps. <span data-cn>Jarvis</span> turns steps into feet and keeps a log.</p>
+<div class="f">
+<label>Steps<input id="mSteps" type="number" inputmode="numeric" placeholder="e.g. 110"></label>
+<label>Feet per step<input id="mStride" type="number" step="0.1" inputmode="decimal" placeholder="2.5"></label>
+<label>Disc<select id="mDisc"></select></label>
+<label>Shot<select id="mShot"><option>Backhand</option><option>Forehand</option><option>Hyzer</option><option>Anhyzer</option><option>Roller</option><option>Standstill</option></select></label>
+</div>
+<div class="row" style="margin-top:12px;align-items:baseline"><span class="big" id="mFt" style="font-size:44px">— ft</span><button class="b p" id="mSave" disabled>Log throw</button></div>
+<p class="mute" style="margin:8px 0 0">Not sure of your step? Walk 10 normal steps along something you know the length of and divide by 10. Most people's step is 2.2 to 2.8 ft.</p>
+<div id="mStats"></div>
+</div>
+</div>
+
+<div id="pt-set" hidden>
+<div class="card">
+<h2>Weather</h2>
+<div class="f">
+<label>Home city<input id="pCity" placeholder="For weather"></label>
+<label hidden>Weather source<select id="pWsrc"><option value="">Best available</option><option value="myradar">MyRadar</option><option value="nws">National Weather Service</option><option value="wcom">Weather.com</option><option value="accu">AccuWeather</option><option value="wu">Weather Underground</option></select></label>
+</div>
+</div>
+<div class="card">
+<h2>Jarvis's brain</h2>
+<p class="mute">Jarvis's answers come from Claude using your own API key. Get one at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>. It stays on this phone and is only sent to Anthropic. Everything else in the app works without it.</p>
+<div class="keyrow"><input id="pKey" type="password" autocomplete="off" placeholder="sk-ant-..." style="flex:1"><button class="b" id="pKeySave">Save key</button></div>
+<p class="mute" id="keyNote" style="margin:8px 0 0"></p>
+</div>
+<div class="card">
+<h2>Your data</h2>
+<p class="mute" id="saveNote"></p>
+<button class="b" id="exp">Copy my data</button>
+<textarea id="expT" hidden readonly style="margin-top:10px"></textarea>
+<p class="mute" style="margin:12px 0 6px">Moving from the Claude version? There, tap Copy my data in Settings, then paste it here.</p>
+<button class="b" id="impB">Paste a backup</button>
+<textarea id="impT" hidden style="margin-top:10px" placeholder="Paste your backup text here"></textarea>
+<button class="b p" id="impGo" hidden style="margin-top:8px">Load it</button>
+</div>
+</div>
+
+<div id="pt-cust" hidden>
+<div class="card">
+<h2>Your caddy</h2>
+<label style="margin-top:10px" for="tName">Caddy name</label><div class="row" style="flex-wrap:nowrap;gap:8px"><input id="tName" maxlength="24" placeholder="Jarvis" readonly style="flex:1"><button class="b" type="button" id="tNameC">Change</button><button class="b p" type="button" id="tNameS" hidden>Save</button></div>
+</div>
+<div class="card">
+<h2>Themes</h2>
+<p class="mute">Start from a theme, then fine-tune any color below.</p>
+<div class="presets" id="tPre"></div>
+</div>
+<div class="card">
+<h2>My saved looks</h2>
+<p class="mute">Save the colors and fonts you have now, then switch back to them anytime, like a fall look and a summer look.</p>
+<form id="svF" class="row" style="flex-wrap:nowrap"><input id="svN" maxlength="24" placeholder="Name this look, e.g. Fall" style="flex:1"><button class="b p" type="submit">Save look</button></form>
+<div class="presets" id="tSaved" style="margin-top:10px"></div>
+</div>
+<div class="card">
+<h2>Colors</h2>
+<div class="cgrid" id="tCols"></div>
+</div>
+<div class="card">
+<h2>Fonts</h2>
+<div class="f" style="margin-top:10px">
+<label>Titles<select id="tFh"></select></label>
+<label>Text<select id="tFb"></select></label>
+</div>
+<div class="fprev"><h3>Hole 7 · 312 ft</h3><p style="margin:4px 0 0">Throw a flat hyzer with your Teebird into the headwind.</p></div>
+</div>
+<div class="row"><button class="b" id="tReset">Reset to the original look</button></div>
+</div>
+
+<div id="pt-priv" hidden>
+<div class="card">
+<h2>Privacy</h2>
+<ul class="plist">
+<li><b>Your bag, courses, throws and photo</b> are saved privately to your Claude account. Nobody else who opens DG Caddy can see them.</li>
+<li><b>Questions you ask <span data-cn>Jarvis</span></b> and disc photos you snap are sent to Claude under your own account to get an answer. Your past chats are saved privately so you can reopen them.</li>
+<li><b>Weather and disc lookups</b> send only a city name or disc name to a web search. DG Caddy never reads your location.</li>
+</ul>
+</div>
+<div class="card">
+<h2>Clear things out</h2>
+<div class="row"><button class="b" id="clrChat">Delete chat history</button><button class="b" id="clrThrows">Clear throw log</button></div>
+<div class="row" style="margin-top:10px"><button class="b danger" id="delAll">Delete all my data</button></div>
+<p class="mute" id="delNote" style="margin-bottom:0">Deletes your bags, discs, courses, throws, photo and settings from your account and this device.</p>
+</div>
+</div>
+</section>
+</main>
+
+<nav role="tablist" aria-label="Sections">
+<button role="tab" data-t="caddy" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-2 5H8z"/><path d="M12 12v8M8 20h8M4 4h16"/></svg><span>Caddy</span></button>
+<button role="tab" data-t="bag" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9h12v10.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19.5z"/><path d="M7.5 9V6.5M10.5 9V5M13.5 9V5M16.5 9V6.5"/><path d="M6 14h12"/><path d="M18 11c2 0 2 6 0 7"/></svg><span>My bag</span></button>
+<button role="tab" data-t="courses" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4"/><path d="M6 4h11l-3 4 3 4H6"/></svg><span>Courses</span></button>
+<button role="tab" data-t="me" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Profile</span></button>
+</nav>
+
+<div class="ov" id="ov" hidden><div class="card" id="ovc" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<div id="mapv" hidden role="dialog" aria-label="Hole map">
+<div id="mapwrap"><div id="map"></div></div>
+<div class="mbar"><button class="b s" id="mClose">Close</button><h3 id="mTitle">Hole</h3><button class="b s" id="mHead" aria-pressed="false">Heading up</button></div>
+<div class="mfoot">
+<svg id="arrow" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="rgb(255 255 255/.12)" stroke="rgb(255 255 255/.5)" stroke-width="2"/><path d="M50 8L72 62L50 52L28 62Z" fill="#ff6b1a"/></svg>
+<div><div class="big" id="mDist">— ft</div><div class="mmsg" id="mMsg">Finding you…</div>
+<div class="row"><button class="b" id="mPlaceTee" aria-pressed="false">Tap to place tee</button><button class="b" id="mPlaceBas" aria-pressed="false">Tap to place basket</button><button class="b" id="mComp">Use compass</button></div></div>
+</div>
+</div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const DIRS=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+const deg=d=>{const i=DIRS.indexOf(d);return i<0?null:i*22.5};
+const toDir=g=>DIRS[Math.round(((g%360)+360)%360/22.5)%16];
+const TYPES=['Distance driver','Fairway driver','Midrange','Putter'];
+const TCOL={'Distance driver':'#c2410c','Fairway driver':'#b45309','Midrange':'#2a6b52','Putter':'#1e4f8a'};
+const PLASTICS={
+'Innova':'DX,Pro,KC Pro,R-Pro,XT,Nexus,JK Pro,Star,GStar,Shimmer Star,Halo Star,Champion,Metal Flake Champion,Luster Champion,Blizzard Champion,Halo Champion,Color Glow Champion,Proto Glow',
+'Discraft':'Putter Line,Pro D,X,Jawbreaker,Rubber Blend,Elite Z,Z Lite,Z FLX,ESP,Swirl ESP,ESP FLX,Big Z,Titanium,Cryztal,Cryztal FLX,CT,Glo',
+'Discmania':'D-Line,D-Line Flex,P-Line,G-Line,S-Line,C-Line,Neo,Lux,Vapor,Meta,Horizon,Active,Active Premium,Evolution Exo',
+'Latitude 64':'Retro,Zero Soft,Zero Medium,Zero Hard,Opto,Opto Air,Opto-X,Moonshine Opto,Gold,Gold-X,Gold Burst,Frost,Royal Grand,Royal Sense,Grand Orbit,Recycled',
+'Dynamic Discs':'Prime,Classic,Classic Blend,Classic Soft,Hybrid,Lucid,Lucid-X,Lucid Ice,Moonshine Lucid,Fuzion,Fuzion-X,BioFuzion,Fluid',
+'Westside':'Origio,BT Soft,BT Medium,BT Hard,VIP,VIP-X,VIP Ice,Moonshine,Tournament,Tournament-X,Elasto',
+'MVP':'Electron Soft,Electron Medium,Electron Firm,Cosmic Electron,Neutron,Cosmic Neutron,Proton,Prism Proton,Plasma,Prism Plasma,Fission,Eclipse,Total Eclipse',
+'Axiom':'Electron Soft,Electron Medium,Electron Firm,Cosmic Electron,Neutron,Cosmic Neutron,Proton,Prism Proton,Plasma,Prism Plasma,Fission,Eclipse,Total Eclipse',
+'Streamline':'Electron,Neutron,Cosmic Neutron,Proton,Plasma',
+'Kastaplast':'K1,K1 Soft,K1 Glow,K2,K3',
+'Prodigy':'200,300,300 Soft,350,350G,400,400G,400S,500,750,750G,Air,Duraflex',
+'Infinite Discs':'D-Blend,P-Blend,I-Blend,S-Blend,Swirly S-Blend,C-Blend,Metal Flake C-Blend,Glow C-Blend,G-Blend',
+'Thought Space':'Aura,Ethos,Nerve,Ethereal,Glow',
+'Lone Star':'Alpha,Bravo,Charlie,Delta 1,Delta 2,Lima,Victor 1,Victor 2,Founders,Glow',
+'Gateway':'Organic,Eraser,Suregrip,Evolution,Diamond,Hyper Diamond,Platinum',
+'Mint Discs':'Apex,Eternal,Royal,Sublime,Nocturnal',
+'Legacy':'Protege,Excel,Icon,Pinnacle,Gravity',
+'Clash':'Softy,Steady,Hardy,Sorbet'};
+const pn=x=>String(x||'').toLowerCase().replace(/disc golf|discs?|athletics|\s|-/g,'');
+const plFor=b=>{const n=pn(b);if(n.length<3)return null;const k=Object.keys(PLASTICS).find(k=>{const m=pn(k);return n.includes(m)||m.includes(n)})||(n.includes('trilogy')?'Latitude 64':null);return k?PLASTICS[k].split(','):null};
+const PRESETS=[
+['Innova','Destroyer','Distance driver',12,5,-1,3],['Innova','Wraith','Distance driver',11,5,-1,2],['Innova','Firebird','Fairway driver',9,3,0,4],
+['Innova','Thunderbird','Fairway driver',9,5,0,2],['Innova','Leopard3','Fairway driver',7,5,-2,1],['Innova','Teebird','Fairway driver',7,5,0,2],
+['Innova','Roc3','Midrange',5,4,0,3],['Innova','Mako3','Midrange',5,5,0,0],['Innova','Aviar','Putter',2,3,0,1],
+['Discraft','Nuke','Distance driver',13,5,-1,3],['Discraft','Force','Distance driver',12,5,0,3],['Discraft','Undertaker','Fairway driver',9,5,-1,2],
+['Discraft','Buzzz','Midrange',5,4,-1,1],['Discraft','Zone','Putter',4,3,0,3],['Discraft','Luna','Putter',3,3,0,3],
+['MVP','Envy','Putter',3,3,0,2],['Axiom','Crave','Fairway driver',6.5,5,-1,1],['Dynamic Discs','Truth','Midrange',5,5,0,2],
+['Dynamic Discs','Judge','Putter',2,4,0,1],['Dynamic Discs','Escape','Fairway driver',9,5,-1,2],['Latitude 64','River','Fairway driver',7,7,-1,1],
+['Kastaplast','Berg','Putter',1,1,0,2],['Discmania','PD','Distance driver',10,4,0,3],['Discmania','MD3','Midrange',5,5,0,1]];
+
+/* ---------- state ---------- */
+let view='all';
+let S={convos:[],throws:[],bags:{list:[{id:'main',name:'Bag 1'}],active:'main'},discs:[],courses:[],profile:{hand:'Right',style:'Backhand',max:'',city:'',notes:''},round:{courseId:'',hole:1,quick:{}},weather:{},chat:[]};
+let db=null,uidKey=null,sample=null,busy=false;
+
+function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
+function lsSave(){try{localStorage.setItem('dgc1',JSON.stringify({theme:T,convos:S.convos.slice(-30),throws:S.throws,bags:S.bags,discs:S.discs,courses:S.courses,profile:S.profile,round:S.round,weather:S.weather}))}catch(e){}}
+function lsLoad(){try{const d=JSON.parse(localStorage.getItem('dgc1')||'null');if(d){if(d.theme){S._theme=d.theme;delete d.theme}Object.assign(S,d)}}catch(e){}}
+const col=()=>db.collection('data/users/'+uidKey);
+async function put(id,obj){lsSave();if(!db)return;try{await col().doc(id).set(JSON.parse(JSON.stringify(obj)))}catch(e){toast('Could not save to your account, kept on this device')}}
+async function del(id){lsSave();if(!db)return;try{await col().doc(id).delete()}catch(e){}}
+const saveDisc=d=>put('disc-'+d.id,{kind:'disc',...d});
+const saveCourse=c=>put('course-'+c.id,{kind:'course',...c});
+const saveProfile=()=>put('profile',{kind:'profile',...S.profile});
+const saveBags=()=>put('bags',{kind:'bags',list:S.bags.list,active:S.bags.active});
+const bagName=(id=S.bags.active)=>S.bags.list.find(b=>b.id===id)?.name||'Bag 1';
+const inB=(d,b=S.bags.active)=>(d.bags||[]).includes(b);
+const setB=(d,on,b=S.bags.active)=>{const t=new Set(d.bags||[]);on?t.add(b):t.delete(b);d.bags=[...t]};
+function normBags(){if(!S.bags?.list?.length)S.bags={list:[{id:'main',name:'Bag 1'}],active:'main'};S.bags.list.forEach(b=>{if(b.name==='My bag'){b.name='Bag 1';saveBags()}});if(!S.bags.list.some(b=>b.id===S.bags.active))S.bags.active=S.bags.list[0].id;if(view!=='all'&&!S.bags.list.some(b=>b.id===view))view='all';
+S.discs.forEach(d=>{if(!Array.isArray(d.bags))d.bags=d.inBag===false?[]:[S.bags.list[0].id];delete d.inBag})}
+let rt;const saveRound=()=>{clearTimeout(rt);rt=setTimeout(()=>put('round',{kind:'round',round:S.round,weather:S.weather}),600)};
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+function tab(t){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+const ch=S.tab&&S.tab!==t;for(const v of['caddy','bag','courses','me'])$('v-'+v).hidden=v!==t;S.tab=t;if(ch){scrollTo(0,0);document.querySelector('nav').classList.remove('away')}if(t==='caddy')renderCaddy()}
+
+/* ---------- caddy ---------- */
+
+$('wDir').innerHTML='<option value="">—</option>'+DIRS.map(d=>`<option>${d}</option>`).join('');
+const course=()=>S.courses.find(c=>c.id===S.round.courseId);
+function curHole(){const c=course();if(c){const h=c.holes[S.round.hole-1]||{};return{...h}}return S.round.quick||{}}
+function holeObj(){const c=course();if(c){c.holes[S.round.hole-1]=c.holes[S.round.hole-1]||{};return c.holes[S.round.hole-1]}S.round.quick=S.round.quick||{};return S.round.quick}
+function saveHole(){const c=course();if(c)saveCourse(c);else saveRound()}
+function setHoleField(k,v){const c=course();if(c){c.holes[S.round.hole-1]=c.holes[S.round.hole-1]||{};c.holes[S.round.hole-1][k]=v;saveCourse(c)}else{S.round.quick[k]=v;saveRound()}drawHoleHead()}
+function renderCaddy(){normBags();$('bagSel').innerHTML=S.bags.list.map(b=>`<option value="${esc(b.id)}" ${b.id===S.bags.active?'selected':''}>${esc(b.name)}</option>`).join('');$('bagSel').hidden=S.bags.list.length<2;
+
+const c=course();if(c&&S.round.hole>c.holes.length)S.round.hole=1;
+const h=curHole();
+$('qDist').value=h.dist??'';$('qPar').value=h.par??'';
+const w=S.weather;$('wTemp').value=w.temp??'';$('wSpd').value=w.spd??'';$('wGust').value=w.gust??'';$('wDir').value=w.dir||'';$('wCond').value=w.cond||'';
+drawHoleHead();drawChat();
+}
+function drawHoleHead(){const c=course(),h=curHole();
+$('hNum').innerHTML=`Hole <b>#${S.round.hole}</b>${c?`<span class="mute"> of ${c.holes.length}</span>`:''}`;$('cTitle').textContent=c?c.name:'No live course';$('hElev').textContent=(h.elev||'—')+(h.elevFt!=null&&h.elevFt!==''?` (${h.elevFt>0?'+':''}${h.elevFt} ft)`:'');$('hElev').nextElementSibling.textContent=h.elevFt!=null&&h.elevFt!==''?'From your GPS marks':'From course info';if(typeof drawGpsInfo==='function')drawGpsInfo();$('hNotes').hidden=!h.notes;$('hNotes').textContent=h.notes?'Course notes: '+h.notes:'';$('hNoC').hidden=!!c;
+$('hPrev').disabled=$('hNext').disabled=!c;
+$('hPrev').hidden=$('hNext').hidden=!c;drawStrokes();
+drawWind()}
+const sKey=(h=S.round.hole)=>(S.round.courseId||'q')+':'+h;
+function drawStrokes(){const st=S.round.strokes||{},n=st[sKey()]||0;$('sN').textContent=n;$('sM').disabled=!n;
+const c=course();let t=0,vp=0,k=0;if(c)c.holes.forEach((h,i)=>{const x=st[sKey(i+1)];if(x){t+=x;k++;if(h.par)vp+=x-h.par}});
+$('sTot').textContent=c&&k?`Round: ${t} through ${k} (${vp>0?'+'+vp:vp===0?'E':vp})`:''}
+const addStroke=d=>{S.round.strokes=S.round.strokes||{};const k=sKey();S.round.strokes[k]=Math.max(0,(S.round.strokes[k]||0)+d);saveRound();drawStrokes()};
+function windInfo(){const h=curHole(),w=S.weather,b=deg(h.bear),f=deg(w.dir),s=+w.spd||0;
+if(!s)return{text:'No wind entered.',s:0};
+if(b==null||f==null)return{text:`Wind ${s} mph${w.dir?' from '+w.dir:''}. Set which way the hole throws to see head, tail and crosswind.`,s};
+const r=((f-b+540)%360-180)*Math.PI/180,head=Math.round(s*Math.cos(r)),cross=Math.round(s*Math.sin(r));
+const parts=[];if(Math.abs(head)>=2)parts.push(head>0?`${head} mph headwind`:`${-head} mph tailwind`);
+if(Math.abs(cross)>=2)parts.push(`${Math.abs(cross)} mph crosswind ${cross>0?'right to left':'left to right'}`);
+return{text:parts.length?parts.join(' and ')+(w.gust?`, gusting ${w.gust}`:''):'Wind is light on this line.',head,cross,s,r}}
+function drawWind(){updChips();const wi=windInfo();$('wRel').textContent=wi.text;
+const h=curHole(),b=deg(h.bear)??0,f=deg(S.weather.dir);
+let g=`<circle cx="85" cy="85" r="78" fill="none" stroke="var(--line)" stroke-width="2"/>`;
+['N','E','S','W'].forEach((d,i)=>{const a=(i*90-b)*Math.PI/180;g+=`<text x="${85+68*Math.sin(a)}" y="${89-68*Math.cos(a)}" text-anchor="middle" font-size="12" fill="var(--mute)" font-family="Barlow">${d}</text>`});
+g+=`<line x1="85" y1="128" x2="85" y2="52" stroke="var(--pine2)" stroke-width="8" stroke-linecap="round"/><circle cx="85" cy="128" r="8" fill="var(--pine2)"/>
+<g transform="translate(85,46) scale(.8)"><path d="M-10 0h20l-3 10h-14z" fill="var(--mute)"/><rect x="-1.5" y="-14" width="3" height="14" fill="var(--mute)"/><ellipse cx="0" cy="-14" rx="10" ry="3" fill="none" stroke="var(--mute)" stroke-width="2"/></g>
+<text x="100" y="132" font-size="11" fill="var(--mute)" font-family="Barlow">tee</text>`;
+if(f!=null&&wi.s){const a=(f-b)*Math.PI/180,x1=85+56*Math.sin(a),y1=85-56*Math.cos(a),x2=85-30*Math.sin(a),y2=85+30*Math.cos(a);
+g+=`<defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff6b1a"/></marker></defs><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ff6b1a" stroke-width="5" marker-end="url(#ar)"/><text x="${x1}" y="${y1-6}" text-anchor="middle" font-size="13" font-weight="700" fill="#ff6b1a" font-family="Barlow">${wi.s}</text>`}
+if(!h.bear)g+=`<text x="85" y="160" text-anchor="middle" font-size="11" fill="var(--mute)" font-family="Barlow">set hole direction</text>`;
+$('comp').innerHTML=g}
+$('sM').onclick=()=>addStroke(-1);$('sP').onclick=()=>addStroke(1);
+$('goC').onclick=()=>{$('holeSheet').hidden=true;tab('courses')};
+$('hPrev').onclick=()=>{const c=course();if(!c)return;S.round.hole=S.round.hole>1?S.round.hole-1:c.holes.length;saveRound();renderCaddy()};
+$('hNext').onclick=()=>{const c=course();if(!c)return;holeQuip((S.round.strokes||{})[sKey()],+c.holes[S.round.hole-1]?.par);S.round.hole=S.round.hole<c.holes.length?S.round.hole+1:1;saveRound();renderCaddy()};
+[['qDist','dist',1],['qPar','par',1]].forEach(([i,k,n])=>$(i).addEventListener('change',e=>setHoleField(k,n?(e.target.value===''?'':+e.target.value):e.target.value)));
+[['wTemp','temp',1],['wSpd','spd',1],['wGust','gust',1],['wDir','dir'],['wCond','cond']].forEach(([i,k,n])=>$(i).addEventListener('input',e=>{S.weather[k]=n?(e.target.value===''?'':+e.target.value):e.target.value;saveRound();drawWind()}));
+
+/* ---------- AI ---------- */
+function flight(d){return`${d.speed}/${d.glide}/${d.turn}/${d.fade}`}
+function context(){const p=S.profile,c=course(),h=curHole(),w=S.weather,wi=windInfo();
+normBags();const bag=S.discs.filter(d=>inB(d));
+return`PLAYER: ${p.hand}-handed, mostly ${p.style}. Furthest backhand ${p.max?p.max+' ft':'unknown'}${p.fhMax?', furthest forehand '+p.fhMax+' ft':''}.${p.max||p.fhMax?' Power scale: '+[100,90,75,50].map(x=>x+'% = '+[p.max?Math.round(p.max*x/100)+' ft BH':'',p.fhMax?Math.round(p.fhMax*x/100)+' ft FH':''].filter(Boolean).join(' / ')).join(', ')+'.':''}${p.notes?' Notes: '+p.notes:''}
+BAG "${bagName()}" (name, type, speed/glide/turn/fade, weight, notes):
+${bag.length?bag.map(d=>`- ${d.brand} ${d.name} ${d.plastic||''} | ${d.type} | ${flight(d)}${d.weight?' | '+d.weight+'g':''}${d.wear?' | '+d.wear:''}${d.notes?' | '+d.notes:''}`).join('\n'):'(empty — say so and give generic advice by disc type)'}
+HOLE: ${c?`${c.name}${c.layout?' ('+c.layout+')':''}, hole ${S.round.hole}`:'single hole'}. ${h.dist?h.dist+' ft':'distance unknown'}, ${h.par?'par '+h.par:'par unknown'}, ${h.elev||'flat'}${h.bear?', throwing toward '+h.bear:''}.${h.notes?' Shape/hazards: '+h.notes:''}${S.round.strokes?.[sKey()]?` Player has thrown ${S.round.strokes[sKey()]} shot(s) on this hole so far.`:''}
+WEATHER: ${w.temp!==''&&w.temp!=null?w.temp+'°F, ':''}${w.spd?'wind '+w.spd+' mph from '+(w.dir||'?'):'calm or unknown wind'}${w.gust?', gusts '+w.gust:''}${w.cond?', '+w.cond:''}. Relative to the hole: ${wi.text}`}
+const SYS0=`You are an expert disc golf caddy. Recommend only discs from the player's BAG. Account for the player's hand and throw (for a right-hand backhand thrower turn goes right and fade goes left; mirror that for left-hand backhand and right-hand forehand). Wind rules: headwind makes discs play less stable (more turn) so go more stable; tailwind makes them more stable, so go less stable and add glide; crosswind from the right on a RHBH hyzer pushes the disc down, an anhyzer into the wind lifts. Cold air (under 50°F) costs distance, so club up. Wet conditions: favor grippy plastic and controlled throws.
+Answer in this shape, short, plain text, no tables:
+**Throw:** disc name — shot (hyzer, flat, anhyzer, roller, forehand…), release angle, power as a percent of the player's furthest throw with the feet it means (e.g. "75% power, about 240 ft"), and the line.
+**Why:** one or two sentences tying the disc's flight numbers to the hole and wind.
+**Backup:** a safer or alternate disc and shot.
+**Watch out:** one hazard or mistake to avoid.
+For follow-up questions, answer directly and briefly.`;
+const sysP=()=>`Your name is ${caddyName()}. `+SYS0;
+function drawChat(){const el=$('chat');
+$('sugg').hidden=S.chat.some(m=>!m.wx);
+el.innerHTML=S.chat.length?S.chat.map(m=>`<div class="msg ${m.role==='user'?'u':'a'}">${m.role==='user'?esc(m.show||m.content):esc(m.content).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')+(m.wx?'<button class="b s wxe" data-wxedit>Edit weather</button>':'')}</div>`).join(''):`<div class="hi"><h2>Hey, I'm ${esc(caddyName())}.</h2><p class="mute" style="margin:6px 0 0">Ask me anything about your next shot. I can see your bag, and the hole and weather once you set them in the chips above.</p></div>`}
+async function ask(q,show){if(busy)return;if(!sample){$('aiNote').textContent='The AI caddy needs the Claude app or claude.ai, signed in. Open this page there to use it.';return}
+busy=true;$('ask').disabled=true;
+const hist=S.chat.filter(m=>!m.wx).map(m=>({role:m.role,content:m.content}));
+S.chat.push({role:'user',content:q,show});const a={role:'assistant',content:'Thinking…'};S.chat.push(a);drawChat();
+const msgs=[{role:'user',content:sysP()+'\n\n'+context()+'\n\nQuestion: '+(hist.length?hist[0].content:q)}];
+if(hist.length){msgs.push(...hist.slice(1));msgs.push({role:'user',content:'Current situation (may have changed):\n'+context()+'\n\nFollow-up: '+q})}
+try{const r=await sample(msgs,{modelTier:'default',cache:false,onText:({text})=>{a.content=text||'Thinking…';drawChat()}});a.content=r.text;$('aiNote').textContent=''}
+catch(e){a.content=e.code==='rate_limited'?'Too many questions for a moment. Try again in a minute.':e.code==='not_granted'?'The AI caddy needs your OK to ask Claude. Try again and allow it.':e.code==='nokey'?e.message:'Could not reach the caddy: '+(e.message||'error')}
+busy=false;$('ask').disabled=false;drawChat();if(!/^(Too many|The AI caddy needs|Could not reach)/.test(a.content))saveConvo();$('chat').lastElementChild?.scrollIntoView({block:'nearest',behavior:'smooth'})}
+$('ask').onclick=()=>ask('What should I throw on this hole?','What should I throw here?');
+$('sugg').addEventListener('click',e=>{const q=e.target.closest('[data-q]');if(q)ask(q.dataset.q,q.textContent)});
+$('cHole').onclick=()=>{$('holeSheet').hidden=false};$('cPrev').onclick=()=>$('hPrev').click();$('cNext').onclick=()=>$('hNext').click();
+$('cWx').onclick=()=>liveWx(true);
+document.querySelectorAll('#holeSheet,#wxSheet,#histSheet').forEach(o=>o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-close]'))o.hidden=true}));
+addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('#holeSheet,#wxSheet,#histSheet').forEach(o=>o.hidden=true)});
+function updChips(){const c=course(),h=curHole(),w=S.weather;
+$('cHoleT').textContent=c?`Hole ${S.round.hole}${h.dist?' · '+h.dist+' ft':''}`:'No live course';$('cPrev').hidden=$('cNext').hidden=!c;$('cHole').title=c?c.name:'Pick a course';
+$('cWxT').textContent=w.spd!==''&&w.spd!=null?`${w.temp!==''&&w.temp!=null?w.temp+'° · ':''}${w.spd} mph${w.dir?' '+w.dir:''}`:'Check weather'}
+/* conversations */
+let convoId=null;
+function saveConvo(){const firstU=S.chat.find(m=>m.role==='user')||S.chat.find(m=>m.wx);if(!firstU)return;if(!convoId)convoId=uid();
+const c={id:convoId,title:String(firstU.wx?'Weather check':firstU.show||firstU.content).slice(0,60),where:$('cHoleT').textContent,at:Date.now(),msgs:S.chat.slice(-40)};
+const i=S.convos.findIndex(x=>x.id===c.id);if(i<0)S.convos.push(c);else S.convos[i]=c;put('convo-'+c.id,{kind:'convo',...c})}
+function drawHist(){const L=[...S.convos].sort((a,b)=>b.at-a.at);$('histL').innerHTML=L.length?L.map(c=>`<div class="hl"><button class="o" data-open="${esc(c.id)}"><b>${esc(c.title)}</b><span class="mute">${esc(new Date(c.at).toLocaleDateString([],{month:'short',day:'numeric'}))} · ${esc(c.where||'')}</span></button><button class="b s" data-delc="${esc(c.id)}" aria-label="Delete chat">×</button></div>`).join(''):'<p class="mute">No past chats yet.</p>'}
+$('chHist').onclick=()=>{drawHist();$('histSheet').hidden=false};
+$('histL').addEventListener('click',e=>{const o=e.target.closest('[data-open]'),d=e.target.closest('[data-delc]');
+if(o){const c=S.convos.find(x=>x.id===o.dataset.open);S.chat=c.msgs.map(m=>({...m}));convoId=c.id;$('histSheet').hidden=true;drawChat();scrollTo(0,document.body.scrollHeight)}
+if(d){if(d.dataset.sure!=='1'){d.dataset.sure='1';d.textContent='Delete?';return}const id=d.dataset.delc;S.convos=S.convos.filter(x=>x.id!==id);del('convo-'+id);if(convoId===id){convoId=null;S.chat=[];drawChat()}drawHist()}});
+$('chF').onsubmit=e=>{e.preventDefault();const q=$('chIn').value.trim();if(!q)return;$('chIn').value='';ask(q)};
+$('bagSel').onchange=e=>{S.bags.active=e.target.value;if(view!=='all')view=S.bags.active;saveBags();renderBag()};
+$('chClear').onclick=()=>{S.chat=[];convoId=null;drawChat();$('chIn').focus()};
+
+async function aiJSON(prompt,search,images){if(!sample)throw new Error('The AI needs the Claude app or claude.ai, signed in.');
+const lim=await sample.limits?.().catch(()=>({}))||{};
+if(images&&!lim.images)throw Object.assign(new Error('Photos are not available in this view.'),{code:'noimg'});
+return sample.json(prompt,images?{images,modelTier:'default'}:{webSearch:!!(search&&lim.webSearch),modelTier:'default'})}
+
+const WSRC={myradar:['MyRadar','myradar.com'],nws:['the National Weather Service','weather.gov'],wcom:['Weather.com','weather.com'],accu:['AccuWeather','accuweather.com'],wu:['Weather Underground','wunderground.com']};
+let wxBusy=false;
+async function liveWx(post){if(wxBusy)return;const c=course(),ws=null;let loc='';
+wxBusy=true;const b=$('wGet');b.disabled=true;b.textContent='Checking…';$('cWxT').textContent='Checking…';
+try{const r=await omWx();loc=r.label;
+Object.assign(S.weather,{temp:Math.round(r.tempF),spd:Math.round(r.windMph),gust:r.gustMph?Math.round(r.gustMph):'',dir:DIRS.includes(r.windFrom)?r.windFrom:'',cond:r.conditions||''});
+const src=$('wSrc');const miss=ws&&!String(r.sourceUrl||'').includes(ws[1]);src.textContent=`${loc}, ${r.observed||'now'}. ${miss?ws[0]+' had no reading, so this is from ':'Source: '}`;
+if(/^https:\/\//.test(r.sourceUrl||'')){const l=document.createElement('a');l.href=r.sourceUrl;l.target='_blank';l.rel='noopener';l.textContent=r.sourceName||'link';src.append(l)}else src.append(r.sourceName||'web search');
+saveRound();renderCaddy();
+if(post){const w=S.weather,rel=curHole().bear?$('wRel').textContent.trim():'';
+S.chat.push({role:'assistant',wx:true,content:`**Weather:** ${w.temp}°F, wind ${w.spd} mph${w.dir?' from '+w.dir:''}${w.gust?', gusts '+w.gust:''}${w.cond?'. '+w.cond:''}.${rel?'\n**On this hole:** '+rel:''}\n${loc}, ${r.observed||'now'} · ${r.sourceName||'web search'}`});
+drawChat();saveConvo();$('chat').lastElementChild?.scrollIntoView({block:'nearest',behavior:'smooth'})}setTimeout(()=>Quip.wx(),300)}
+catch(e){toast(e.message==='noloc'?'Allow location, or add a city to the course or your Profile':'Weather lookup failed. Type it in instead.');if(post)$('wxSheet').hidden=false}
+wxBusy=false;b.disabled=false;b.textContent='Get live weather';updChips()}
+$('wGet').onclick=()=>liveWx(false);
+$('chat').addEventListener('click',e=>{if(e.target.closest('[data-wxedit]'))$('wxSheet').hidden=false});
+
+/* ---------- bag ---------- */
+const gkey=d=>[d.brand,d.name,d.plastic].map(x=>String(x||'').trim().toLowerCase()).join('|');
+let G=[];const vin=d=>view==='all'||inB(d,view);
+function groups(){const m=new Map();S.discs.forEach(d=>{const k=gkey(d);if(!m.has(k))m.set(k,[]);m.get(k).push(d)});return[...m.values()].sort((a,b)=>(b.some(vin)-a.some(vin))||b[0].speed-a[0].speed||String(a[0].name).localeCompare(b[0].name))}
+const PEN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
+function renderTabs(){$('bagTabs').innerHTML=`<button class="chip coll" role="tab" data-bag="all" aria-selected="${view==='all'}">Collection</button>`+S.bags.list.map(b=>`<button class="chip" role="tab" data-bag="${esc(b.id)}" aria-selected="${b.id===view}" ${b.id===view?'title="Tap to rename"':''}>${esc(b.name)}${b.id===view?PEN:''}</button>`).join('')+'<button class="chip add" id="newBag">+ New bag</button>'}
+$('bagTabs').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;if(c.id==='newBag'){const b={id:uid(),name:'Bag '+(S.bags.list.length+1)};S.bags.list.push(b);S.bags.active=view=b.id;saveBags();renderBag();renderCaddy();bagSheet(b,true);return}
+const id=c.dataset.bag;if(id==='all'){view='all';renderBag();return}if(id===view)bagSheet(S.bags.list.find(b=>b.id===id));else{view=S.bags.active=id;saveBags();renderBag();renderCaddy()}});
+function bagSheet(b,fresh){openOv(`<h2>${fresh?'Name your new bag':'Bag name'}</h2>
+<form id="bF"><label style="margin-top:10px">Name<input id="bN" value="${esc(b.name)}" maxlength="30" placeholder="e.g. Tournament bag"></label>
+<p class="mute">${fresh?'Then check the discs from your collection that go in it.':'Discs can be in more than one bag.'}</p>
+<div class="row" style="justify-content:space-between"><div class="row"><button class="b p" type="submit">Save</button><button class="b" type="button" id="bC">Cancel</button></div>${S.bags.list.length>1?'<button class="b s" type="button" id="bD">Delete bag</button>':''}</div></form>`);
+const i=$('bN');i.select();
+$('bF').onsubmit=e=>{e.preventDefault();const v=i.value.trim();if(!v){toast('Give the bag a name');return}b.name=v;saveBags();closeOv();renderBag();renderCaddy()};
+$('bC').onclick=closeOv;
+if($('bD'))$('bD').onclick=()=>{if($('bD').dataset.sure!=='1'){$('bD').dataset.sure='1';$('bD').textContent='Tap again to delete';return}
+S.bags.list=S.bags.list.filter(x=>x.id!==b.id);S.discs.forEach(d=>{if(inB(d,b.id)){setB(d,false,b.id);saveDisc(d)}});S.bags.active=S.bags.list[0].id;view='all';saveBags();closeOv();renderBag();renderCaddy();toast('Bag deleted. Its discs are still in your collection.')}}
+function renderBag(){const el=$('discs');normBags();renderTabs();if($('pCount'))drawSub();
+if(!S.discs.length){el.innerHTML='<p class="mute">No discs yet. Tap Add disc and start with your putter, a mid, a fairway and a driver.</p>';return}
+G=groups();const coll=view==='all',bn=id=>S.bags.list.find(b=>b.id===id)?.name;let sep=false;
+el.innerHTML=G.map((g,i)=>{const d=g[0],n=g.length,ib=coll?n:g.filter(x=>inB(x,view)).length,cols=[...new Set(g.map(x=>x.color).filter(Boolean))],wts=[...new Set(g.map(x=>x.weight).filter(Boolean))];
+const stack=ib===n?(n>1?`x${n}`:''):ib?`x${ib} · ${n-ib} more in collection`:(n>1?`x${n}`:'');
+const inbags=[...new Set(g.flatMap(x=>x.bags||[]))].map(bn).filter(Boolean);
+const head=!coll&&!ib&&!sep?(sep=true,`<h3 class="dsep">Add from your collection</h3>`):'';
+return`${head}<div class="disc ${ib?'':'out'}"><div class="dot" style="background:${TCOL[d.type]||'#555'}">${esc(d.speed)}</div>
+<div><strong class="dn">${esc(d.name)}</strong>${stack?` <span class="stack">${esc(stack)}</span>`:''}<br><span class="mute">${esc([d.brand,d.plastic].filter(Boolean).join(' · '))}</span><br><span class="fl">${esc(flight(d))}</span> <span class="mute">· ${esc(d.type)}${cols.length?' · '+esc(cols.join(', ')):''}${wts.length?' · '+esc(wts.join(', '))+'g':''}${d.wear?' · '+esc(d.wear):''}</span>${coll?`<br><span class="inb">${inbags.length?'In '+esc(inbags.join(', ')):'Not in a bag yet'}</span>`:''}${d.notes?`<br><span class="mute">${esc(d.notes)}</span>`:''}</div>
+<div class="row ctl">${coll?'':`<label class="row" style="gap:4px;font-size:14px"><input type="checkbox" data-in="${i}" ${ib?'checked':''} style="width:22px;min-height:22px"> In ${esc(bn(view))}</label>`}<button class="b s more" data-ed="${i}" aria-label="Edit ${esc(d.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div></div>`}).join('')}
+$('discs').addEventListener('change',e=>{const i=e.target.dataset.in;if(i==null)return;G[+i].forEach(d=>{setB(d,e.target.checked,view);saveDisc(d)});renderBag();renderCaddy()});
+$('discs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const{ed,inc,dec}=b.dataset;
+if(ed!=null){const g=G[+ed];discForm(g[0],false,g)}
+if(inc!=null){const g=G[+inc],c={...g[g.length-1],id:uid()};if(view!=='all')setB(c,true,view);S.discs.push(c);saveDisc(c);renderBag()}
+if(dec!=null){const g=G[+dec];if(g.length<2)return;const r=[...g].reverse().find(x=>!inB(x))||g[g.length-1];S.discs=S.discs.filter(x=>x.id!==r.id);del('disc-'+r.id);renderBag()}});
+$('addDisc').onclick=()=>addPicker();
+function openOv(html){$('ovc').innerHTML=html;$('ov').hidden=false;$('ovc').querySelector('input,select,button')?.focus()}
+function closeOv(){$('ov').hidden=true}
+$('ov').addEventListener('click',e=>{if(e.target.id==='ov')closeOv()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden)closeOv()});
+const blankDisc=()=>({id:uid(),brand:'',name:'',plastic:'',color:'',type:'Midrange',speed:5,glide:4,turn:0,fade:1,weight:'',wear:'',notes:'',bags:view==='all'?[]:[view]});
+function discForm(d,isNew,grp){const n=isNew??!d,pre=!d;grp=grp&&grp.length>1?grp:null;d=d||blankDisc();
+openOv(`<h2>${n?'Add a disc':grp?'Edit all '+grp.length+' of this disc':'Edit disc'}</h2>
+${pre?`<label style="margin-top:10px">Pick a popular disc<select id="dPre"><option value="">Or type it in below…</option>${PRESETS.map((p,i)=>`<option value="${i}">${esc(p[0]+' '+p[1])} (${p[3]}/${p[4]}/${p[5]}/${p[6]})</option>`).join('')}</select></label>`:''}
+<div class="f" style="margin-top:10px">
+<label>Brand<input id="dBrand" value="${esc(d.brand)}"></label><label>Mold<input id="dName" value="${esc(d.name)}"></label>
+<label>Plastic<select id="dPlasS" hidden></select><input id="dPlas" value="${esc(d.plastic)}" placeholder="Star, ESP…"></label><label>Color<input id="dCol" value="${esc(d.color||'')}" placeholder="e.g. blue"></label>
+<label>Type<select id="dType">${TYPES.map(t=>`<option ${t===d.type?'selected':''}>${t}</option>`).join('')}</select></label>
+<label>Speed<input id="dSp" type="number" step="0.5" value="${esc(d.speed)}"></label><label>Glide<input id="dGl" type="number" step="0.5" value="${esc(d.glide)}"></label>
+<label>Turn<input id="dTu" type="number" step="0.5" value="${esc(d.turn)}"></label><label>Fade<input id="dFa" type="number" step="0.5" value="${esc(d.fade)}"></label>
+<label>Weight (g)<input id="dWt" type="number" value="${esc(d.weight)}"></label>
+<label>Wear<select id="dWear">${['','New','Seasoned','Beat in','Flippy'].map(t=>`<option ${t===d.wear?'selected':''} value="${t}">${t||'—'}</option>`).join('')}</select></label>
+</div>
+<label style="margin-top:10px">How it flies for you<input id="dNotes" value="${esc(d.notes)}" placeholder="e.g. my go-to hyzer flip, 280 ft"></label>
+<span class="lbl" style="margin-top:12px">Bags</span><div class="row dbags">${S.bags.list.map(b=>`<label class="chip"><input type="checkbox" data-db="${esc(b.id)}" ${(grp||[d]).some(x=>(x.bags||[]).includes(b.id))?'checked':''}> ${esc(b.name)}</label>`).join('')}</div>
+<div class="row" style="margin-top:14px;justify-content:space-between">
+${`<div class="row" style="margin-top:14px"><span class="lbl" style="margin:0">How many of this disc?</span><div class="row qty" style="gap:0"><button class="b s" id="qM" aria-label="One fewer">−</button><output id="qN" aria-live="polite">1</output><button class="b s" id="qP" aria-label="One more">+</button></div></div>`}
+<div class="row"><button class="b p" id="dSave">${n?(view==='all'?'Add to collection':'Add to bag'):'Save'}</button>${n?'<button class="b" id="dMore">Add and do another</button>':''}<button class="b" id="dCancel">Cancel</button></div>
+<div class="row"><button class="b s" id="dLook">Look up flight numbers</button>${n?'':`<button class="b s" id="dDel">${grp?'Delete all '+grp.length:'Delete'}</button>`}</div></div>`);
+const syncPl=()=>{const L=plFor($('dBrand').value),sel=$('dPlasS'),inp=$('dPlas'),cur=inp.value.trim();if(!L){sel.hidden=true;inp.hidden=false;return}
+const hit=L.find(x=>x.toLowerCase()===cur.toLowerCase()),oth=cur&&!hit;sel.innerHTML=`<option value="">Pick plastic</option>${L.map(x=>`<option ${x===hit?'selected':''}>${esc(x)}</option>`).join('')}<option value="__o" ${oth?'selected':''}>Other…</option>`;if(hit)inp.value=hit;sel.hidden=false;inp.hidden=!oth;inp.placeholder='Type the plastic'};
+$('dPlasS').onchange=e=>{const v=e.target.value,inp=$('dPlas');if(v==='__o'){inp.value='';inp.hidden=false;inp.focus()}else{inp.value=v;inp.hidden=true}};
+$('dBrand').addEventListener('input',()=>{const sel=$('dPlasS');if(!sel.hidden&&sel.value!=='__o'&&!(plFor($('dBrand').value)||[]).includes($('dPlas').value))$('dPlas').value='';syncPl()});syncPl();
+if(pre)$('dPre').onchange=e=>{const p=PRESETS[e.target.value];if(!p)return;[$('dBrand').value,$('dName').value,$('dType').value,$('dSp').value,$('dGl').value,$('dTu').value,$('dFa').value]=p;syncPl()};
+$('dCancel').onclick=closeOv;
+$('dLook').onclick=async e=>{const q=($('dBrand').value+' '+$('dName').value).trim();if(!q){toast('Type the brand and mold first');return}
+e.target.disabled=true;e.target.textContent='Looking up…';
+try{const r=await aiJSON(`Give the manufacturer's official flight numbers for the disc golf disc "${q}". Return only JSON {"brand":string,"mold":string,"type":"Distance driver"|"Fairway driver"|"Midrange"|"Putter","speed":number,"glide":number,"turn":number,"fade":number,"found":boolean}`,true);
+if(r.found===false)toast('Could not find that disc');else{$('dBrand').value=r.brand||$('dBrand').value;syncPl();$('dName').value=r.mold||$('dName').value;if(TYPES.includes(r.type))$('dType').value=r.type;$('dSp').value=r.speed;$('dGl').value=r.glide;$('dTu').value=r.turn;$('dFa').value=r.fade}}
+catch(x){toast('Lookup failed')}e.target.disabled=false;e.target.textContent='Look up flight numbers'};
+if(!n)$('dDel').onclick=()=>{const ids=(grp||[d]).map(x=>x.id);S.discs=S.discs.filter(x=>!ids.includes(x.id));ids.forEach(id=>del('disc-'+id));closeOv();renderBag();toast(ids.length>1?ids.length+' discs removed':'Disc removed')};
+const have=(grp||[d]).length;let qty=n?1:have;{const q=d2=>{qty=Math.max(1,Math.min(12,qty+d2));$('qN').textContent=qty;$('qM').disabled=qty===1};$('qM').onclick=()=>q(-1);$('qP').onclick=()=>q(1);q(0)}
+const save=more=>{const v={...d,brand:$('dBrand').value.trim(),name:$('dName').value.trim(),plastic:$('dPlas').value.trim(),color:$('dCol').value.trim(),type:$('dType').value,speed:+$('dSp').value,glide:+$('dGl').value,turn:+$('dTu').value,fade:+$('dFa').value,weight:$('dWt').value,wear:$('dWear').value,notes:$('dNotes').value.trim()};
+if(!v.name){toast('Give the disc a name');return}const pick=[...$('ovc').querySelectorAll('[data-db]')],bT=pick.some(x=>x.checked!==x.defaultChecked),nb=pick.filter(x=>x.checked).map(x=>x.dataset.db);if(n)v.bags=nb;
+if(n){for(let k=0;k<qty;k++){const c={...v,id:k?uid():v.id};S.discs.push(c);saveDisc(c)}Quip.say(pick2(['New plastic! Can\'t wait to throw it.','Ooh, nice pickup.',`A ${v.name}! Good choice.`]));toast(`Added ${qty>1?qty+' ':''}${(v.brand+' '+v.name).trim()}${qty>1?'s':''} to ${nb.length?S.bags.list.filter(b=>nb.includes(b.id)).map(b=>b.name).join(' and '):'your collection'}`)}
+else{for(const o of grp||[d]){const u={...o,...v,id:o.id,bags:bT?nb:o.bags};for(const f of['weight','color','wear'])if(v[f]===d[f])u[f]=o[f];const i=S.discs.findIndex(x=>x.id===o.id);if(i<0)S.discs.push(u);else S.discs[i]=u;saveDisc(u)}
+const cur=S.discs.filter(x=>(grp||[d]).some(o=>o.id===x.id));
+for(let k=cur.length;k<qty;k++){const c={...cur[cur.length-1],id:uid()};if(view!=='all')setB(c,true,view);S.discs.push(c);saveDisc(c)}
+if(qty<cur.length){const drop=[...cur.filter(x=>!(x.bags||[]).length),...cur.filter(x=>(x.bags||[]).length).reverse()].slice(0,cur.length-qty).map(x=>x.id);S.discs=S.discs.filter(x=>!drop.includes(x.id));drop.forEach(id=>del('disc-'+id))}}
+renderBag();if(more)addPicker();else closeOv()};
+$('dSave').onclick=()=>save(false);if(n)$('dMore').onclick=()=>save(true)}
+
+const IC={look:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',snap:'<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>'};
+const TYPEFIX=t=>TYPES.includes(t)?t:/distance/i.test(t||'')?'Distance driver':/fairway|control/i.test(t||'')?'Fairway driver':/mid/i.test(t||'')?'Midrange':/putt|approach/i.test(t||'')?'Putter':'Midrange';
+const num=(v,f)=>Number.isFinite(+v)&&v!==null&&v!==''?+v:f;
+const toDisc=r=>({...blankDisc(),brand:r.brand||'',name:r.mold||r.name||'',plastic:r.plastic||'',color:r.color||'',type:TYPEFIX(r.type),speed:num(r.speed,5),glide:num(r.glide,4),turn:num(r.turn,0),fade:num(r.fade,1)});
+function addPicker(){openOv(`<h2>Add a disc</h2>
+<div class="pick">
+<button class="opt" id="aLook">${IC.look}<b>Look it up</b><span>Search by name, like "Buzzz" or "Innova Destroyer"</span></button>
+<button class="opt" id="aSnap">${IC.snap}<b>Snap a photo</b><span>Take a picture of the disc and the caddy works out what it is</span></button>
+</div>
+<div class="row"><button class="b s" id="aHand">Type it in myself</button><button class="b s" id="aCancel">Cancel</button></div>`);
+$('aLook').onclick=()=>lookView('');$('aSnap').onclick=snapView;$('aHand').onclick=()=>discForm();$('aCancel').onclick=closeOv}
+function resCard(r,i){return`<button class="opt" data-r="${i}"><div class="dot" style="background:${TCOL[TYPEFIX(r.type)]||'#555'}">${esc(num(r.speed,'?'))}</div><b>${esc(r.brand)} ${esc(r.mold)}</b><span>${esc([num(r.speed,'?'),num(r.glide,'?'),num(r.turn,'?'),num(r.fade,'?')].join('/'))} · ${esc(TYPEFIX(r.type))}${r.note?' · '+esc(r.note):''}</span></button>`}
+function lookView(q){openOv(`<h2>Look up a disc</h2>
+<form id="lF" class="row" style="margin-top:10px;flex-wrap:nowrap"><input id="lq" value="${esc(q)}" placeholder="Disc name, brand or both" autocomplete="off" style="flex:1"><button class="b p" type="submit">Search</button></form>
+<p class="lbl" id="lPopL" hidden>Popular matches</p><div class="res" id="lPop"></div>
+<p class="lbl" id="lWebL" hidden>From the web</p><div class="res" id="lWeb"></div>
+<p class="mute" id="lMsg"></p>
+<div class="row" style="margin-top:12px"><button class="b s" id="lBack">Back</button><button class="b s" id="lHand">Type it in myself</button></div>`);
+let web=[];const pop=()=>{const t=$('lq').value.trim().toLowerCase();const m=t.length<2?[]:PRESETS.filter(p=>(p[0]+' '+p[1]).toLowerCase().includes(t)).slice(0,4).map(p=>({brand:p[0],mold:p[1],type:p[2],speed:p[3],glide:p[4],turn:p[5],fade:p[6]}));
+$('lPopL').hidden=!m.length;$('lPop').innerHTML=m.map((r,i)=>resCard(r,i)).join('');$('lPop').onclick=e=>{const b=e.target.closest('[data-r]');if(b)discForm(toDisc(m[+b.dataset.r]),true)}};
+$('lq').addEventListener('input',pop);pop();
+$('lWeb').onclick=e=>{const b=e.target.closest('[data-r]');if(b)discForm(toDisc(web[+b.dataset.r]),true)};
+$('lBack').onclick=addPicker;$('lHand').onclick=()=>discForm({...blankDisc(),name:$('lq').value.trim()},true);
+$('lF').onsubmit=async e=>{e.preventDefault();const t=$('lq').value.trim();if(!t)return;const btn=e.submitter||$('lF').querySelector('button');btn.disabled=true;$('lMsg').textContent='Searching the web…';$('lWeb').innerHTML='';$('lWebL').hidden=true;
+try{const r=await aiJSON(`Find disc golf discs that match the search "${t}". Use manufacturer sites or flight-number guides. Return only JSON {"results":[{"brand":string,"mold":string,"type":"Distance driver"|"Fairway driver"|"Midrange"|"Putter","speed":number,"glide":number,"turn":number,"fade":number,"note":"a few words, e.g. overstable utility driver"}]} with the best match first and at most 6 results. Use the manufacturer's official flight numbers. If nothing matches, return {"results":[]}.`,true);
+web=(r.results||[]).filter(x=>x&&x.mold).slice(0,6);$('lWebL').hidden=!web.length;$('lWeb').innerHTML=web.map(resCard).join('');$('lMsg').textContent=web.length?'Tap one to check it and save it.':'No discs found. Try another spelling, or type it in yourself.'}
+catch(x){$('lMsg').textContent='The search did not work. Try again, or type it in yourself.'}
+btn.disabled=false};
+if(q)$('lF').requestSubmit();setTimeout(()=>$('lq')?.focus(),50)}
+async function shrink(file){const bmp=await createImageBitmap(file);const k=Math.min(1,1280/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);bmp.close?.();return new Promise(r=>c.toBlob(r,'image/jpeg',.85))}
+let snapUrl='';
+function snapView(){openOv(`<h2>Snap a photo</h2>
+<p class="mute">Get the top of the disc with the stamp in frame, in good light. A photo from your camera roll works too.</p>
+<input type="file" id="sF" accept="image/*" capture="environment" hidden>
+<div class="row"><button class="b p" id="sPick">Take or choose a photo</button></div>
+<div class="snap" id="sOut"></div>
+<div class="row" style="margin-top:12px"><button class="b s" id="sBack">Back</button></div>`);
+$('sBack').onclick=addPicker;$('sPick').onclick=()=>$('sF').click();
+$('sF').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;const out=$('sOut');
+let blob;try{blob=await shrink(f)}catch(x){blob=f}
+if(snapUrl)URL.revokeObjectURL(snapUrl);snapUrl=URL.createObjectURL(blob);
+out.innerHTML=`<img alt="Your disc photo"><p class="mute" id="sMsg">Reading the stamp…</p><div class="res" id="sRes"></div>`;out.querySelector('img').src=snapUrl;$('sPick').textContent='Try another photo';
+try{const id=await aiJSON(`This is a photo of a disc golf disc. Read the stamp, rim text and any logos, and identify it. Return only JSON {"isDisc":boolean,"brand":string,"mold":string,"plastic":"plastic line if visible, else empty","color":"main color in one or two words","confidence":"high"|"medium"|"low","reason":"one short sentence on what you read","alternatives":[{"brand":string,"mold":string}]} with at most 3 alternatives when unsure.`,false,[blob]);
+if(id.isDisc===false||!id.mold){$('sMsg').textContent='I could not make out a disc in that photo. Try closer, with the stamp facing the camera.';return}
+$('sMsg').textContent=`Looks like a ${id.brand} ${id.mold}${id.plastic?' in '+id.plastic:''} (${id.confidence} confidence). ${id.reason||''} Checking its flight numbers on the web…`;
+const r=await aiJSON(`Give the manufacturer's official flight numbers for the disc golf disc "${id.brand} ${id.mold}". Return only JSON {"brand":string,"mold":string,"type":"Distance driver"|"Fairway driver"|"Midrange"|"Putter","speed":number,"glide":number,"turn":number,"fade":number,"note":"a few words on how it flies","found":boolean}`,true);
+const main={...r,brand:r.brand||id.brand,mold:r.mold||id.mold,plastic:id.plastic||'',color:id.color||''};
+const alts=(id.alternatives||[]).filter(a=>a&&a.mold).slice(0,3);
+$('sMsg').textContent=`${id.confidence==='low'?'Best guess':'Found it'}: ${main.brand} ${main.mold}${id.plastic?', '+id.plastic:''}${id.color?', '+id.color:''}. Tap it to check and save.`;
+$('sRes').innerHTML=resCard(main,'m')+(alts.length?`<p class="lbl">Or it could be</p>`+alts.map((a,i)=>`<button class="b" data-alt="${i}" style="text-align:left">${esc(a.brand)} ${esc(a.mold)}</button>`).join(''):'');
+$('sRes').onclick=ev=>{const b=ev.target.closest('[data-r],[data-alt]');if(!b)return;if(b.dataset.r)discForm(toDisc(main),true);else{const a=alts[+b.dataset.alt];lookView(`${a.brand} ${a.mold}`)}}}
+catch(x){$('sMsg').textContent=x.code==='noimg'?'Photo reading is not available here. Use Look it up instead.':'Could not read the photo. Try again, or use Look it up.'}
+e.target.value=''}}
+/* ---------- courses ---------- */
+function renderCourses(){const el=$('courses');
+el.innerHTML=S.courses.length?S.courses.map(c=>{const set=c.holes.filter(h=>h.bear).length;return`<div class="disc"><div class="dot" style="background:var(--pine2)">${c.holes.length}</div><div><strong>${esc(c.name)}</strong><br><span class="mute">${esc(c.city||'')}${c.layout?' · '+esc(c.layout):''} · ${set}/${c.holes.length} hole directions set</span></div><div class="row" style="gap:6px"><button class="b s" data-play="${esc(c.id)}">Play</button><button class="b s" data-ec="${esc(c.id)}">Edit</button></div></div>`}).join(''):'<p class="mute">No courses yet. Tap Add course and type its name; the app can look up its holes.</p>'}
+$('courses').addEventListener('click',e=>{const p=e.target.dataset.play,ed=e.target.dataset.ec;
+if(p){S.round.courseId=p;S.round.hole=1;S.round.strokes={};S.chat=[];saveRound();tab('caddy')}if(ed)courseForm(S.courses.find(c=>c.id===ed))});
+$('addCourse').onclick=()=>courseForm();
+function holeRows(holes){return holes.map((h,i)=>`<tr><td>${i+1}</td><td><input data-k="par" data-i="${i}" type="number" value="${esc(h.par??'')}" style="width:56px"></td><td><input data-k="dist" data-i="${i}" type="number" value="${esc(h.dist??'')}" style="width:76px"></td><td><select data-k="bear" data-i="${i}"><option value="">—</option>${DIRS.map(d=>`<option ${d===h.bear?'selected':''}>${d}</option>`).join('')}</select></td><td><select data-k="elev" data-i="${i}">${['','Flat','Uphill','Downhill','Steep downhill'].map(e=>`<option value="${e}" ${e===(h.elev||'')?'selected':''}>${e||'—'}</option>`).join('')}</select></td><td><input data-k="notes" data-i="${i}" value="${esc(h.notes||'')}" style="min-width:140px"></td></tr>`).join('')}
+function courseForm(c){const n=!c;c=c?JSON.parse(JSON.stringify(c)):{id:uid(),name:'',city:'',layout:'',holes:Array.from({length:18},()=>({})),src:''};
+openOv(`<h2>${n?'Add a course':'Edit course'}</h2>
+<div class="f" style="margin-top:10px"><label>Course name<input id="cName" value="${esc(c.name)}"></label><label>City, state<input id="cCity" value="${esc(c.city)}"></label><label>Layout<input id="cLay" value="${esc(c.layout)}" placeholder="e.g. Blue tees"></label><label>Holes<input id="cN" type="number" value="${c.holes.length}"></label></div>
+<div class="row" style="margin-top:10px"><button class="b" id="cLook">Look up holes (UDisc and the web)</button></div>
+<p class="mute" id="cSrc">${c.src&&/^https:\/\//.test(c.src)?`From <a href="${esc(c.src)}" target="_blank" rel="noopener">${esc(c.src)}</a>. Check the numbers against the tee sign.`:'Lookups can be off. Check against the tee signs or the UDisc app.'}</p>
+<p class="mute" style="margin-top:0"><strong>Throws</strong> is the compass direction from tee to basket. A phone compass on the tee pad gets it in a second.</p>
+<div class="scroll"><table class="ht"><thead><tr><th>#</th><th>Par</th><th>Feet</th><th>Throws</th><th>Elevation</th><th>Shape and hazards</th></tr></thead><tbody id="cH">${holeRows(c.holes)}</tbody></table></div>
+<div class="row" style="margin-top:14px;justify-content:space-between"><div class="row"><button class="b p" id="cSave">Save</button><button class="b" id="cCancel">Cancel</button></div>${n?'':'<button class="b s" id="cDel">Delete</button>'}</div>`);
+const read=()=>{$('cH').querySelectorAll('[data-k]').forEach(e=>{const h=c.holes[+e.dataset.i];const k=e.dataset.k;h[k]=(k==='par'||k==='dist')?(e.value===''?'':+e.value):e.value})};
+$('cN').onchange=e=>{read();const k=Math.max(1,Math.min(36,+e.target.value||18));while(c.holes.length<k)c.holes.push({});c.holes.length=k;$('cH').innerHTML=holeRows(c.holes)};
+$('cLook').onclick=async e=>{const nm=$('cName').value.trim(),ci=$('cCity').value.trim();if(!nm){toast('Type the course name first');return}
+e.target.disabled=true;e.target.textContent='Searching UDisc and the web…';
+try{const r=await aiJSON(`Find the disc golf course "${nm}"${ci?' in '+ci:''}${$('cLay').value?' (layout: '+$('cLay').value+')':''}. Use its UDisc course page (udisc.com) first, then other course listings such as DG Course Review. Return only JSON {"name":string,"city":"City, ST","layout":"layout name used","holes":[{"par":number,"dist":feet number,"notes":"short shape, OB and hazard note from the course listing, or empty","elev":"Flat"|"Uphill"|"Downhill"|"Steep downhill"|null}],"sourceUrl":"https url of the main source"}. Use the main or most common layout. If hole details are not available, return an empty holes array.`,true);
+$('cName').value=r.name||nm;$('cCity').value=r.city||ci;if(r.layout)$('cLay').value=r.layout;c.src=r.sourceUrl||'';
+if(Array.isArray(r.holes)&&r.holes.length){read();c.holes=r.holes.map((h,i)=>({par:h.par??'',dist:h.dist??'',notes:h.notes||'',elev:['Uphill','Downhill','Steep downhill'].includes(h.elev)?h.elev:h.elev==='Flat'?'Flat':(c.holes[i]?.elev||''),bear:c.holes[i]?.bear||''}));$('cN').value=c.holes.length;$('cH').innerHTML=holeRows(c.holes);$('cSrc').textContent='Filled in from the web. Check the numbers against the tee signs or the UDisc app.'}
+else $('cSrc').textContent='Found the course but no hole-by-hole numbers. Fill them in from the UDisc app.'}
+catch(x){toast('Lookup failed. You can type the holes in.')}e.target.disabled=false;e.target.textContent='Look up holes (UDisc and the web)'};
+$('cCancel').onclick=closeOv;
+if(!n)$('cDel').onclick=()=>{S.courses=S.courses.filter(x=>x.id!==c.id);del('course-'+c.id);if(S.round.courseId===c.id){S.round.courseId='';saveRound()}closeOv();renderCourses()};
+$('cSave').onclick=()=>{read();c.name=$('cName').value.trim();c.city=$('cCity').value.trim();c.layout=$('cLay').value.trim();if(!c.name){toast('Give the course a name');return}
+const i=S.courses.findIndex(x=>x.id===c.id);if(i<0)S.courses.push(c);else S.courses[i]=c;saveCourse(c);closeOv();renderCourses()}}
+
+/* ---------- profile ---------- */
+/* ---------- theme ---------- */
+const TV=[['pine','Header bar','Behind the caddy name'],['head','Header text','The caddy name'],['bg','Page background','Behind your boxes'],['card','Boxes','Cards like Discs and Weather'],['ink','Main text',''],['mute','Small text','Hints and details'],['acc','Buttons and highlights','Add disc, Ask, the dot after the name'],['pine2','Selected tabs','Active bag, profile tab, your chat bubbles'],['tag','Count tag','The x2 on stacked discs'],['line','Lines and borders',''],['nav','Bottom menu tint','The glass menu bar']];
+const FONTS=['Barlow Condensed','Barlow','Bebas Neue','Oswald','Anton','Montserrat','Poppins','Inter','Nunito','Space Grotesk','Roboto Slab','Merriweather','Lora','Permanent Marker'];
+const DEF={pine:'#12372a',head:'#e9f1ec',bg:'#f4f6f1',card:'#ffffff',ink:'#12231b',mute:'#5b6b62',acc:'#ff6b1a',pine2:'#1d5240',tag:'#2f6fd6',line:'#dfe5dc',nav:'#ffffff'};
+const THEMES={Pine:{},Midnight:{pine:'#0b1220',head:'#e6ecff',bg:'#0f172a',card:'#18233a',ink:'#e6ecff',mute:'#9aa7c2',acc:'#38bdf8',pine2:'#2563eb',tag:'#a855f7',line:'#263452',nav:'#18233a'},
+Ocean:{pine:'#0c4a6e',head:'#f0f9ff',bg:'#eef7fb',card:'#ffffff',ink:'#0b2a3a',mute:'#4f6b7a',acc:'#f97316',pine2:'#0e7490',tag:'#0284c7',line:'#d3e6ee',nav:'#ffffff'},
+Sunset:{pine:'#7c2d12',head:'#fff7ed',bg:'#fff4ec',card:'#ffffff',ink:'#3b1a0a',mute:'#8a5a44',acc:'#e11d48',pine2:'#c2410c',tag:'#db2777',line:'#f3dccd',nav:'#ffffff'},
+Mono:{pine:'#111111',head:'#ffffff',bg:'#f2f2f2',card:'#ffffff',ink:'#111111',mute:'#666666',acc:'#111111',pine2:'#333333',tag:'#555555',line:'#dddddd',nav:'#ffffff'},
+Glow:{pine:'#050505',head:'#d9ff3f',bg:'#0d0d0d',card:'#1a1a1a',ink:'#f2f2f2',mute:'#a3a3a3',acc:'#d9ff3f',pine2:'#7c3aed',tag:'#22d3ee',line:'#2a2a2a',nav:'#1a1a1a'}};
+let T={colors:{},fh:'',fb:'',name:'',saved:[]};
+function lum(h){const m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return .5;const n=parseInt(m[1],16),c=[n>>16,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+const on=h=>lum(h)>.45?'#141414':'#ffffff';
+function applyTheme(){const r=document.documentElement;
+TV.forEach(([k])=>{const v=T.colors[k];if(v)r.style.setProperty('--'+k,v);else r.style.removeProperty('--'+k)});
+r.classList.toggle('navc',!!T.colors.nav);
+[['acc','onacc'],['pine2','onpine2'],['tag','ontag']].forEach(([k,o])=>{if(T.colors[k])r.style.setProperty('--'+o,on(T.colors[k]));else r.style.removeProperty('--'+o)});
+const fam=[T.fh,T.fb].filter(f=>f&&!/^Barlow/.test(f));let l=$('fontL');
+if(fam.length){if(!l){l=document.createElement('link');l.id='fontL';l.rel='stylesheet';document.head.append(l)}l.href='https://fonts.googleapis.com/css2?'+[...new Set(fam)].map(f=>'family='+f.replace(/ /g,'+')+':wght@400;600;700').join('&')+'&display=swap'}
+if(T.fh)r.style.setProperty('--fh',`"${T.fh}",var(--fb),sans-serif`);else r.style.removeProperty('--fh');
+if(T.fb)r.style.setProperty('--fb',`"${T.fb}",system-ui,sans-serif`);else r.style.removeProperty('--fb');
+const nm=(T.name||'').trim()||'Jarvis';document.querySelectorAll('[data-cn]').forEach(e=>e.textContent=nm)}
+const caddyName=()=>(T.name||'').trim()||'Jarvis';
+function cur(k){if(T.colors[k])return T.colors[k];const pr=document.createElement('i');pr.style.color=`var(--${k==='nav'?'card':k})`;document.body.append(pr);const c=getComputedStyle(pr).color;pr.remove();const m=c.match(/\d+(\.\d+)?/g)||[0,0,0];return'#'+m.slice(0,3).map(x=>Math.round(+x).toString(16).padStart(2,'0')).join('')}
+let tt;const saveTheme=()=>{lsSave();clearTimeout(tt);tt=setTimeout(()=>put('theme',{kind:'theme',...T}),700)};
+function renderCustom(){$('tName').value=caddyName();$('tName').readOnly=true;$('tNameC').hidden=false;$('tNameS').hidden=true;
+$('tPre').innerHTML=Object.entries(THEMES).map(([n,c])=>{const g=k=>c[k]||DEF[k];return`<button class="pre" data-pre="${n}"><i><b style="background:${g('pine')}"></b><b style="background:${g('acc')}"></b><b style="background:${g('bg')}"></b><b style="background:${g('pine2')}"></b></i>${n}</button>`}).join('');
+$('tCols').innerHTML=TV.map(([k,l,h])=>`<label class="crow"><span>${l}${h?`<small>${h}</small>`:''}</span><input type="color" data-tv="${k}" value="${cur(k)}" aria-label="${l} color"></label>`).join('');
+drawSaved();
+const opt=v=>FONTS.map(f=>`<option ${f===v?'selected':''}>${f}</option>`).join('');$('tFh').innerHTML=opt(T.fh||'Barlow Condensed');$('tFb').innerHTML=opt(T.fb||'Barlow')}
+function drawSaved(){const L=T.saved||[];$('tSaved').innerHTML=L.length?L.map((l,i)=>{const g=k=>l.colors[k]||DEF[k];return`<div class="pre"><button class="pre" data-sv="${i}" aria-label="Use ${esc(l.name)}"><i><b style="background:${g('pine')}"></b><b style="background:${g('acc')}"></b><b style="background:${g('bg')}"></b><b style="background:${g('pine2')}"></b></i>${esc(l.name)}</button><button class="x" data-svx="${i}" aria-label="Delete ${esc(l.name)}">×</button></div>`}).join(''):'<p class="mute" style="margin:0">No saved looks yet.</p>'}
+$('svF').onsubmit=e=>{e.preventDefault();const n=$('svN').value.trim()||'Look '+((T.saved||[]).length+1);T.saved=T.saved||[];const ex=T.saved.findIndex(l=>l.name.toLowerCase()===n.toLowerCase());const look={name:n,colors:{...T.colors},fh:T.fh,fb:T.fb};if(ex>=0)T.saved[ex]=look;else T.saved.push(look);$('svN').value='';drawSaved();saveTheme();toast(ex>=0?`Updated "${n}"`:`Saved "${n}"`)};
+$('tSaved').addEventListener('click',e=>{const x=e.target.closest('[data-svx]'),u=e.target.closest('[data-sv]');
+if(x){const i=+x.dataset.svx;if(!x.classList.contains('sure')){x.classList.add('sure');x.textContent='?';setTimeout(()=>{if(x.isConnected){x.classList.remove('sure');x.textContent='×'}},4000);return}const n=T.saved[i].name;T.saved.splice(i,1);drawSaved();saveTheme();toast(`Deleted "${n}"`);return}
+if(u){const l=T.saved[+u.dataset.sv];T.colors={...l.colors};T.fh=l.fh||'';T.fb=l.fb||'';applyTheme();renderCustom();saveTheme();toast(`"${l.name}" look on`)}});
+$('tCols').addEventListener('input',e=>{const k=e.target.dataset.tv;if(!k)return;T.colors[k]=e.target.value;applyTheme();saveTheme()});
+$('tPre').addEventListener('click',e=>{const b=e.target.closest('[data-pre]');if(!b)return;T.colors={...THEMES[b.dataset.pre]};applyTheme();renderCustom();saveTheme();toast(b.dataset.pre+' theme on')});
+$('tFh').onchange=e=>{T.fh=e.target.value==='Barlow Condensed'?'':e.target.value;applyTheme();saveTheme()};
+$('tFb').onchange=e=>{T.fb=e.target.value==='Barlow'?'':e.target.value;applyTheme();saveTheme()};
+$('tNameC').onclick=()=>{const i=$('tName');i.readOnly=false;$('tNameC').hidden=true;$('tNameS').hidden=false;i.focus();i.select()};
+const saveName=()=>{const i=$('tName'),v=i.value.trim();T.name=v&&v!=='Jarvis'?v:'';applyTheme();saveTheme();i.value=caddyName();i.readOnly=true;$('tNameS').hidden=true;$('tNameC').hidden=false;toast('Caddy name saved: '+caddyName());Quip.say(caddyName()+' it is. I like it.')};
+$('tNameS').onclick=saveName;$('tName').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.target.readOnly){e.preventDefault();saveName()}});
+$('tReset').onclick=()=>{T={colors:{},fh:'',fb:'',name:T.name,saved:T.saved||[]};applyTheme();renderCustom();saveTheme();toast('Original look restored')};
+const PF=[['pName','name'],['pBio','bio'],['pFh','fhMax'],['pHand','hand'],['pStyle','style'],['pMax','max'],['pCity','city'],['pWsrc','wsrc'],['pNotes','notes'],['mStride','stride']];
+const PCT=[100,90,75,50,25];
+function drawPwr(){const bh=+S.profile.max||0,fh=+S.profile.fhMax||0;if(!bh&&!fh){$('pwr').innerHTML='<p class="mute" style="margin:12px 0 0">Add your furthest throw to see your power scale.</p>';return}
+const blk=(t,m)=>`<div class="pw"><p class="lbl" style="margin:0">${t} power scale</p>${PCT.map(p=>`<div class="pr"><span>${p}%</span><div style="width:${p}%"></div><b>${Math.round(m*p/100)} ft</b></div>`).join('')}</div>`;
+$('pwr').innerHTML=(bh?blk('Backhand',bh):'')+(fh?blk('Forehand',fh):'')+`<p class="mute" style="margin:10px 0 0"><span>${esc(caddyName())}</span> will tell you how hard to throw as a percent of your furthest, like "75% power, about ${Math.round((bh||fh)*.75)} ft".</p>`}
+function renderProfile(){PF.forEach(([i,k])=>$(i).value=S.profile[k]??'');drawPwr();drawAvatar();drawSub();renderMeasure()}
+function drawAvatar(){const pic=S.profile.photo,nm=(S.profile.name||'').trim();$('avImg').hidden=!pic;if(pic)$('avImg').src=pic;$('avIni').hidden=!!pic;$('avIni').textContent=nm?nm.split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase():'?'}
+function drawSub(){const n=S.discs.length;$('pCount').textContent=n;$('pBadge').title=n+' disc'+(n===1?'':'s')+' in your collection';$('pBadge').setAttribute('aria-label',$('pBadge').title)}
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(!b)return;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-selected',x===b));['throw','set','cust','priv'].forEach(k=>$('pt-'+k).hidden=k!==b.dataset.pt)});
+$('avBtn').onclick=()=>$('avF').click();
+$('avF').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{const bmp=await createImageBitmap(f);const z=192,c=document.createElement('canvas');c.width=c.height=z;const m=Math.min(bmp.width,bmp.height);c.getContext('2d').drawImage(bmp,(bmp.width-m)/2,(bmp.height-m)/2,m,m,0,0,z,z);S.profile.photo=c.toDataURL('image/jpeg',.8);saveProfile();drawAvatar();toast('Photo updated')}catch(x){toast('That photo could not be used')}e.target.value=''};
+/* throw measuring */
+const stride=()=>+S.profile.stride||2.5;
+function measFt(){const n=+$('mSteps').value;return n>0?Math.round(n*stride()):0}
+function renderMeasure(){const sel=$('mDisc'),cur=sel.value;const gs=groups();sel.innerHTML='<option value="">Any disc</option>'+gs.map(g=>`<option value="${esc(g[0].id)}">${esc(g[0].name)}${g[0].plastic?' ('+esc(g[0].plastic)+')':''}</option>`).join('');sel.value=cur;
+const f=measFt();$('mFt').textContent=(f||'—')+' ft';$('mSave').disabled=!f;
+const T=S.throws;if(!T.length){$('mStats').innerHTML='';return}
+const nm=id=>{const d=S.discs.find(x=>x.id===id);return d?d.name:'Any disc'};
+const by={};T.forEach(t=>{const k=nm(t.disc);(by[k]=by[k]||[]).push(t.ft)});
+const rows=Object.entries(by).map(([k,a])=>[k,Math.max(...a),Math.round(a.reduce((x,y)=>x+y,0)/a.length),a.length]).sort((a,b)=>b[1]-a[1]);
+const top=rows[0][1],best=Math.max(...T.map(t=>t.ft));
+$('mStats').innerHTML=`<p class="lbl">Longest by disc</p><div class="bars">${rows.map(r=>`<div class="bar"><span>${esc(r[0])}</span><div style="width:${Math.max(4,r[1]/top*100)}%"></div><b>${r[1]} ft</b></div>`).join('')}</div>
+${best>(+S.profile.max||0)?`<div class="row" style="margin-top:10px"><button class="b s" id="mMax">Set ${best} ft as my furthest throw</button></div>`:''}
+<p class="lbl">Recent throws</p>${T.slice(-6).reverse().map(t=>`<div class="tl"><span>${esc(nm(t.disc))} · ${esc(t.shot)}</span><b>${t.ft} ft</b><span class="mute">${esc(new Date(t.at).toLocaleDateString([],{month:'short',day:'numeric'}))}</span></div>`).join('')}`;
+if($('mMax'))$('mMax').onclick=()=>{S.profile.max=String(best);$('pMax').value=best;saveProfile();renderMeasure();drawSub();drawPwr();toast('Furthest throw updated')}}
+$('mSteps').addEventListener('input',renderMeasure);$('mStride').addEventListener('input',()=>setTimeout(renderMeasure));
+$('mSave').onclick=()=>{const t={id:uid(),ft:measFt(),disc:$('mDisc').value,shot:$('mShot').value,at:Date.now()};if(!t.ft)return;S.throws.push(t);put('throw-'+t.id,{kind:'throw',...t});$('mSteps').value='';renderMeasure();toast(`Logged ${t.ft} ft`)};
+/* privacy actions */
+$('clrChat').onclick=()=>{S.convos.forEach(c=>del('convo-'+c.id));S.convos=[];S.chat=[];convoId=null;drawChat();lsSave();toast('Chat history deleted')};
+$('clrThrows').onclick=()=>{S.throws.forEach(t=>del('throw-'+t.id));S.throws=[];lsSave();renderMeasure();toast('Throw log cleared')};
+$('delAll').onclick=async()=>{const b=$('delAll');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete everything';setTimeout(()=>{b.dataset.sure='';b.textContent='Delete all my data'},5000);return}
+b.disabled=true;const ids=[...S.discs.map(d=>'disc-'+d.id),...S.courses.map(c=>'course-'+c.id),...S.throws.map(t=>'throw-'+t.id),...S.convos.map(c=>'convo-'+c.id),'profile','round','bags'];
+for(const id of ids)await del(id);try{localStorage.removeItem('dgc1')}catch(e){}
+S.discs=[];S.courses=[];S.throws=[];S.convos=[];S.chat=[];convoId=null;S.weather={};S.round={courseId:'',hole:1,quick:{}};S.bags={list:[{id:'main',name:'Bag 1'}],active:'main'};S.profile={hand:'Right',style:'Backhand',max:'',city:'',notes:''};
+lsSave();renderAll();b.disabled=false;b.dataset.sure='';b.textContent='Delete all my data';toast('All your data was deleted')};
+let pt;PF.forEach(([i,k])=>$(i).addEventListener('input',e=>{S.profile[k]=e.target.value;if(k==='name')drawAvatar();if(k==='max'||k==='fhMax')drawPwr();clearTimeout(pt);pt=setTimeout(saveProfile,600)}));
+
+$('exp').onclick=async()=>{const t=JSON.stringify({app:'dgc',v:1,bags:S.bags,discs:S.discs,courses:S.courses,profile:S.profile});try{await navigator.clipboard.writeText(t);toast('Copied. Paste it in the phone app under Profile, Paste a backup.')}catch(e){$('expT').hidden=false;$('expT').value=t;$('expT').select();toast('Copy the text in the box')}};
+function renderAll(){if(S._theme){T={colors:{},fh:'',fb:'',name:'',saved:[],...S._theme};delete S._theme;applyTheme()}renderCustom();renderBag();renderCourses();renderProfile();renderCaddy()}
+
+
+/* tab bar tucks away on scroll down, returns on scroll up */
+{const nv=document.querySelector('nav');let ly=scrollY,acc=0;
+addEventListener('scroll',()=>{const y=scrollY,d=y-ly;ly=y;
+if(y<40||innerHeight+y>=document.documentElement.scrollHeight-8){nv.classList.remove('away');acc=0;return}
+acc=(acc>0)===(d>0)?acc+d:d;if(acc>24)nv.classList.add('away');else if(acc<-16)nv.classList.remove('away')},{passive:true});
+nv.addEventListener('focusin',()=>nv.classList.remove('away'))}
+
+/* ---------- phone app: Claude API with your own key ---------- */
+const MODEL='claude-opus-5-5';let _client=null,_key='';
+const getKey=()=>{try{return localStorage.getItem('dgc-key')||''}catch(e){return''}};
+async function client(){const k=getKey();if(!k)throw Object.assign(new Error('Add your Claude API key in Profile, Settings, so I can answer.'),{code:'nokey'});
+if(!_client||_key!==k){const {default:Anthropic}=await import('https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.17.0/+esm');_client=new Anthropic({apiKey:k,dangerouslyAllowBrowser:true});_key=k}return _client}
+// If a request is declined by a safety check, the API retries it on a suitable model.
+const FB={betas:['server-side-fallback-2026-07-01'],fallbacks:'default'};
+function wrapErr(e){if(e.code)return e;const st=e.status;
+const x=new Error(st===401?'Your API key was not accepted. Check it in Profile, Settings.':st===529||st===503?'Claude is busy right now. Try again shortly.':!st?'No connection. Check your signal and try again.':(e.message||'error'));
+x.code=st===429?'rate_limited':st===401?'nokey':'';return x}
+const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
+function makeSample(){
+const f=async(msgs,o={})=>{try{const c=await client();let txt='';
+const st=c.beta.messages.stream({model:MODEL,max_tokens:4000,messages:msgs,output_config:{effort:'low'},...FB});
+st.on('text',d=>{txt+=d;o.onText?.({text:txt})});const m=await st.finalMessage();
+if(m.stop_reason==='refusal')return{text:'I could not answer that one. Try asking another way.'};
+return{text:m.content.filter(b=>b.type==='text').map(b=>b.text).join('')||txt}}catch(e){throw wrapErr(e)}};
+f.limits=async()=>({webSearch:true,images:true});
+f.json=async(prompt,o={})=>{try{const c=await client();const content=[];
+for(const im of o.images||[])content.push({type:'image',source:{type:'base64',media_type:im.type||'image/jpeg',data:await b64(im)}});
+content.push({type:'text',text:prompt+'\n\nReply with only the JSON, no other text.'});
+const messages=[{role:'user',content}];const extra=o.webSearch?{tools:[{type:'web_search_20260318',name:'web_search',max_uses:5}]}:{};
+for(let i=0;i<4;i++){const m=await c.beta.messages.create({model:MODEL,max_tokens:8000,messages,output_config:{effort:'low'},...extra,...FB});
+if(m.stop_reason==='pause_turn'){messages.push({role:'assistant',content:m.content});continue}
+if(m.stop_reason==='refusal')throw new Error('declined');
+const t=m.content.filter(b=>b.type==='text').map(b=>b.text).join('');const j=t.match(/[\[{][\s\S]*[\]}]/);
+if(!j)throw new Error('no data');return JSON.parse(j[0])}throw new Error('took too long')}catch(e){throw wrapErr(e)}};
+return f}
+
+/* ---------- phone app: live weather from Open-Meteo (no key) ---------- */
+const WC={0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',56:'Freezing drizzle',57:'Freezing drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Freezing rain',71:'Light snow',73:'Snow',75:'Heavy snow',77:'Snow grains',80:'Rain showers',81:'Rain showers',82:'Heavy showers',85:'Snow showers',86:'Snow showers',95:'Thunderstorm',96:'Thunderstorm, hail',99:'Thunderstorm, hail'};
+async function whereAmI(){const h=curHole();if(h.tee)return{lat:h.tee.lat,lon:h.tee.lon,label:'this tee'};
+const p=await gpsOnce().catch(()=>null);if(p)return{lat:p.lat,lon:p.lon,label:'your location'};
+const loc=course()?.city||S.profile.city;if(!loc)throw new Error('noloc');
+const r=await(await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(loc.split(',')[0].trim()))).json();
+if(!r.results?.length)throw new Error('noloc');return{lat:r.results[0].latitude,lon:r.results[0].longitude,label:loc}}
+async function omWx(){const w=await whereAmI();
+const u=`https://api.open-meteo.com/v1/forecast?latitude=${w.lat.toFixed(4)}&longitude=${w.lon.toFixed(4)}&current=temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,weather_code&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto`;
+const c=(await(await fetch(u)).json()).current;
+return{tempF:c.temperature_2m,windMph:c.wind_speed_10m,gustMph:c.wind_gusts_10m>c.wind_speed_10m+3?c.wind_gusts_10m:null,windFrom:toDir(c.wind_direction_10m),conditions:WC[c.weather_code]||'',
+observed:new Date(c.time).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),sourceName:'Open-Meteo',sourceUrl:'https://open-meteo.com',label:w.label}}
+/* ---------- GPS, compass and map ---------- */
+const RE=6371008.8,rad=x=>x*Math.PI/180;
+function distFt(a,b){const dLa=rad(b.lat-a.lat),dLo=rad(b.lon-a.lon);const h=Math.sin(dLa/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLo/2)**2;return 2*RE*Math.asin(Math.sqrt(h))*3.28084}
+function brg(a,b){const y=Math.sin(rad(b.lon-a.lon))*Math.cos(rad(b.lat)),x=Math.cos(rad(a.lat))*Math.sin(rad(b.lat))-Math.sin(rad(a.lat))*Math.cos(rad(b.lat))*Math.cos(rad(b.lon-a.lon));return(Math.atan2(y,x)*180/Math.PI+360)%360}
+const ft=m=>Math.round(m*3.28084);
+const toast2=t=>toast(t);
+let me=null,watchId=null,heading=null,compassOn=false,map=null,Lf=null,lay={},placing=null,headUp=false,centered=false,raf=0;
+function gpsErr(e){const m=e?.code===1?'Location is blocked. Allow location for this app in your phone settings.':'Could not get a GPS fix. Try again with a clear view of the sky.';$('mMsg').textContent=m;$('gpsInfo').textContent=m}
+function gpsOnce(){return new Promise((res,rej)=>{if(!navigator.geolocation)return rej({code:2});navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,alt:p.coords.altitude}),rej,{enableHighAccuracy:true,timeout:15000,maximumAge:30000})})}
+// Collect fixes for a few seconds and average the best ones, weighted by accuracy.
+function gpsAverage(onTick){return new Promise((res,rej)=>{if(!navigator.geolocation)return rej({code:2});
+const pts=[],t0=Date.now();let fin=false;
+const done=()=>{if(fin)return;fin=true;navigator.geolocation.clearWatch(id);clearTimeout(to);
+if(!pts.length)return rej({code:3});const best=Math.min(...pts.map(q=>q.acc));const good=pts.filter(x=>x.acc<=Math.max(10,best*1.5));
+let W=0,la=0,lo=0;good.forEach(x=>{const w=1/(x.acc*x.acc);W+=w;la+=x.lat*w;lo+=x.lon*w});const al=pts.map(x=>x.alt).filter(a=>a!=null);res({lat:la/W,lon:lo/W,acc:best,alt:al.length?al.reduce((a,b)=>a+b,0)/al.length:null})};
+const id=navigator.geolocation.watchPosition(p=>{const c=p.coords;pts.push({lat:c.latitude,lon:c.longitude,acc:c.accuracy,alt:c.altitude});
+const best=Math.min(...pts.map(x=>x.acc));onTick?.(best);const el=Date.now()-t0;if(el>5000&&(best<=5||el>12000))done()},
+e=>{if(fin)return;fin=true;navigator.geolocation.clearWatch(id);clearTimeout(to);rej(e)},{enableHighAccuracy:true,maximumAge:0,timeout:20000});
+const to=setTimeout(done,16000)})}
+function setMark(k,pt){const h=holeObj();h[k]={lat:+pt.lat.toFixed(7),lon:+pt.lon.toFixed(7)};if(pt.alt!=null)h[k].alt=+pt.alt.toFixed(1);
+if(h.tee?.alt!=null&&h.basket?.alt!=null){const d=Math.round((h.basket.alt-h.tee.alt)*3.28084);h.elevFt=d;h.elev=d<=-25?'Steep downhill':d<=-8?'Downhill':d>=8?'Uphill':'Flat'}
+if(h.tee&&h.basket){h.dist=Math.round(distFt(h.tee,h.basket));h.bearDeg=Math.round(brg(h.tee,h.basket));h.bear=toDir(h.bearDeg)}
+saveHole();renderCaddy();drawMap()}
+async function markHere(k,btn){btn.disabled=true;
+try{const p=await gpsAverage(acc=>btn.textContent=`Locking GPS… ±${ft(acc)} ft`);setMark(k,p);toast(`${k==='tee'?'Tee':'Basket'} marked, accurate to about ${ft(p.acc)} ft`)}catch(e){gpsErr(e)}
+btn.disabled=false;drawGpsInfo()}
+$('mTee').onclick=e=>markHere('tee',e.currentTarget);
+$('mBas').onclick=e=>markHere('basket',e.currentTarget);
+function drawGpsInfo(){const h=curHole(),el=$('gpsInfo');
+el.textContent=h.tee&&h.basket?`Tee and basket marked: ${h.dist} ft, throwing ${h.bear} (${h.bearDeg}°).`:h.tee?'Tee marked. Walk to the basket and tap Mark basket, or place it on the map.':h.basket?'Basket marked. Mark the tee to get the distance.':'Stand on the tee pad and tap Mark tee, then walk to the basket and tap Mark basket. Or open the map and tap them on the satellite view.';
+$('mTee').textContent=h.tee?'Re-mark tee':'Mark tee here';$('mBas').textContent=h.basket?'Re-mark basket':'Mark basket here'}
+
+function startWatch(){if(watchId!=null||!navigator.geolocation)return;
+watchId=navigator.geolocation.watchPosition(p=>{me={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy};
+if(map&&(!centered||headUp)){if(!centered&&!curHole().tee&&!curHole().basket)map.setView([me.lat,me.lon],19);else if(headUp)map.panTo([me.lat,me.lon],{animate:false});centered=true}schedule()},gpsErr,{enableHighAccuracy:true,maximumAge:2000,timeout:20000})}
+function stopWatch(){if(watchId!=null)navigator.geolocation.clearWatch(watchId);watchId=null}
+async function startCompass(){
+try{if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted'){toast('Compass permission was declined');return false}}}catch(e){toast('Compass is not available here');return false}
+if(compassOn)return true;
+const onO=e=>{let hd=null;if(e.webkitCompassHeading!=null)hd=e.webkitCompassHeading;else if(e.absolute&&e.alpha!=null)hd=360-e.alpha;if(hd==null)return;heading=(hd+(screen.orientation?.angle||0)+360)%360;schedule()};
+addEventListener('deviceorientationabsolute',onO);addEventListener('deviceorientation',onO);compassOn=true;$('mComp').hidden=true;
+setTimeout(()=>{if(heading==null)toast('No compass reading. Some phones need a figure-8 wave to wake it.')},3000);return true}
+function schedule(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;drawMap()})}
+function loadLeaflet(){if(window.L)return Promise.resolve(window.L);return new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';sc.onload=()=>res(window.L);sc.onerror=rej;document.head.append(sc)})}
+function sizeWrap(){const w=$('mapwrap'),W=innerWidth,H=innerHeight,d=Math.ceil(Math.hypot(W,H));
+const [a,b]=headUp?[d,d]:[W,H];Object.assign(w.style,{width:a+'px',height:b+'px',marginLeft:-a/2+'px',marginTop:-b/2+'px'});map?.invalidateSize({pan:false})}
+addEventListener('resize',()=>{if(!$('mapv').hidden)sizeWrap()});
+const pin=(html,s)=>Lf.divIcon({className:'pin-ic',html,iconSize:[s,s],iconAnchor:[s/2,s/2]});
+const TEE_SVG='<svg viewBox="0 0 34 22" width="34" height="22"><rect x="1" y="1" width="32" height="20" rx="4" fill="#2a6b52" stroke="#fff" stroke-width="2"/><text x="17" y="15" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="Barlow,sans-serif">TEE</text></svg>';
+const BAS_SVG='<svg viewBox="0 0 36 36" width="36" height="36"><circle cx="18" cy="18" r="16" fill="#ff6b1a" stroke="#fff" stroke-width="3"/><path d="M11 12h14l-2 6h-10zM18 18v7M13 26h10" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
+const meSvg=()=>`<svg viewBox="0 0 64 64" width="64" height="64">${heading!=null?`<path d="M32 32L19 3A32 32 0 0 1 45 3Z" fill="rgb(47 139 255/.4)" transform="rotate(${Math.round(heading)} 32 32)"/>`:''}<circle cx="32" cy="32" r="8" fill="#2f8bff" stroke="#fff" stroke-width="3"/></svg>`;
+function drawMap(){if(!map||$('mapv').hidden){drawFinder();return}const h=curHole();
+const keep=(k,ll,mk)=>{if(!ll){lay[k]?.remove();delete lay[k];return}if(lay[k])lay[k].setLatLng(ll);else lay[k]=mk(ll).addTo(map)};
+keep('tee',h.tee&&[h.tee.lat,h.tee.lon],ll=>Lf.marker(ll,{icon:pin(TEE_SVG,34),interactive:false}));
+keep('bas',h.basket&&[h.basket.lat,h.basket.lon],ll=>Lf.marker(ll,{icon:pin(BAS_SVG,36),interactive:false}));
+const line=(k,a,b,o)=>{if(!(a&&b)){lay[k]?.remove();delete lay[k];return}const ll=[[a.lat,a.lon],[b.lat,b.lon]];if(lay[k])lay[k].setLatLngs(ll);else lay[k]=Lf.polyline(ll,{interactive:false,...o}).addTo(map)};
+line('fair',h.tee,h.basket,{color:'#fff',weight:3,dashArray:'6 8'});
+line('me2b',me,h.basket,{color:'#ff6b1a',weight:3,opacity:.9});
+if(me){keep('acc',[me.lat,me.lon],ll=>Lf.circle(ll,{radius:me.acc,color:'#2f8bff',weight:1,fillOpacity:.12,interactive:false}));lay.acc.setRadius(me.acc);
+keep('me',[me.lat,me.lon],ll=>Lf.marker(ll,{icon:pin(meSvg(),64),interactive:false,zIndexOffset:1000}));const el=lay.me.getElement();if(el)el.innerHTML=meSvg()}
+$('mapwrap').style.transform=headUp&&heading!=null?`rotate(${-heading}deg)`:'';
+drawFinder()}
+function drawFinder(){const h=curHole(),t=h.basket;let msg;
+if(!t){$('mDist').textContent=(h.dist||'—')+' ft';msg='Basket not marked yet. Tap "Tap to place basket", then tap it on the map.';$('arrow').style.transform=''}
+else if(!me){$('mDist').textContent=(h.dist||'—')+' ft';msg='Tee to basket. Finding your location…'}
+else{const d=Math.round(distFt(me,t)),b=brg(me,t);$('mDist').textContent=d+' ft';
+const rel=heading==null?b:b-heading,n=((rel%360)+540)%360-180;$('arrow').style.transform=`rotate(${rel}deg)`;
+msg='To the basket. '+(heading==null?`It's ${toDir(b)} of you.`+` Tap Use compass so the arrow follows the way you face.`:Math.abs(n)<12?'Basket is straight ahead.':`Basket is ${Math.round(Math.abs(n))}° to your ${n>0?'right':'left'}.`)+` GPS ±${ft(me.acc)} ft.`}
+$('mMsg').textContent=msg}
+function setPlacing(k){placing=placing===k?null:k;$('mPlaceTee').setAttribute('aria-pressed',placing==='tee');$('mPlaceBas').setAttribute('aria-pressed',placing==='basket');
+if(placing){if(headUp)toggleHead(false);$('mMsg').textContent=`Tap the map where the ${placing} is. Pinch to zoom in close.`}else drawFinder()}
+async function toggleHead(on){if(on&&!(await startCompass()))return;headUp=on;$('mHead').setAttribute('aria-pressed',on);
+sizeWrap();
+if(on){placing&&setPlacing(placing);map.dragging.disable();const h=curHole();if(me&&h.basket){const z=map.getBoundsZoom([[2*me.lat-h.basket.lat,2*me.lon-h.basket.lon],[h.basket.lat,h.basket.lon]],false,[Math.round(Math.hypot(innerWidth,innerHeight)-innerWidth*.8),Math.round(Math.hypot(innerWidth,innerHeight)-innerWidth*.8)]);map.setView([me.lat,me.lon],Math.min(20,z),{animate:false})}else if(me)map.setView([me.lat,me.lon],map.getZoom(),{animate:false})}else map.dragging.enable();
+drawMap()}
+$('mPlaceTee').onclick=()=>setPlacing('tee');
+$('mPlaceBas').onclick=()=>setPlacing('basket');
+$('mComp').onclick=()=>startCompass();
+$('mHead').onclick=()=>toggleHead(!headUp);
+$('mClose').onclick=()=>{$('mapv').hidden=true;document.body.style.overflow='';stopWatch();if(placing)setPlacing(placing)};
+$('openMap').onclick=async()=>{$('mapv').hidden=false;document.body.style.overflow='hidden';const c=course();
+$('mTitle').textContent=c?`${c.name}, hole ${S.round.hole}`:'No live course';$('mComp').hidden=compassOn;startWatch();
+try{Lf=await loadLeaflet()}catch(e){$('mMsg').textContent='The map could not load. Check your connection.';return}
+sizeWrap();
+if(!map){map=Lf.map('map',{zoomControl:false,maxZoom:21,rotate:false});
+Lf.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:19,maxZoom:21,attribution:'Imagery © Esri, Maxar, Earthstar Geographics'}).addTo(map);
+map.on('click',e=>{if(!placing)return;const k=placing;setMark(k,{lat:e.latlng.lat,lon:e.latlng.lng});setPlacing(null);toast((k==='tee'?'Tee':'Basket')+' placed')})}
+const h=curHole(),pts=[h.tee,h.basket,me].filter(Boolean).map(p=>[p.lat,p.lon]);centered=pts.length>0;
+if(pts.length>1)map.fitBounds(pts,{padding:[90,90],maxZoom:20});else if(pts.length)map.setView(pts[0],19);else map.setView([39.5,-98.35],4);
+drawMap()};
+
+
+/* ---------- Jarvis says (header quips) ---------- */
+const Quip=(()=>{let last='',timer=0,hold=0;const el=$('quip'),sp=el.querySelector('span');
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function pool(wxOnly){const p=S.profile,nm=(p.name||'').trim().split(' ')[0],w=S.weather,c=course(),hr=new Date().getHours(),L=[];
+L.push(hr<5?'Late one. Glow discs ready?':hr<11?`Morning${nm?', '+nm:''}. Fresh arm today?`:hr<17?`Good afternoon${nm?', '+nm:''}. Let's throw.`:hr<20?'Evening round? Love that light.':'Night round? Glow discs and a headlamp.');
+const L0=L.length;const cd=String(w.cond||'').toLowerCase();
+if(/cloud|overcast|gr[ae]y|fog|mist/.test(cd))L.push("It's a little gray out. Your line will still pop.");
+if(/rain|drizzle|shower|wet/.test(cd))L.push('Wet out there. Towel off your grip between throws.');
+if(/sun|clear/.test(cd))L.push("Sun's out. Watch the glare on your putts.");
+if(/snow/.test(cd))L.push('Snow round! Bright discs only.');
+const sp_=+w.spd||0;if(sp_>=15)L.push(`Breezy at ${sp_} mph. Keep it low and stable.`);else if(sp_>=8)L.push(`${sp_} mph${w.dir?' out of the '+w.dir:''}. I've got the wind covered.`);else if(w.spd!==''&&w.spd!=null)L.push('Calm air. Great day to work on glide.');
+if(w.temp!==''&&w.temp!=null){if(+w.temp<50)L.push(`Chilly at ${w.temp}°. Expect a little less distance.`);if(+w.temp>88)L.push(`Hot one at ${w.temp}°. Stay hydrated.`)}
+if(wxOnly)return L.slice(L0);if(c){L.push(`Hole #${S.round.hole} at ${c.name}. Let's go.`);const st=S.round.strokes||{};let vp=0,k=0;c.holes.forEach((h,i)=>{const x=st[sKey(i+1)];if(x&&h.par){vp+=x-h.par;k++}});
+if(k>1)L.push(vp<0?`You're ${-vp} under. Stay smooth.`:vp===0?'Even through '+k+'. Right on pace.':'Plenty of holes left to get those back.')}
+const bag=S.discs.filter(d=>inB(d));if(!S.discs.length)L.push("Add some discs and I'll start picking shots.");else if(bag.length){const d=pick(bag);L.push(`Your ${d.name} has been waiting for some air time.`)}
+L.push('Happy throwing!','Smooth is far.','Hit your line, not the tree.','Chains are calling.','Eyes on the target. Follow through.','Ask me what to throw. I like a challenge.');
+return L.filter(x=>x!==last)}
+function show(t){if(!t||t===last&&sp.textContent)return;last=t;el.classList.remove('in');el.classList.add('out');
+setTimeout(()=>{sp.textContent=t;el.classList.remove('out');void el.offsetWidth;el.classList.add('in')},sp.textContent?250:0)}
+function next(){if(Date.now()<hold||document.hidden)return;show(pick(pool()))}
+function say(t,ms=12000){hold=0;show(t);hold=Date.now()+ms}
+el.onclick=()=>{hold=0;next()};
+setTimeout(()=>show(pool()[0]),600);timer=setInterval(next,9000);
+return{say,next,wx(){const W=pool(true);if(W.length)say(pick(W))}}})();
+const pick2=a=>a[Math.floor(Math.random()*a.length)];
+const holeQuip=(n,par)=>{if(!n||!par)return;const d=n-par;Quip.say(n===1?'ACE! Unreal. Frame that disc.':d<=-2?'Eagle! Okay, show-off.':d===-1?"Birdie! That's how it's done.":d===0?'Solid par. Steady wins.':d===1?"Bogey. We'll get it back.":'Rough one. Fresh hole, fresh start.')};
+/* ---------- boot ---------- */
+lsLoad();renderAll();
+const H=window.claude?.hot;H?.snapshot(()=>({tab:S.tab,chat:S.chat}));
+const boot=d=>{if(d?.chat)S.chat=d.chat;tab(d?.tab||'caddy')};
+H?.ready?H.ready(boot):boot(H?.data??{});
+
+sample=makeSample();$('aiNote').textContent='';$('saveNote').textContent='Everything is saved on this phone. Copy your data now and then to keep a backup.';
+{const k=getKey();$('keyNote').textContent=k?'Key saved on this phone.':'No key yet. Jarvis needs one to answer questions.';if(k)$('pKey').placeholder='Saved, ends in '+k.slice(-4)}
+$('pKeySave').onclick=()=>{const v=$('pKey').value.trim();if(!v)return;try{localStorage.setItem('dgc-key',v)}catch(e){}
+$('pKey').value='';$('pKey').placeholder='Saved, ends in '+v.slice(-4);$('keyNote').textContent='Key saved on this phone.';_client=null;toast('Key saved')};
+$('impB').onclick=()=>{$('impT').hidden=false;$('impGo').hidden=false;$('impT').value='';$('impT').focus()};
+$('impGo').onclick=()=>{try{const d=JSON.parse($('impT').value);if(!Array.isArray(d.discs)||!Array.isArray(d.courses))throw 0;
+const merge=(cur,inc)=>{const m=new Map(cur.map(x=>[x.id,x]));inc.forEach(x=>{const y={...x};delete y.kind;m.set(y.id,y)});return[...m.values()]};
+S.discs=merge(S.discs,d.discs);S.courses=merge(S.courses,d.courses);if(d.bags?.list?.length)S.bags=d.bags;if(d.profile){const p={...d.profile};delete p.kind;S.profile={...S.profile,...p}}
+lsSave();renderAll();$('impT').value='';$('impT').hidden=$('impGo').hidden=true;toast(`Loaded ${d.discs.length} discs and ${d.courses.length} courses`)}catch(e){toast('That backup text could not be read')}};
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
