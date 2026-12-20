@@ -609,6 +609,7 @@ function drawGrid(){const c=course(),n=c?c.holes.length:1,P=players();let hd='<t
 for(let i=1;i<=n;i++){hd+=`<th>${i}</th>`;pr+=`<td>${parOf(i)||'–'}</td>`}hd+='<th>Tot</th><th>±</th>';pr+=`<td>${c?c.holes.reduce((a,x)=>a+(+x.par||0),0)||'–':'–'}</td><td></td>`;
 const rows=P.map(pl=>{let r=`<td>${esc(pl.name)}</td>`;for(let i=1;i<=n;i++){const x=getSc(pl.id,i),p=parOf(i);r+=`<td class="${i===S.round.hole?'cur ':''}${x&&p?(x<p?'b2':x>p?'bo':''):''}">${x||''}</td>`}const T=totals(pl.id);return`<tr>${r}<td><b>${T.t||''}</b></td><td>${T.k?vpTxt(T.vp):''}</td></tr>`}).join('');
 $('scGrid').innerHTML=`<div class="scgrid"><table><thead><tr>${hd}</tr></thead><tbody><tr class="mute">${pr}</tr>${rows}</tbody></table></div>`}
+async function startRound(){if(typeof openMapView==='function'){await openMapView('hole');openCard()}else{$('holeSheet').hidden=false;openCard()}}
 function openCard(){scEdit=false;$('cardSheet').hidden=false;drawCard()}
 function cardGo(d){const c=course();if(!c)return;const from=S.round.hole,to=((from-1+d+c.holes.length)%c.holes.length)+1;
 if(d>0&&typeof holeQuip==='function')holeQuip(getSc('me',from),parOf(from));
@@ -859,7 +860,7 @@ e.target.value=''}}
 function renderCourses(){const el=$('courses');
 el.innerHTML=S.courses.length?S.courses.map(c=>{const set=c.holes.filter(h=>h.bear).length;return`<div class="disc"><div class="dot" style="background:var(--pine2)">${c.holes.length}</div><div><strong>${esc(c.name)}</strong><br><span class="mute">${esc(c.city||'')}${c.layout?' · '+esc(c.layout):''} · ${set}/${c.holes.length} hole directions set</span></div><div class="row" style="gap:6px"><button class="b s" data-play="${esc(c.id)}">Play</button><button class="b s" data-cmap="${esc(c.id)}">Map</button><button class="b s" data-ec="${esc(c.id)}">Edit</button></div></div>`}).join(''):'<p class="mute">No courses yet. Tap Add course and type its name; the app can look up its holes.</p>'}
 $('courses').addEventListener('click',e=>{const p=e.target.dataset.play,ed=e.target.dataset.ec;if(e.target.dataset.cmap){openCourseMap(e.target.dataset.cmap);return}
-if(p){S.round.courseId=p;S.round.hole=1;S.round.strokes={};S.round.mates={};S.chat=[];saveRound();tab('caddy')}if(ed)courseForm(S.courses.find(c=>c.id===ed))});
+if(p){S.round.courseId=p;S.round.hole=1;S.round.strokes={};S.round.mates={};S.chat=[];saveRound();tab('caddy');startRound()}if(ed)courseForm(S.courses.find(c=>c.id===ed))});
 $('addCourse').onclick=()=>courseForm();
 function holeRows(holes){return holes.map((h,i)=>`<tr><td>${i+1}</td><td><input data-k="par" data-i="${i}" type="number" value="${esc(h.par??'')}" style="width:56px"></td><td><input data-k="dist" data-i="${i}" type="number" value="${esc(h.dist??'')}" style="width:76px"></td><td><select data-k="bear" data-i="${i}"><option value="">—</option>${DIRS.map(d=>`<option ${d===h.bear?'selected':''}>${d}</option>`).join('')}</select></td><td><select data-k="elev" data-i="${i}">${['','Flat','Uphill','Downhill','Steep downhill'].map(e=>`<option value="${e}" ${e===(h.elev||'')?'selected':''}>${e||'—'}</option>`).join('')}</select></td><td><input data-k="notes" data-i="${i}" value="${esc(h.notes||'')}" style="min-width:140px"></td></tr>`).join('')}
 function courseForm(c){const n=!c;c=c?JSON.parse(JSON.stringify(c)):{id:uid(),name:'',city:'',layout:'',holes:Array.from({length:18},()=>({})),src:''};
