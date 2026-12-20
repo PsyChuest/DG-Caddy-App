@@ -454,7 +454,7 @@ html.navc nav{background:color-mix(in srgb,var(--nav) 55%,transparent)}
 <div class="mfoot" id="mFootNav" hidden>
 <svg id="arrow" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="rgb(255 255 255/.12)" stroke="rgb(255 255 255/.5)" stroke-width="2"/><path d="M50 8L72 62L50 52L28 62Z" fill="#ff6b1a"/></svg>
 <div><div class="big" id="mDist">— ft</div><div class="mmsg" id="mMsg"></div>
-<div class="row"><button class="b" id="mHead" aria-pressed="false">Follow me</button><button class="b" id="mDraw">Draw OB &amp; bends</button><button class="b lite" id="mRemark">Re-mark</button></div></div>
+<div class="row"><button class="b" id="mHead" aria-pressed="false">Follow me</button><button class="b" id="mDraw">Draw OB &amp; bends</button><button class="b lite" id="mRemark">Re-mark tee &amp; basket</button></div></div>
 </div>
 
 <div class="mfoot alt" id="mFootDraw" hidden>
@@ -1008,7 +1008,7 @@ const meSvg=()=>`<svg viewBox="0 0 64 64" width="64" height="64">${heading!=null
 function rotDeg(){const h=curHole();if(headUp&&heading!=null)return heading;if(mode==='hole'&&panel==='hole'&&h.tee&&h.basket)return brg(h.tee,h.basket);return 0}
 function sizeWrap(){const w=$('mapwrap'),W=innerWidth,H=innerHeight,d=Math.ceil(Math.hypot(W,H)),rot=rotDeg()!==0||headUp;
 const [a,b]=rot?[d,d]:[W,H];if(w.style.width!==a+'px')Object.assign(w.style,{width:a+'px',height:b+'px',marginLeft:-a/2+'px',marginTop:-b/2+'px'});map?.invalidateSize({pan:false})}
-addEventListener('resize',()=>{if(!$('mapv').hidden){sizeWrap();fitView()}});
+let lastW=innerWidth;addEventListener('resize',()=>{if($('mapv').hidden)return;sizeWrap();if(innerWidth!==lastW){lastW=innerWidth;fitView()}});
 const footH=()=>{const f=[...document.querySelectorAll('#mapv .mfoot')].find(x=>!x.hidden);return f?f.getBoundingClientRect().height+24:24};
 /* fit points so they fill the screen area between the top bar and the bottom panel, after rotation */
 function fitPts(pts,ang){if(!map||!pts.length)return;const W=innerWidth,top=80,bot=footH(),H=innerHeight-top-bot;
@@ -1123,7 +1123,7 @@ addImagery(0);
 map.on('click',e=>{const p={lat:+e.latlng.lat.toFixed(7),lon:+e.latlng.lng.toFixed(7)};
 if(panel==='setup'&&tapPlace){setMark(step==='tee'?'tee':'basket',p);toast((step==='tee'?'Tee':'Basket')+' placed');tapPlace=false;afterMark();return}
 if(panel==='draw'&&tool)drawTap(p)})}
-const h=curHole();if(m==='course')showPanel('course');else if(h.tee&&h.basket)showPanel('hole');else{step=h.tee?'basket':'tee';remark=false;showPanel('setup')}}
+const h=curHole();try{if(m==='course')showPanel('course');else if(h.tee&&h.basket)showPanel('hole');else{step=h.tee?'basket':'tee';remark=false;showPanel('setup')}}catch(e){toast('Map problem: '+e.message);$('mFootSetup').hidden=false;panel='setup';drawSetup()}}
 $('openMap').onclick=()=>openMapView('hole');
 function openCourseMap(id){if(S.round.courseId!==id){S.round.courseId=id;S.round.hole=1;S.round.strokes={};saveRound();renderCaddy()}openMapView('course')}
 
@@ -1159,6 +1159,7 @@ const H=window.claude?.hot;H?.snapshot(()=>({tab:S.tab,chat:S.chat}));
 const boot=d=>{if(d?.chat)S.chat=d.chat;tab(d?.tab||'caddy')};
 H?.ready?H.ready(boot):boot(H?.data??{});
 
+addEventListener('error',e=>{try{toast('Something broke: '+(e.message||'unknown')+'. Send Claude a screenshot.')}catch(x){}});addEventListener('unhandledrejection',e=>{try{toast('Something broke: '+(e.reason?.message||e.reason||'unknown')+'. Send Claude a screenshot.')}catch(x){}});
 sample=makeSample();$('aiNote').textContent='';$('saveNote').textContent='Everything is saved on this phone. Copy your data now and then to keep a backup.';
 {const k=getKey();$('keyNote').textContent=k?'Key saved on this phone.':'No key yet. Jarvis needs one to answer questions.';if(k)$('pKey').placeholder='Saved, ends in '+k.slice(-4)}
 $('pKeySave').onclick=()=>{const v=$('pKey').value.trim();if(!v)return;try{localStorage.setItem('dgc-key',v)}catch(e){}
