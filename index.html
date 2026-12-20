@@ -92,6 +92,22 @@ button:disabled{opacity:.55;cursor:default}
 .fl{font:600 15px var(--fh);letter-spacing:.5px}
 .out{opacity:.5}
 .ov{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:12px;z-index:9}
+.scsheet{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:40;width:min(520px,100%);max-height:78dvh;overflow:auto;padding:8px 16px calc(16px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:var(--card);color:var(--ink);box-shadow:0 -10px 40px #0006;animation:scup .3s cubic-bezier(.2,.9,.25,1.1)}
+.scsheet[hidden]{display:none}
+@keyframes scup{from{transform:translate(-50%,40px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.scsheet{animation:none}}
+.scgrab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 8px}
+.sch{justify-content:space-between;flex-wrap:nowrap}.sct{text-align:center;display:flex;flex-direction:column}.sct b{font:700 22px var(--fh)}
+.scr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.scr .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.scr .tot{font-size:13px;color:var(--mute)}
+.scr .qty output{min-width:40px}.scr .x{width:36px;min-height:36px;padding:0}
+.scr .sc-u{color:#1f8a4c}.scr .sc-o{color:#c2410c}
+.scadd{flex-wrap:nowrap;margin-top:8px}.scadd input{flex:1}
+.scgrid{overflow-x:auto;margin-top:12px}.scgrid table{border-collapse:collapse;font-size:13px;min-width:100%}
+.scgrid th,.scgrid td{padding:6px 7px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+.scgrid th:first-child,.scgrid td:first-child{text-align:left;position:sticky;left:0;background:var(--card);font-weight:700}
+.scgrid td.cur{background:color-mix(in srgb,var(--acc) 18%,transparent);font-weight:700}
+.scgrid .b2{color:#1f8a4c;font-weight:700}.scgrid .bo{color:#c2410c}
 .ov[hidden]{display:none}
 .ov .card{width:min(640px,100%);max-height:92vh;overflow:auto;margin:0}
 .ht{width:100%;border-collapse:collapse;font-size:14px}
@@ -265,7 +281,7 @@ html.navc nav{background:color-mix(in srgb,var(--nav) 55%,transparent)}
 <div class="row" style="gap:2px;flex-wrap:nowrap"><button class="b s" id="hPrev" aria-label="Previous hole">‹</button><span id="hNum" class="fl">Hole 1</span><button class="b s" id="hNext" aria-label="Next hole">›</button></div>
 <div class="hnums"><label class="hn"><input id="qDist" type="number" inputmode="numeric" placeholder="—" aria-label="Distance in feet"><span>ft</span></label><label class="hn par"><span>Par</span><input id="qPar" type="number" inputmode="numeric" placeholder="—" aria-label="Par"></label></div>
 </div>
-<div class="hgrid"><div class="strk"><span class="lbl" style="margin:0">Throws this hole</span><div class="row qty" style="gap:0;flex-wrap:nowrap"><button class="b s" id="sM" aria-label="One fewer throw">−</button><output id="sN" aria-live="polite">0</output><button class="b s" id="sP" aria-label="One more throw">+</button></div><span class="mute" id="sTot"></span></div>
+<div class="hgrid"><div class="strk"><span class="lbl" style="margin:0">Throws this hole</span><div class="row qty" style="gap:0;flex-wrap:nowrap"><button class="b s" id="sM" aria-label="One fewer throw">−</button><output id="sN" aria-live="polite">0</output><button class="b s" id="sP" aria-label="One more throw">+</button></div><span class="mute" id="sTot"></span><button class="b s" id="openCard" style="margin-top:2px">Scorecard</button></div>
 <div class="strk elev"><span class="lbl" style="margin:0">Elevation</span><b id="hElev">—</b><span class="mute" style="font-size:12px">From course info</span></div></div>
 <p class="hnote" id="hNotes" hidden></p>
 <p class="mute" id="hNoC" style="margin:12px 0 0" hidden>Start a course from the <button class="lnk" id="goC">Courses</button> tab to step through its holes and keep score.</p>
@@ -275,6 +291,14 @@ html.navc nav{background:color-mix(in srgb,var(--nav) 55%,transparent)}
 </div>
 <svg id="comp" hidden viewBox="0 0 170 170" role="img" aria-label="Wind compared to the hole"></svg>
 </div></div>
+<div class="scsheet" id="cardSheet" hidden role="dialog" aria-label="Scorecard">
+<div class="scgrab"></div>
+<div class="row sch"><button class="b s" id="scPrev" aria-label="Previous hole">‹</button><div class="sct"><b id="scTitle">Hole #1</b><span class="mute" id="scSub"></span></div><button class="b s" id="scNext" aria-label="Next hole">›</button></div>
+<div id="scRows"></div>
+<div class="row scadd"><input id="scName" maxlength="20" placeholder="Add a card mate's name"><button class="b" id="scAdd">Add</button></div>
+<div class="row" style="justify-content:space-between;margin-top:10px"><button class="b s" id="scFull" aria-pressed="false">Full card</button><button class="b s" id="scEdit" aria-pressed="false">Edit players</button><button class="b p s" id="scClose">Done</button></div>
+<div id="scGrid" hidden></div>
+</div>
 <div class="ov" id="wxSheet" hidden><div class="card">
 <div class="row" style="justify-content:space-between"><h2>Weather</h2><div class="row" style="gap:8px"><button class="b s p" id="wGet">Get live weather</button><button class="b s" data-close>Done</button></div></div>
 <p class="mute" id="wSrc" style="margin:6px 0 10px">Pick a course with a location, or type a city in Profile, then tap Get live weather. You can also type it in yourself.</p>
@@ -454,7 +478,7 @@ html.navc nav{background:color-mix(in srgb,var(--nav) 55%,transparent)}
 <div class="mfoot" id="mFootNav" hidden>
 <svg id="arrow" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="rgb(255 255 255/.12)" stroke="rgb(255 255 255/.5)" stroke-width="2"/><path d="M50 8L72 62L50 52L28 62Z" fill="#ff6b1a"/></svg>
 <div><div class="big" id="mDist">— ft</div><div class="mmsg" id="mMsg"></div>
-<div class="row"><button class="b" id="mHead" aria-pressed="false">Follow me</button><button class="b" id="mDraw">Draw OB &amp; bends</button><button class="b lite" id="mRemark">Re-mark tee &amp; basket</button></div></div>
+<div class="row"><button class="b pp" id="mScore">Score</button><button class="b" id="mHead" aria-pressed="false">Follow me</button><button class="b" id="mDraw">Draw OB &amp; bends</button><button class="b lite" id="mRemark">Re-mark tee &amp; basket</button></div></div>
 </div>
 
 <div class="mfoot alt" id="mFootDraw" hidden>
@@ -562,7 +586,44 @@ const sKey=(h=S.round.hole)=>(S.round.courseId||'q')+':'+h;
 function drawStrokes(){const st=S.round.strokes||{},n=st[sKey()]||0;$('sN').textContent=n;$('sM').disabled=!n;
 const c=course();let t=0,vp=0,k=0;if(c)c.holes.forEach((h,i)=>{const x=st[sKey(i+1)];if(x){t+=x;k++;if(h.par)vp+=x-h.par}});
 $('sTot').textContent=c&&k?`Round: ${t} through ${k} (${vp>0?'+'+vp:vp===0?'E':vp})`:''}
-const addStroke=d=>{S.round.strokes=S.round.strokes||{};const k=sKey();S.round.strokes[k]=Math.max(0,(S.round.strokes[k]||0)+d);saveRound();drawStrokes()};
+const addStroke=d=>{S.round.strokes=S.round.strokes||{};const k=sKey();S.round.strokes[k]=Math.max(0,(S.round.strokes[k]||0)+d);saveRound();drawStrokes();if(!$('cardSheet').hidden)drawCard()};
+/* ---------- scorecard: you plus card mates ---------- */
+const myName=()=>(S.profile.name||'').trim().split(' ')[0]||'You';
+const players=()=>[{id:'me',name:myName()},...(S.round.players||[])];
+function getSc(pid,h=S.round.hole){return pid==='me'?(S.round.strokes||{})[sKey(h)]||0:((S.round.mates||{})[pid]||{})[sKey(h)]||0}
+function setSc(pid,v,h=S.round.hole){v=Math.max(0,v);if(pid==='me'){S.round.strokes=S.round.strokes||{};S.round.strokes[sKey(h)]=v}else{S.round.mates=S.round.mates||{};(S.round.mates[pid]=S.round.mates[pid]||{})[sKey(h)]=v}saveRound()}
+function parOf(i){const c=course();if(c)return+c.holes[i-1]?.par||0;return i===S.round.hole?+(S.round.quick?.par||0):0}
+function totals(pid){const c=course(),n=c?c.holes.length:1;let t=0,vp=0,k=0;for(let i=1;i<=n;i++){const x=getSc(pid,i);if(x){t+=x;k++;const p=parOf(i);if(p)vp+=x-p}}return{t,vp,k}}
+const vpTxt=v=>v>0?'+'+v:v===0?'E':String(v);
+let scEdit=false;
+function drawCard(){const c=course(),i=S.round.hole,par=parOf(i),h=curHole();
+$('scTitle').textContent=`Hole #${i}`;$('scSub').textContent=[par?'Par '+par:'',h.dist?h.dist+' ft':'',c?c.name:''].filter(Boolean).join(' · ');
+$('scPrev').hidden=$('scNext').hidden=!c;
+$('scRows').innerHTML=players().map(pl=>{const n=getSc(pl.id),T=totals(pl.id);
+return`<div class="scr"><div><div class="nm">${esc(pl.name)}</div><div class="tot">${T.k?`${T.t} thru ${T.k} · <span class="${T.vp<0?'sc-u':T.vp>0?'sc-o':''}">${vpTxt(T.vp)}</span>`:'No score yet'}</div></div>
+${scEdit&&pl.id!=='me'?`<button class="b s x" data-rm="${esc(pl.id)}" aria-label="Remove ${esc(pl.name)}">×</button>`:'<span></span>'}
+<div class="row qty" style="gap:0;flex-wrap:nowrap"><button class="b s" data-sc="${esc(pl.id)}" data-d="-1" ${n?'':'disabled'} aria-label="One fewer for ${esc(pl.name)}">−</button><output>${n||'–'}</output><button class="b s" data-sc="${esc(pl.id)}" data-d="1" aria-label="One more for ${esc(pl.name)}">+</button></div></div>`}).join('');
+$('scEdit').setAttribute('aria-pressed',scEdit);$('scEdit').hidden=!(S.round.players||[]).length;
+if(!$('scGrid').hidden)drawGrid()}
+function drawGrid(){const c=course(),n=c?c.holes.length:1,P=players();let hd='<th></th>',pr='<td>Par</td>';
+for(let i=1;i<=n;i++){hd+=`<th>${i}</th>`;pr+=`<td>${parOf(i)||'–'}</td>`}hd+='<th>Tot</th><th>±</th>';pr+=`<td>${c?c.holes.reduce((a,x)=>a+(+x.par||0),0)||'–':'–'}</td><td></td>`;
+const rows=P.map(pl=>{let r=`<td>${esc(pl.name)}</td>`;for(let i=1;i<=n;i++){const x=getSc(pl.id,i),p=parOf(i);r+=`<td class="${i===S.round.hole?'cur ':''}${x&&p?(x<p?'b2':x>p?'bo':''):''}">${x||''}</td>`}const T=totals(pl.id);return`<tr>${r}<td><b>${T.t||''}</b></td><td>${T.k?vpTxt(T.vp):''}</td></tr>`}).join('');
+$('scGrid').innerHTML=`<div class="scgrid"><table><thead><tr>${hd}</tr></thead><tbody><tr class="mute">${pr}</tr>${rows}</tbody></table></div>`}
+function openCard(){scEdit=false;$('cardSheet').hidden=false;drawCard()}
+function cardGo(d){const c=course();if(!c)return;const from=S.round.hole,to=((from-1+d+c.holes.length)%c.holes.length)+1;
+if(d>0&&typeof holeQuip==='function')holeQuip(getSc('me',from),parOf(from));
+if(typeof goHole==='function'&&$('mapv')&&!$('mapv').hidden)goHole(to);else{S.round.hole=to;saveRound();renderCaddy()}drawCard()}
+$('openCard').onclick=openCard;
+$('scClose').onclick=()=>{$('cardSheet').hidden=true};
+$('scPrev').onclick=()=>cardGo(-1);$('scNext').onclick=()=>cardGo(1);
+$('scFull').onclick=e=>{const g=$('scGrid');g.hidden=!g.hidden;e.currentTarget.setAttribute('aria-pressed',!g.hidden);if(!g.hidden)drawGrid()};
+$('scEdit').onclick=()=>{scEdit=!scEdit;drawCard()};
+$('scAdd').onclick=()=>{const v=$('scName').value.trim();if(!v){$('scName').focus();return}S.round.players=[...(S.round.players||[]),{id:uid(),name:v}];$('scName').value='';saveRound();drawCard()};
+$('scName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('scAdd').click()}});
+$('scRows').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.rm){S.round.players=(S.round.players||[]).filter(x=>x.id!==b.dataset.rm);if(S.round.mates)delete S.round.mates[b.dataset.rm];saveRound();drawCard();return}
+const pid=b.dataset.sc;if(!pid)return;const cur=getSc(pid),d=+b.dataset.d,par=parOf(S.round.hole);
+setSc(pid,cur===0&&d>0&&par?par:cur+d);drawCard();if(pid==='me')drawStrokes()});
 function windInfo(){const h=curHole(),w=S.weather,b=deg(h.bear),f=deg(w.dir),s=+w.spd||0;
 if(!s)return{text:'No wind entered.',s:0};
 if(b==null||f==null)return{text:`Wind ${s} mph${w.dir?' from '+w.dir:''}. Set which way the hole throws to see head, tail and crosswind.`,s};
@@ -798,7 +859,7 @@ e.target.value=''}}
 function renderCourses(){const el=$('courses');
 el.innerHTML=S.courses.length?S.courses.map(c=>{const set=c.holes.filter(h=>h.bear).length;return`<div class="disc"><div class="dot" style="background:var(--pine2)">${c.holes.length}</div><div><strong>${esc(c.name)}</strong><br><span class="mute">${esc(c.city||'')}${c.layout?' · '+esc(c.layout):''} · ${set}/${c.holes.length} hole directions set</span></div><div class="row" style="gap:6px"><button class="b s" data-play="${esc(c.id)}">Play</button><button class="b s" data-cmap="${esc(c.id)}">Map</button><button class="b s" data-ec="${esc(c.id)}">Edit</button></div></div>`}).join(''):'<p class="mute">No courses yet. Tap Add course and type its name; the app can look up its holes.</p>'}
 $('courses').addEventListener('click',e=>{const p=e.target.dataset.play,ed=e.target.dataset.ec;if(e.target.dataset.cmap){openCourseMap(e.target.dataset.cmap);return}
-if(p){S.round.courseId=p;S.round.hole=1;S.round.strokes={};S.chat=[];saveRound();tab('caddy')}if(ed)courseForm(S.courses.find(c=>c.id===ed))});
+if(p){S.round.courseId=p;S.round.hole=1;S.round.strokes={};S.round.mates={};S.chat=[];saveRound();tab('caddy')}if(ed)courseForm(S.courses.find(c=>c.id===ed))});
 $('addCourse').onclick=()=>courseForm();
 function holeRows(holes){return holes.map((h,i)=>`<tr><td>${i+1}</td><td><input data-k="par" data-i="${i}" type="number" value="${esc(h.par??'')}" style="width:56px"></td><td><input data-k="dist" data-i="${i}" type="number" value="${esc(h.dist??'')}" style="width:76px"></td><td><select data-k="bear" data-i="${i}"><option value="">—</option>${DIRS.map(d=>`<option ${d===h.bear?'selected':''}>${d}</option>`).join('')}</select></td><td><select data-k="elev" data-i="${i}">${['','Flat','Uphill','Downhill','Steep downhill'].map(e=>`<option value="${e}" ${e===(h.elev||'')?'selected':''}>${e||'—'}</option>`).join('')}</select></td><td><input data-k="notes" data-i="${i}" value="${esc(h.notes||'')}" style="min-width:140px"></td></tr>`).join('')}
 function courseForm(c){const n=!c;c=c?JSON.parse(JSON.stringify(c)):{id:uid(),name:'',city:'',layout:'',holes:Array.from({length:18},()=>({})),src:''};
@@ -1070,6 +1131,7 @@ $('dClear').onclick=e=>{const b=e.currentTarget;if(b.dataset.sure!=='1'){b.datas
 const h=holeObj();delete h.path;delete h.ob;delete h.mandos;draft=[];commit();b.dataset.sure='';b.textContent='Clear drawings';toast('Drawings cleared for this hole')};
 $('dDone').onclick=()=>{if(draft.length)finishDraft();showPanel('hole')};
 $('mDraw').onclick=()=>showPanel('draw');
+$('mScore').onclick=()=>openCard();
 /* course overview */
 const NUM=(n,ok)=>Lf.divIcon({className:'hnum-ic',html:`<div class="hnum${ok?'':' todo'}">${n}</div>`,iconSize:[30,30],iconAnchor:[15,44]});
 function holeFeat(g,h,n){const P=[h.tee,...(h.path||[]),h.basket].filter(Boolean);
@@ -1125,7 +1187,7 @@ if(panel==='setup'&&tapPlace){setMark(step==='tee'?'tee':'basket',p);toast((step
 if(panel==='draw'&&tool)drawTap(p)})}
 const h=curHole();try{if(m==='course')showPanel('course');else if(h.tee&&h.basket)showPanel('hole');else{step=h.tee?'basket':'tee';remark=false;showPanel('setup')}}catch(e){toast('Map problem: '+e.message);$('mFootSetup').hidden=false;panel='setup';drawSetup()}}
 $('openMap').onclick=()=>openMapView('hole');
-function openCourseMap(id){if(S.round.courseId!==id){S.round.courseId=id;S.round.hole=1;S.round.strokes={};saveRound();renderCaddy()}openMapView('course')}
+function openCourseMap(id){if(S.round.courseId!==id){S.round.courseId=id;S.round.hole=1;S.round.strokes={};S.round.mates={};saveRound();renderCaddy()}openMapView('course')}
 
 /* ---------- Jarvis says (header quips) ---------- */
 const Quip=(()=>{let last='',timer=0,hold=0;const el=$('quip'),sp=el.querySelector('span');
