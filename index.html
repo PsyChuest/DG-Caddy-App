@@ -1441,13 +1441,23 @@ function drawShots(){const sh=shotsOf(),h=curHole();$('rUndoT').hidden=!sh.lengt
 const last=sh.at(-1),lz=last&&h.basket?lieOf(distFt(last,h.basket)):null;$('rLie').hidden=!lz;if(lz){$('rLie').className='rlie '+lz.k;$('rLie').innerHTML=lz.html}
 if(sh.length){const P=[h.tee,...sh];$('rShots').innerHTML=sh.map((p,i)=>{const a=P[i];return`<span>${i+1}: <b>${a?Math.round(distFt(a,p)):'–'}</b> ft</span>`}).join('')}
 const st=((S.round.st||{})[sKey()])||{};document.querySelectorAll('#rStat [data-st]').forEach(b=>b.setAttribute('aria-pressed',!!st[b.dataset.st]))}
-$('rThrow').onclick=()=>{if(!me){toast('Finding your spot… try again in a moment');startWatch();return}
+function markLie(){if(!me)return null;
 S.round.shots=S.round.shots||{};const k=sKey(),sh=[...shotsOf(),{lat:me.lat,lon:me.lon}];S.round.shots[k]=sh;
 const h=curHole(),prev=sh.length>1?sh.at(-2):h.tee;if(getSc('me')<sh.length)setSc('me',sh.length);else saveRound();
-const fl=prev?Math.round(distFt(prev,sh.at(-1))):0,lz=h.basket?lieOf(distFt(sh.at(-1),h.basket)):null,par=parOf(S.round.hole);
+const fl=prev?Math.round(distFt(prev,sh.at(-1))):0,d2b=h.basket?Math.round(distFt(sh.at(-1),h.basket)):null,lz=d2b!=null?lieOf(d2b):null,par=parOf(S.round.hole);
 if(lz&&lz.k==='c1'&&par&&sh.length<=par-2){S.round.st=S.round.st||{};S.round.st[k]={...(S.round.st[k]||{}),c1:true};saveRound()}
 const acc=me.acc>5?` (GPS ±${Math.round(me.acc*3.28)} ft)`:'';
-toast((fl?`Throw ${sh.length} flew ${fl} ft. `:`Throw ${sh.length} marked. `)+(lz?lz.txt:'')+acc);featKey='';drawRound();drawMap();drawStrokes()};
+toast((fl?`Throw ${sh.length} flew ${fl} ft. `:`Throw ${sh.length} marked. `)+(lz?lz.txt:'')+acc);featKey='';drawRound();drawMap();drawStrokes();
+return{n:sh.length,fl,d2b,lz,from:sh.length>1?'last lie':'tee',noTee:!h.tee,acc:Math.round(me.acc*3.28)}}
+$('rThrow').onclick=()=>{if(!me){toast('Finding your spot… try again in a moment');startWatch();return}markLie()};
+/* Tell Jarvis "this is throw one" and it records the lie, then answers with the numbers */
+const LIE_RE=/\b(this is|that'?s|here'?s|here is)\b[^.?!]*\b(throw|shot|drive|disc|lie)\b|\b(throw|shot)\s*(#?\d+|one|two|three|four|five|six)\b|\bmy disc is here\b|\bi'?m (at|by|on) my (disc|lie)\b|\bwhere i landed\b/i;
+const _ask0=ask;
+ask=async function(q,show){if(S.round?.active&&course()&&LIE_RE.test(q)){
+if(!me){toast('Finding your spot… say it again in a moment');startWatch()}
+else{const m=markLie();if(m){const info=`[Live GPS from my round, hole ${S.round.hole}: I just marked throw ${m.n} where my disc is. `+(m.fl?`It flew ${m.fl} ft from the ${m.from}. `:m.noTee?'The tee is not mapped, so the distance of this throw is unknown. ':'')+(m.d2b!=null?`I'm now ${m.d2b} ft from the basket${m.lz.k==='c1'?', inside Circle 1 (a C1 putt)':m.lz.k==='c2'?', in Circle 2 (a C2 putt)':''}. `:'')+`GPS accuracy is about ±${m.acc} ft. Start your answer by telling me how far that throw went and where I am (C1, C2 or how far out), then tell me what to throw next.]`;
+return _ask0(q+'\n\n'+info,show||q)}}}
+return _ask0(q,show)};
 $('rUndoT').onclick=()=>{const k=sKey(),sh=shotsOf().slice(0,-1);S.round.shots[k]=sh;if(getSc('me')>sh.length&&getSc('me')===sh.length+1)setSc('me',sh.length);else saveRound();featKey='';drawRound();drawMap();drawStrokes()};
 $('rStat').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;S.round.st=S.round.st||{};const k=sKey(),o={...(S.round.st[k]||{})};o[b.dataset.st]=!o[b.dataset.st];S.round.st[k]=o;saveRound();drawShots()});
 $('rAsk').onclick=()=>{const h=curHole();let q=`What should I throw on hole ${S.round.hole}?`;if(me&&h.basket){const sh=shotsOf();q=sh.length?`I'm ${Math.round(distFt(me,h.basket))} ft from the basket on hole ${S.round.hole}. What should I throw?`:q}
