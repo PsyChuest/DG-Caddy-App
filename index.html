@@ -560,7 +560,7 @@ html:has(#mapv:not([hidden])),body:has(#mapv:not([hidden])){background:#1b2a22}
 <div id="mapv" hidden role="dialog" aria-label="Hole map">
 <div id="mapwrap"><div id="map"></div></div>
 <div class="mbar">
-<button class="b s" id="mClose">Close</button><button class="b s" id="mMin" hidden aria-label="Minimize round">⌄ Hide</button>
+<button class="b s" id="mClose">Close</button><button class="b s" id="mMin" hidden aria-label="Minimize round">⌄ Hide</button><button class="b s" id="mBack" hidden aria-label="Back to your round">‹ Round</button>
 <div class="mtitle"><button class="mnav" id="mPrev" aria-label="Previous hole">‹</button><div class="mtt"><h3 id="mTitle">Hole</h3><span id="mSub" hidden></span></div><button class="mnav" id="mNext" aria-label="Next hole">›</button></div>
 <button class="b s" id="mCourse">All holes</button><button class="b s mmore" id="mMore" hidden aria-label="More options" aria-haspopup="menu" aria-expanded="false">⋯</button>
 </div>
@@ -1312,6 +1312,7 @@ if(p!=='hole'&&p!=='round'&&headUp)setHead(false);if(p!=='setup')setTap(false);
 const c=course();$('mCourse').hidden=mode==='course'||!c;$('mPrev').hidden=$('mNext').hidden=mode==='course'||!c;
 $('mTitle').textContent=mode==='course'?c.name:c?`Hole #${S.round.hole}`:'This hole';
 const inR=!!S.round.active&&!!c;$('mClose').hidden=inR;$('mMin').hidden=$('mMore').hidden=!inR;closeMenu();$('mJarvis').hidden=!inR;$('mSub').hidden=!inR;
+$('mBack').hidden=!(inR&&p!=='round');if(inR&&p!=='round')$('mMin').hidden=true;
 if(inR){$('mCourse').hidden=true;$('mPrev').hidden=$('mNext').hidden=p==='round';if(p==='round'){$('mTitle').textContent=c.name;$('mSub').textContent=c.layout||c.city||''}}
 if(p==='round')drawRound();
 if(p==='setup')drawSetup();sizeWrap();featKey='';fitView();drawMap();requestAnimationFrame(()=>{sizeWrap();fitView();drawMap()});setTimeout(()=>{sizeWrap();fitView()},400)}
@@ -1489,6 +1490,7 @@ $('rFollow').onclick=()=>setHead(!headUp).then(()=>{$('rFollow').setAttribute('a
 function updResume(){renderHome();const c=course(),on=!!S.round.active&&!!c&&$('mapv').hidden;$('resumeBar').hidden=!on;if(on)$('resumeT').textContent=`Resume round · ${c.name} · Hole ${S.round.hole}`}
 function minimizeRound(){closeJarvis();setHead(false);$('mapv').hidden=true;document.body.style.overflow='';stopWatch();updResume();renderCaddy()}
 $('mMin').onclick=minimizeRound;
+$('mBack').onclick=()=>{draft=[];tool=null;openMapView('round')};
 $('resumeBar').onclick=()=>{$('resumeBar').hidden=true;openMapView('round')};
 $('mEnd').onclick=e=>{e.stopPropagation();const b=$('mEnd');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.firstChild.textContent='Tap again to end';return}
 closeMenu();const T=totals('me');archiveRound(true);S.round.active=false;saveRound();minimizeRound();$('mClose').hidden=false;toast(T.k?`Round ended: ${T.t} through ${T.k} (${vpTxt(T.vp)}). Your card is saved.`:'Round ended.');if(T.k)Quip?.say?.(T.vp<0?`Great round! ${vpTxt(T.vp)}.`:`Round in the books. ${vpTxt(T.vp)}.`)};
