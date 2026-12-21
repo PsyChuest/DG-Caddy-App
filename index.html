@@ -109,6 +109,18 @@ button:disabled{opacity:.55;cursor:default}
 .scgrid td.cur{background:color-mix(in srgb,var(--acc) 18%,transparent);font-weight:700}
 .scgrid .b2{color:#1f8a4c;font-weight:700}.scgrid .bo{color:#c2410c}
 .ov[hidden]{display:none}
+.hi{margin:4px 2px 12px}.hi h2{font-size:28px;margin:0}.hi .mute{font-size:14px}
+.jbox{display:flex;gap:8px;align-items:center;padding:6px 6px 6px 8px;border-radius:99px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 20px rgb(0 0 0/.08);margin-bottom:10px}
+.jbox input{border:0;background:none;min-height:40px;padding:6px 4px;flex:1}.jbox input:focus{outline:none}.jbox .b{border-radius:50%;width:42px;height:42px;padding:0;display:grid;place-items:center;flex:none}
+.jbox svg,.jav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.jav{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--pine);color:var(--head);flex:none}
+.jq{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px;padding-bottom:2px;scrollbar-width:none}.jq .cchip{white-space:nowrap;flex:none}
+.hround{display:flex;justify-content:space-between;align-items:center;gap:12px;border-color:var(--acc)}.hround>div{display:grid;gap:2px}.hround .live{font-size:12px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.05em}.hround strong{font-size:18px}
+.hscroll{display:flex;gap:10px;overflow-x:auto;margin:8px -16px 0;padding:0 16px 4px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.rcard{flex:none;width:170px;scroll-snap-align:start;display:grid;gap:3px;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;color:inherit;font:inherit;cursor:pointer}.rcard .mute{font-size:12.5px}.rcard strong{font-size:16px;line-height:1.2}
+.rsc b{font-size:24px}.rsc .sc-u{color:#1f8a4c}.rsc .sc-o{color:#c2410c}
+.fitem{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 0;color:inherit;font:inherit;cursor:pointer}.fitem:first-child{border-top:0}
+.fitem .sc-u{color:#1f8a4c}.fitem .sc-o{color:#c2410c}.fav{width:34px;height:34px;border-radius:50%;background:var(--tag);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.kpi{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}.kpi b{display:block;font-size:22px;font-family:var(--fh,inherit)}.kpi span{font-size:12px;color:var(--mute)}
 .sbar{display:flex;height:14px;border-radius:999px;overflow:hidden;margin:6px 0 4px;background:var(--line)}.sbar i{display:block;height:100%}
 .slegend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--mute)}.slegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
@@ -308,6 +320,10 @@ html.navc nav{background:color-mix(in srgb,var(--nav) 55%,transparent)}
 .rstat .chip[aria-pressed=true]{background:#1f8a4c;border-color:#1f8a4c}.rstat .chip[data-st=ob][aria-pressed=true]{background:#c2410c;border-color:#c2410c}
 .shot{width:22px;height:22px;border-radius:50%;background:#ff6b1a;color:#fff;border:2px solid #fff;font:700 11px/18px sans-serif;text-align:center;box-shadow:0 1px 4px #0008}
 .rthrow .b{white-space:nowrap}.rthrow #rUndoT,.rthrow #rAsk{flex:none}.rstat .mute{color:rgb(255 255 255/.75)}
+body:has(#v-home:not([hidden])) #resumeBar{display:none}
+
+.rlie{margin:6px 0 2px;padding:8px 12px;border-radius:12px;font-size:15px;color:#fff;text-align:center;background:rgb(255 255 255/.12)}
+.rlie.c1{background:#1f8a4c}.rlie.c2{background:#2f6fd6}.rlie b{font-size:17px}
 
 .gps .row{flex-wrap:wrap}
 .keyrow{display:flex;gap:8px;flex-wrap:nowrap}
@@ -319,9 +335,20 @@ html.navc nav{background:color-mix(in srgb,var(--nav) 55%,transparent)}
 </div></header>
 
 <main class="wrap">
+<!-- HOME -->
+<section id="v-home">
+<div class="hi"><h2 id="hiT">Welcome back</h2><span class="mute" id="hiS"></span></div>
+<form class="jbox" id="jbF"><span class="jav" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></span><input id="jbIn" placeholder="Ask Jarvis anything…" autocomplete="off" aria-label="Ask your caddy"><button class="b p" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form>
+<div class="jq"><button class="cchip" data-jq="throw">What should I throw?</button><button class="cchip" data-jq="wx">Check weather</button><button class="cchip" data-jq="open">Open full chat</button></div>
+<div class="card hround" id="hRound" hidden><div><span class="live">Round in progress</span><strong id="hrT"></strong><span class="mute" id="hrS"></span></div><button class="b p" id="hrGo">Resume</button></div>
+<div class="card"><div class="row" style="justify-content:space-between"><h2>Recent rounds</h2><button class="b s" id="hAll" hidden>See all</button></div><div class="hscroll" id="hRecent"></div></div>
+<div class="card"><h2>Quick play</h2><div id="hCourses"></div></div>
+<div class="card" id="hGameC" hidden><div class="row" style="justify-content:space-between"><h2>Your game</h2><button class="b s" id="hStats">All stats</button></div><div class="kpis" id="hGame"></div></div>
+<div class="card"><h2>Friends</h2><div id="hFriends"></div></div>
+</section>
 <!-- CADDY -->
-<section id="v-caddy">
-<div class="cbar">
+<section id="v-caddy" hidden>
+<div class="cbar"><button class="cchip" id="chBack" aria-label="Back to Home">‹ Home</button>
 <span class="cchip hstep"><button id="cPrev" aria-label="Previous hole">‹</button><button id="cHole" aria-label="Hole details"><span id="cHoleT">No live course</span></button><button id="cNext" aria-label="Next hole">›</button></span>
 <button class="cchip" id="cWx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h8"/></svg><span id="cWxT">Check weather</span></button>
 <select id="bagSel" class="cchip" aria-label="Bag the caddy uses"></select>
@@ -514,7 +541,7 @@ html.navc nav{background:color-mix(in srgb,var(--nav) 55%,transparent)}
 </main>
 
 <nav role="tablist" aria-label="Sections">
-<button role="tab" data-t="caddy" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-2 5H8z"/><path d="M12 12v8M8 20h8M4 4h16"/></svg><span>Caddy</span></button>
+<button role="tab" data-t="home" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h4.5v-5h3v5H18V9.5"/></svg><span>Home</span></button>
 <button role="tab" data-t="bag" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9h12v10.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19.5z"/><path d="M7.5 9V6.5M10.5 9V5M13.5 9V5M16.5 9V6.5"/><path d="M6 14h12"/><path d="M18 11c2 0 2 6 0 7"/></svg><span>My bag</span></button>
 <button role="tab" data-t="courses" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4"/><path d="M6 4h11l-3 4 3 4H6"/></svg><span>Courses</span></button>
 <button role="tab" data-t="me" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Profile</span></button>
@@ -568,7 +595,8 @@ html.navc nav{background:color-mix(in srgb,var(--nav) 55%,transparent)}
 <div class="rhole"><span class="rh">Hole <b id="rNum">1</b></span><span class="rft"><b id="rFt">—</b> ft</span><span class="rpar" id="rPar">Par —</span><span class="rtools"><button class="b s" id="rFollow" aria-pressed="false">Follow</button></span></div>
 <div class="rnote" id="rNote" hidden></div>
 <div class="rdist" id="rDist"></div>
-<div class="row rthrow"><button class="b pp" id="rThrow">Mark throw</button><button class="b s" id="rUndoT" hidden>Undo</button><button class="b s" id="rAsk">What to throw?</button></div>
+<div class="row rthrow"><button class="b pp" id="rThrow">My disc is here</button><button class="b s" id="rUndoT" hidden>Undo</button><button class="b s" id="rAsk">What to throw?</button></div>
+<div class="rlie" id="rLie" hidden></div>
 <div class="rshots" id="rShots" hidden></div>
 <div id="rRows"></div>
 <div class="rstat" id="rStat"><span class="mute">This hole:</span><button class="chip" data-st="fh" aria-pressed="false">Fairway hit</button><button class="chip" data-st="c1" aria-pressed="false">C1 in reg</button><button class="chip" data-st="ob" aria-pressed="false">OB</button></div>
@@ -657,7 +685,7 @@ const rec={id:S.round.rid,courseId:c.id,course:c.name,layout:c.layout||'',city:c
 S.plays=[rec,...S.plays.filter(x=>x.id!==rec.id)];put('play-'+rec.id,{kind:'play',...rec});renderPlays()}
 const plTot=(pl,pars)=>{let t=0,vp=0,k=0;pl.scores.forEach((x,i)=>{if(x){t+=x;k++;if(pars[i])vp+=x-pars[i]}});return{t,vp,k}};
 const plDate=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
-function renderPlays(){renderStats();const el=$('plays');if(!el)return;const L=[...S.plays].sort((a,b)=>b.started-a.started);$('playsCard').hidden=!L.length;
+function renderPlays(){renderStats();renderHome();const el=$('plays');if(!el)return;const L=[...S.plays].sort((a,b)=>b.started-a.started);$('playsCard').hidden=!L.length;
 el.innerHTML=L.map(r=>{const me=r.players.find(x=>x.me)||r.players[0],T=plTot(me,r.pars),mates=r.players.filter(x=>!x.me).map(x=>x.name),live=S.round.rid===r.id&&!r.done;
 return`<button class="play" data-pl="${esc(r.id)}"><div><strong>${esc(r.course)}</strong><br><span class="mute">${plDate(r.started)}${r.layout?' · '+esc(r.layout):''}${mates.length?' · with '+esc(mates.join(', ')):''}</span></div><div class="pls"><b>${T.t||'–'}</b><span class="${T.vp<0?'sc-u':T.vp>0?'sc-o':''}">${T.k?vpTxt(T.vp):''}</span><span class="mute">${live?'In progress':T.k===r.pars.length?T.k+' holes':T.k+' of '+r.pars.length+' holes'}</span></div></button>`}).join('')}
 let plOpen=null;
@@ -668,8 +696,8 @@ $('plGrid').innerHTML=`<div class="scgrid"><table><thead><tr>${hd}</tr></thead><
 
 /* ---------- tabs ---------- */
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
-function tab(t){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
-const ch=S.tab&&S.tab!==t;for(const v of['caddy','bag','courses','me'])$('v-'+v).hidden=v!==t;S.tab=t;if(ch){scrollTo(0,0);document.querySelector('nav').classList.remove('away')}if(t==='caddy')renderCaddy()}
+function tab(t){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===(t==='caddy'?'home':t)));
+const ch=S.tab&&S.tab!==t;for(const v of['home','caddy','bag','courses','me'])$('v-'+v).hidden=v!==t;S.tab=t;if(ch){scrollTo(0,0);document.querySelector('nav').classList.remove('away')}if(t==='caddy')renderCaddy();if(t==='home')renderHome()}
 
 /* ---------- caddy ---------- */
 
@@ -1016,10 +1044,36 @@ $('sRes').onclick=ev=>{const b=ev.target.closest('[data-r],[data-alt]');if(!b)re
 catch(x){$('sMsg').textContent=x.code==='noimg'?'Photo reading is not available here. Use Look it up instead.':'Could not read the photo. Try again, or use Look it up.'}
 e.target.value=''}}
 /* ---------- courses ---------- */
+/* ---------- home ---------- */
+function renderHome(){if(!$('v-home'))return;const hr=new Date().getHours(),nm=(S.profile.name||'').trim().split(' ')[0];
+$('hiT').textContent=(hr<5?'Late night':hr<12?'Good morning':hr<17?'Good afternoon':'Good evening')+(nm?', '+nm:'');
+const w=S.weather||{};$('hiS').textContent=w.temp!=null&&w.temp!==''?`${w.temp}°F${w.spd!=null&&w.spd!==''?` · wind ${w.spd} mph${w.dir?' '+w.dir:''}`:''}${w.cond?' · '+w.cond:''}`:`${caddyName()} is ready when you are.`;
+$('jbIn').placeholder=`Ask ${caddyName()} anything…`;
+const c=course(),live=c&&(S.round.active||(typeof startPhoneRound!=='function'&&Object.values(S.round.strokes||{}).some(Boolean)));$('hRound').hidden=!live;
+if(live){const T=totals('me');$('hrT').textContent=c.name;$('hrS').textContent=`Hole ${S.round.hole} of ${c.holes.length}${T.k?` · ${T.t} (${vpTxt(T.vp)}) thru ${T.k}`:''}`}
+const L=[...S.plays].sort((a,b)=>b.started-a.started);$('hAll').hidden=L.length<2;
+$('hRecent').innerHTML=L.length?L.slice(0,8).map(r=>{const me=r.players.find(x=>x.me)||r.players[0],T=plTot(me,r.pars),m=r.players.filter(x=>!x.me).map(x=>x.name);
+return`<button class="rcard" data-pl="${esc(r.id)}"><span class="mute">${plDate(r.started)}</span><strong>${esc(r.course)}</strong><span class="rsc"><b>${T.t||'–'}</b> <span class="${T.vp<0?'sc-u':T.vp>0?'sc-o':''}">${T.k?vpTxt(T.vp):''}</span></span><span class="mute">${T.k===r.pars.length?r.pars.length+' holes':T.k+' of '+r.pars.length}${m.length?' · with '+esc(m.join(', ')):''}</span></button>`}).join(''):'<p class="mute">No rounds yet. Pick a course below and tap Play.</p>';
+const last={};L.forEach(r=>{if(!last[r.courseId])last[r.courseId]=r.started});
+const C=[...S.courses].sort((a,b)=>(last[b.id]||0)-(last[a.id]||0)).slice(0,4);
+$('hCourses').innerHTML=C.length?C.map(x=>`<div class="disc"><div class="dot" style="background:var(--pine2)">${x.holes.length}</div><div><strong>${esc(x.name)}</strong><br><span class="mute">${last[x.id]?'Last played '+plDate(last[x.id]):esc(x.city||'Not played yet')}${x.rate?` · <span class="stars">${'★'.repeat(x.rate)}</span>`:''}</span></div><button class="b s p" data-hp="${esc(x.id)}">Play</button></div>`).join('')+(S.courses.length>4?'<button class="b s" id="hMoreC" style="margin-top:8px">All courses</button>':''):'<p class="mute">No courses yet.</p><button class="b p" id="hAddC">Find courses near me</button>';
+const X=calcStats();$('hGameC').hidden=!X.rounds.length;if(X.rounds.length)$('hGame').innerHTML=`<div class="kpi"><b>${X.hcp==null?'–':sgn(Math.round(X.hcp*10)/10)}</b><span>Handicap</span></div><div class="kpi"><b>${X.rounds.length}</b><span>Rounds</span></div><div class="kpi"><b>${X.top?X.top.T.t+' ('+sgn(X.top.T.vp)+')':'–'}</b><span>Best round</span></div>`;
+const F={};L.forEach(r=>r.players.filter(x=>!x.me).forEach(pl=>{const T=plTot(pl,r.pars);if(!T.k)return;const k=pl.name.trim().toLowerCase();(F[k]=F[k]||{name:pl.name,items:[]}).items.push({r,T})}));
+const feed=Object.values(F).flatMap(f=>f.items.map(i=>({...i,name:f.name,n:f.items.length}))).sort((a,b)=>b.r.started-a.r.started).slice(0,6);
+$('hFriends').innerHTML=(feed.length?feed.map(i=>`<button class="fitem" data-pl="${esc(i.r.id)}"><span class="fav">${esc(i.name.slice(0,1).toUpperCase())}</span><span><strong>${esc(i.name)}</strong> shot <b>${i.T.t}</b> <span class="${i.T.vp<0?'sc-u':i.T.vp>0?'sc-o':''}">(${vpTxt(i.T.vp)})</span> at ${esc(i.r.course)}<br><span class="mute">${plDate(i.r.started)} · ${i.n} round${i.n>1?'s':''} with you</span></span></button>`).join(''):'<p class="mute" style="margin:4px 0">Add card mates to a round and their scores show up here.</p>')+'<p class="mute" style="font-size:12.5px;margin:8px 0 0">For now Friends shows rounds your card mates played with you. Seeing rounds they play on their own needs everyone signed in to a shared account system, which can come later.</p>'}
+const toChat=()=>{tab('caddy');setTimeout(()=>$('chat').lastElementChild?.scrollIntoView({block:'end'}),50)};
+$('jbF').onsubmit=e=>{e.preventDefault();const q=$('jbIn').value.trim();toChat();if(q){$('jbIn').value='';ask(q)}else $('chIn').focus()};
+document.querySelector('#v-home .jq').onclick=e=>{const b=e.target.closest('[data-jq]');if(!b)return;const k=b.dataset.jq;toChat();
+if(k==='wx')$('cWx').click();else if(k==='throw'){const c=course();ask(c?`What should I throw on hole ${S.round.hole}?`:'What should I throw off the tee? Ask me what the hole looks like if you need to.')}else $('chIn').focus()};
+$('chBack').onclick=()=>tab('home');
+$('hrGo').onclick=()=>{if(typeof openMapView==='function'&&$('resumeBar')){$('resumeBar').click()}else{tab('caddy');$('holeSheet').hidden=false;openCard()}};
+$('v-home').addEventListener('click',e=>{const pl=e.target.closest('[data-pl]'),hp=e.target.closest('[data-hp]');if(pl)openPlay(pl.dataset.pl);if(hp)playCourse(hp.dataset.hp);
+if(e.target.closest('#hMoreC,#hAll,#hStats'))tab('courses');if(e.target.closest('#hAddC')){tab('courses');$('nearMe').click()}});
 function renderCourses(){const el=$('courses');
 el.innerHTML=S.courses.length?S.courses.map(c=>{const set=c.holes.filter(h=>h.bear).length;return`<div class="disc"><div class="dot" style="background:var(--pine2)">${c.holes.length}</div><div><strong>${esc(c.name)}</strong><br><span class="mute">${esc(c.city||'')}${c.layout?' · '+esc(c.layout):''}${c.rate?` · <span class="stars">${'★'.repeat(c.rate)}</span>`:''} · ${set}/${c.holes.length} hole directions set</span></div><div class="row" style="gap:6px"><button class="b s" data-play="${esc(c.id)}">Play</button><button class="b s" data-cmap="${esc(c.id)}">Map</button><button class="b s" data-ec="${esc(c.id)}">Edit</button></div></div>`}).join(''):'<p class="mute">No courses yet. Tap Add course and type its name; the app can look up its holes.</p>'}
+function playCourse(p){S.round.courseId=p;S.round.hole=1;S.round.strokes={};S.round.mates={};S.round.shots={};S.round.st={};S.round.rid=uid();S.round.started=Date.now();S.chat=[];saveRound();tab(typeof startPhoneRound==='function'?'home':'caddy');startRound()}
 $('courses').addEventListener('click',e=>{const p=e.target.dataset.play,ed=e.target.dataset.ec;if(e.target.dataset.cmap){openCourseMap(e.target.dataset.cmap);return}
-if(p){S.round.courseId=p;S.round.hole=1;S.round.strokes={};S.round.mates={};S.round.rid=uid();S.round.started=Date.now();S.chat=[];saveRound();tab('caddy');startRound()}if(ed)courseForm(S.courses.find(c=>c.id===ed))});
+if(p)playCourse(p);if(ed)courseForm(S.courses.find(c=>c.id===ed))});
 $('addCourse').onclick=()=>courseForm();
 function holeRows(holes){return holes.map((h,i)=>`<tr><td>${i+1}</td><td><input data-k="par" data-i="${i}" type="number" value="${esc(h.par??'')}" style="width:56px"></td><td><input data-k="dist" data-i="${i}" type="number" value="${esc(h.dist??'')}" style="width:76px"></td><td><select data-k="bear" data-i="${i}"><option value="">—</option>${DIRS.map(d=>`<option ${d===h.bear?'selected':''}>${d}</option>`).join('')}</select></td><td><select data-k="elev" data-i="${i}">${['','Flat','Uphill','Downhill','Steep downhill'].map(e=>`<option value="${e}" ${e===(h.elev||'')?'selected':''}>${e||'—'}</option>`).join('')}</select></td><td><input data-k="notes" data-i="${i}" value="${esc(h.notes||'')}" style="min-width:140px"></td></tr>`).join('')}
 function courseForm(c){const n=!c;c=c?JSON.parse(JSON.stringify(c)):{id:uid(),name:'',city:'',layout:'',holes:Array.from({length:18},()=>({})),src:''};
@@ -1126,7 +1180,7 @@ lsSave();renderAll();b.disabled=false;b.dataset.sure='';b.textContent='Delete al
 let pt;PF.forEach(([i,k])=>$(i).addEventListener('input',e=>{S.profile[k]=e.target.value;if(k==='name')drawAvatar();if(k==='max'||k==='fhMax')drawPwr();clearTimeout(pt);pt=setTimeout(saveProfile,600)}));
 
 $('exp').onclick=async()=>{const t=JSON.stringify({app:'dgc',v:1,bags:S.bags,discs:S.discs,courses:S.courses,profile:S.profile});try{await navigator.clipboard.writeText(t);toast('Copied. Paste it in the phone app under Profile, Paste a backup.')}catch(e){$('expT').hidden=false;$('expT').value=t;$('expT').select();toast('Copy the text in the box')}};
-function renderAll(){if(S._theme){T={colors:{},fh:'',fb:'',name:'',saved:[],...S._theme};delete S._theme;applyTheme()}renderCustom();renderBag();renderCourses();renderPlays();renderProfile();renderCaddy()}
+function renderAll(){if(S._theme){T={colors:{},fh:'',fb:'',name:'',saved:[],...S._theme};delete S._theme;applyTheme()}renderCustom();renderBag();renderCourses();renderPlays();renderProfile();renderCaddy();renderHome()}
 
 
 /* tab bar tucks away on scroll down, returns on scroll up */
@@ -1307,6 +1361,7 @@ if(P.length>1)Lf.polyline(P.map(ll),{color:'#fff',weight:n?2:3,dashArray:'6 8',i
 if(!n)(h.path||[]).forEach(p=>Lf.circleMarker(ll(p),{radius:4,color:'#fff',weight:2,fillColor:'#2a6b52',fillOpacity:1,interactive:false}).addTo(g));
 (h.mandos||[]).forEach(p=>Lf.marker(ll(p),{icon:pin(MANDO_SVG,28),interactive:false}).addTo(g));
 (h.drops||[]).forEach(p=>Lf.marker(ll(p),{icon:pin(DROP_SVG,30),interactive:false}).addTo(g));
+if(!n&&h.basket&&(panel==='round'||panel==='hole')){[[10.06,'C1'],[20.12,'C2']].forEach(([m])=>Lf.circle(ll(h.basket),{radius:m,color:'#fff',weight:1.5,opacity:.85,dashArray:'4 5',fill:false,interactive:false}).addTo(g))}
 if(!n&&panel==='round'){const sh=shotsOf(),P=[h.tee,...sh].filter(Boolean);if(P.length>1)Lf.polyline(P.map(ll),{color:'#ff6b1a',weight:3,interactive:false}).addTo(g);
 sh.forEach((p,i)=>Lf.marker(ll(p),{icon:Lf.divIcon({className:'shot-ic',html:`<div class="shot">${i+1}</div>`,iconSize:[22,22],iconAnchor:[11,11]}),interactive:false}).addTo(g))}
 if(h.tee)Lf.marker(ll(h.tee),{icon:pin(TEE_SVG,n?26:34),interactive:false}).addTo(g);
@@ -1380,14 +1435,19 @@ const addMate=()=>{const v=$('rName').value.trim();if(v){S.round.players=[...(S.
 $('rAddGo').onclick=addMate;$('rName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addMate()}});
 $('rCard').onclick=()=>{openCard();$('scFull').click()};
 /* shot tracking + hole stats */
+function lieOf(d){d=Math.round(d);if(d<=33)return{k:'c1',txt:`C1 putt from ${d} ft.`,html:`<b>C1</b> putt · ${d} ft`};if(d<=66)return{k:'c2',txt:`C2 putt from ${d} ft.`,html:`<b>C2</b> putt · ${d} ft`};return{k:'far',txt:`${d} ft to the basket.`,html:`<b>${d} ft</b> to the basket`}}
 function shotsOf(i=S.round.hole){return((S.round.shots||{})[sKey(i)])||[]}
 function drawShots(){const sh=shotsOf(),h=curHole();$('rUndoT').hidden=!sh.length;$('rShots').hidden=!sh.length;
-if(sh.length){const P=[h.tee,...sh];$('rShots').innerHTML=sh.map((p,i)=>{const a=P[i];return`<span>${i+1}: <b>${a?Math.round(distFt(a,p)):'–'}</b> ft</span>`}).join('')+(h.basket?`<span class="mute">${Math.round(distFt(sh.at(-1),h.basket))} ft to go</span>`:'')}
+const last=sh.at(-1),lz=last&&h.basket?lieOf(distFt(last,h.basket)):null;$('rLie').hidden=!lz;if(lz){$('rLie').className='rlie '+lz.k;$('rLie').innerHTML=lz.html}
+if(sh.length){const P=[h.tee,...sh];$('rShots').innerHTML=sh.map((p,i)=>{const a=P[i];return`<span>${i+1}: <b>${a?Math.round(distFt(a,p)):'–'}</b> ft</span>`}).join('')}
 const st=((S.round.st||{})[sKey()])||{};document.querySelectorAll('#rStat [data-st]').forEach(b=>b.setAttribute('aria-pressed',!!st[b.dataset.st]))}
 $('rThrow').onclick=()=>{if(!me){toast('Finding your spot… try again in a moment');startWatch();return}
 S.round.shots=S.round.shots||{};const k=sKey(),sh=[...shotsOf(),{lat:me.lat,lon:me.lon}];S.round.shots[k]=sh;
 const h=curHole(),prev=sh.length>1?sh.at(-2):h.tee;if(getSc('me')<sh.length)setSc('me',sh.length);else saveRound();
-toast(prev?`Throw ${sh.length}: ${Math.round(distFt(prev,sh.at(-1)))} ft`:`Throw ${sh.length} marked`);featKey='';drawRound();drawMap();drawStrokes()};
+const fl=prev?Math.round(distFt(prev,sh.at(-1))):0,lz=h.basket?lieOf(distFt(sh.at(-1),h.basket)):null,par=parOf(S.round.hole);
+if(lz&&lz.k==='c1'&&par&&sh.length<=par-2){S.round.st=S.round.st||{};S.round.st[k]={...(S.round.st[k]||{}),c1:true};saveRound()}
+const acc=me.acc>5?` (GPS ±${Math.round(me.acc*3.28)} ft)`:'';
+toast((fl?`Throw ${sh.length} flew ${fl} ft. `:`Throw ${sh.length} marked. `)+(lz?lz.txt:'')+acc);featKey='';drawRound();drawMap();drawStrokes()};
 $('rUndoT').onclick=()=>{const k=sKey(),sh=shotsOf().slice(0,-1);S.round.shots[k]=sh;if(getSc('me')>sh.length&&getSc('me')===sh.length+1)setSc('me',sh.length);else saveRound();featKey='';drawRound();drawMap();drawStrokes()};
 $('rStat').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;S.round.st=S.round.st||{};const k=sKey(),o={...(S.round.st[k]||{})};o[b.dataset.st]=!o[b.dataset.st];S.round.st[k]=o;saveRound();drawShots()});
 $('rAsk').onclick=()=>{const h=curHole();let q=`What should I throw on hole ${S.round.hole}?`;if(me&&h.basket){const sh=shotsOf();q=sh.length?`I'm ${Math.round(distFt(me,h.basket))} ft from the basket on hole ${S.round.hole}. What should I throw?`:q}
@@ -1414,7 +1474,7 @@ $('mmOff').onclick=()=>{closeMenu();saveOffline()};$('cOff').onclick=saveOffline
 $('mmCourse').onclick=()=>{closeMenu();openMapView('course')};
 $('mmMap').onclick=()=>{closeMenu();const h=curHole();if(h.tee&&h.basket)showPanel('hole');else{step=h.tee?'basket':'tee';remark=false;showPanel('setup')}};
 $('rFollow').onclick=()=>setHead(!headUp).then(()=>{$('rFollow').setAttribute('aria-pressed',headUp)});
-function updResume(){const c=course(),on=!!S.round.active&&!!c&&$('mapv').hidden;$('resumeBar').hidden=!on;if(on)$('resumeT').textContent=`Resume round · ${c.name} · Hole ${S.round.hole}`}
+function updResume(){renderHome();const c=course(),on=!!S.round.active&&!!c&&$('mapv').hidden;$('resumeBar').hidden=!on;if(on)$('resumeT').textContent=`Resume round · ${c.name} · Hole ${S.round.hole}`}
 function minimizeRound(){closeJarvis();setHead(false);$('mapv').hidden=true;document.body.style.overflow='';stopWatch();updResume();renderCaddy()}
 $('mMin').onclick=minimizeRound;
 $('resumeBar').onclick=()=>{$('resumeBar').hidden=true;openMapView('round')};
@@ -1457,7 +1517,7 @@ const holeQuip=(n,par)=>{if(!n||!par)return;const d=n-par;Quip.say(n===1?'ACE! U
 /* ---------- boot ---------- */
 lsLoad();renderAll();
 const H=window.claude?.hot;H?.snapshot(()=>({tab:S.tab,chat:S.chat}));
-const boot=d=>{if(d?.chat)S.chat=d.chat;tab(d?.tab||'caddy')};
+const boot=d=>{if(d?.chat)S.chat=d.chat;tab(d?.tab||'home')};
 H?.ready?H.ready(boot):boot(H?.data??{});
 
 addEventListener('error',e=>{try{toast('Something broke: '+(e.message||'unknown')+'. Send Claude a screenshot.')}catch(x){}});addEventListener('unhandledrejection',e=>{try{toast('Something broke: '+(e.reason?.message||e.reason||'unknown')+'. Send Claude a screenshot.')}catch(x){}});
