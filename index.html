@@ -685,8 +685,8 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 const DIRS=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
 const deg=d=>{const i=DIRS.indexOf(d);return i<0?null:i*22.5};
 const toDir=g=>DIRS[Math.round(((g%360)+360)%360/22.5)%16];
-const TYPES=['Distance driver','Fairway driver','Midrange','Putter'];
-const TCOL={'Distance driver':'#c2410c','Fairway driver':'#b45309','Midrange':'#2a6b52','Putter':'#1e4f8a'};
+const TYPES=['Distance driver','Fairway driver','Midrange','Approach','Putter'];
+const TCOL={'Distance driver':'#c2410c','Fairway driver':'#b45309','Midrange':'#2a6b52','Approach':'#6b4fa8','Putter':'#1e4f8a'};
 const PLASTICS={
 'Innova':'DX,Pro,KC Pro,R-Pro,XT,Nexus,JK Pro,Star,GStar,Shimmer Star,Halo Star,Champion,Metal Flake Champion,Luster Champion,Blizzard Champion,Halo Champion,Color Glow Champion,Proto Glow',
 'Discraft':'Putter Line,Pro D,X,Jawbreaker,Rubber Blend,Elite Z,Z Lite,Z FLX,ESP,Swirl ESP,ESP FLX,Big Z,Titanium,Cryztal,Cryztal FLX,CT,Glo',
@@ -1047,7 +1047,7 @@ if(pre)$('dPre').onchange=e=>{const p=PRESETS[e.target.value];if(!p)return;[$('d
 $('dCancel').onclick=closeOv;
 $('dLook').onclick=async e=>{const q=($('dBrand').value+' '+$('dName').value).trim();if(!q){toast('Type the brand and mold first');return}
 e.target.disabled=true;e.target.textContent='Looking up…';
-try{const r=await aiJSON(`Give the manufacturer's official flight numbers for the disc golf disc "${q}". Return only JSON {"brand":string,"mold":string,"type":"Distance driver"|"Fairway driver"|"Midrange"|"Putter","speed":number,"glide":number,"turn":number,"fade":number,"found":boolean}`,true);
+try{const r=await aiJSON(`Give the manufacturer's official flight numbers for the disc golf disc "${q}". Return only JSON {"brand":string,"mold":string,"type":"Distance driver"|"Fairway driver"|"Midrange"|"Approach"|"Putter","speed":number,"glide":number,"turn":number,"fade":number,"found":boolean}`,true);
 if(r.found===false)toast('Could not find that disc');else{$('dBrand').value=r.brand||$('dBrand').value;syncPl();$('dName').value=r.mold||$('dName').value;if(TYPES.includes(r.type))$('dType').value=r.type;$('dSp').value=r.speed;$('dGl').value=r.glide;$('dTu').value=r.turn;$('dFa').value=r.fade}}
 catch(x){toast('Lookup failed')}e.target.disabled=false;e.target.textContent='Look up flight numbers'};
 if(!n)$('dDel').onclick=()=>{const ids=(grp||[d]).map(x=>x.id);S.discs=S.discs.filter(x=>!ids.includes(x.id));ids.forEach(id=>del('disc-'+id));closeOv();renderBag();toast(ids.length>1?ids.length+' discs removed':'Disc removed')};
@@ -1066,7 +1066,7 @@ renderBag();if(more)addPicker();else closeOv()};
 $('dSave').onclick=()=>save(false);if(n)$('dMore').onclick=()=>save(true)}
 
 const IC={look:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',snap:'<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>'};
-const TYPEFIX=t=>TYPES.includes(t)?t:/distance/i.test(t||'')?'Distance driver':/fairway|control/i.test(t||'')?'Fairway driver':/mid/i.test(t||'')?'Midrange':/putt|approach/i.test(t||'')?'Putter':'Midrange';
+const TYPEFIX=t=>TYPES.includes(t)?t:/distance/i.test(t||'')?'Distance driver':/fairway|control/i.test(t||'')?'Fairway driver':/mid/i.test(t||'')?'Midrange':/approach/i.test(t||'')?'Approach':/putt/i.test(t||'')?'Putter':'Midrange';
 const num=(v,f)=>Number.isFinite(+v)&&v!==null&&v!==''?+v:f;
 const toDisc=r=>({...blankDisc(),brand:r.brand||'',name:r.mold||r.name||'',plastic:r.plastic||'',color:r.color||'',type:TYPEFIX(r.type),speed:num(r.speed,5),glide:num(r.glide,4),turn:num(r.turn,0),fade:num(r.fade,1)});
 function addPicker(){openOv(`<h2>Add a disc</h2>
@@ -1089,7 +1089,7 @@ $('lq').addEventListener('input',pop);pop();
 $('lWeb').onclick=e=>{const b=e.target.closest('[data-r]');if(b)discForm(toDisc(web[+b.dataset.r]),true)};
 $('lBack').onclick=addPicker;$('lHand').onclick=()=>discForm({...blankDisc(),name:$('lq').value.trim()},true);
 $('lF').onsubmit=async e=>{e.preventDefault();const t=$('lq').value.trim();if(!t)return;const btn=e.submitter||$('lF').querySelector('button');btn.disabled=true;$('lMsg').textContent='Searching the web…';$('lWeb').innerHTML='';$('lWebL').hidden=true;
-try{const r=await aiJSON(`Find disc golf discs that match the search "${t}". Use manufacturer sites or flight-number guides. Return only JSON {"results":[{"brand":string,"mold":string,"type":"Distance driver"|"Fairway driver"|"Midrange"|"Putter","speed":number,"glide":number,"turn":number,"fade":number,"note":"a few words, e.g. overstable utility driver"}]} with the best match first and at most 6 results. Use the manufacturer's official flight numbers. If nothing matches, return {"results":[]}.`,true);
+try{const r=await aiJSON(`Find disc golf discs that match the search "${t}". Use manufacturer sites or flight-number guides. Return only JSON {"results":[{"brand":string,"mold":string,"type":"Distance driver"|"Fairway driver"|"Midrange"|"Approach"|"Putter","speed":number,"glide":number,"turn":number,"fade":number,"note":"a few words, e.g. overstable utility driver"}]} with the best match first and at most 6 results. Use the manufacturer's official flight numbers. If nothing matches, return {"results":[]}.`,true);
 web=(r.results||[]).filter(x=>x&&x.mold).slice(0,6);$('lWebL').hidden=!web.length;$('lWeb').innerHTML=web.map(resCard).join('');$('lMsg').textContent=web.length?'Tap one to check it and save it.':'No discs found. Try another spelling, or type it in yourself.'}
 catch(x){$('lMsg').textContent='The search did not work. Try again, or type it in yourself.'}
 btn.disabled=false};
@@ -1110,7 +1110,7 @@ out.innerHTML=`<img alt="Your disc photo"><p class="mute" id="sMsg">Reading the 
 try{const id=await aiJSON(`This is a photo of a disc golf disc. Read the stamp, rim text and any logos, and identify it. Return only JSON {"isDisc":boolean,"brand":string,"mold":string,"plastic":"plastic line if visible, else empty","color":"main color in one or two words","confidence":"high"|"medium"|"low","reason":"one short sentence on what you read","alternatives":[{"brand":string,"mold":string}]} with at most 3 alternatives when unsure.`,false,[blob]);
 if(id.isDisc===false||!id.mold){$('sMsg').textContent='I could not make out a disc in that photo. Try closer, with the stamp facing the camera.';return}
 $('sMsg').textContent=`Looks like a ${id.brand} ${id.mold}${id.plastic?' in '+id.plastic:''} (${id.confidence} confidence). ${id.reason||''} Checking its flight numbers on the web…`;
-const r=await aiJSON(`Give the manufacturer's official flight numbers for the disc golf disc "${id.brand} ${id.mold}". Return only JSON {"brand":string,"mold":string,"type":"Distance driver"|"Fairway driver"|"Midrange"|"Putter","speed":number,"glide":number,"turn":number,"fade":number,"note":"a few words on how it flies","found":boolean}`,true);
+const r=await aiJSON(`Give the manufacturer's official flight numbers for the disc golf disc "${id.brand} ${id.mold}". Return only JSON {"brand":string,"mold":string,"type":"Distance driver"|"Fairway driver"|"Midrange"|"Approach"|"Putter","speed":number,"glide":number,"turn":number,"fade":number,"note":"a few words on how it flies","found":boolean}`,true);
 const main={...r,brand:r.brand||id.brand,mold:r.mold||id.mold,plastic:id.plastic||'',color:id.color||''};
 const alts=(id.alternatives||[]).filter(a=>a&&a.mold).slice(0,3);
 $('sMsg').textContent=`${id.confidence==='low'?'Best guess':'Found it'}: ${main.brand} ${main.mold}${id.plastic?', '+id.plastic:''}${id.color?', '+id.color:''}. Tap it to check and save.`;
