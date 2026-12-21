@@ -115,7 +115,7 @@ button:disabled{opacity:.55;cursor:default}
 .jbox svg,.jav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .jav{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--pine);color:var(--head);flex:none}
 .jq{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px;padding-bottom:2px;scrollbar-width:none}.jq .cchip{white-space:nowrap;flex:none}
-.hround{display:flex;justify-content:space-between;align-items:center;gap:12px;border-color:var(--acc)}.hround>div{display:grid;gap:2px}.hround .live{font-size:12px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.05em}.hround strong{font-size:18px}
+.hround[hidden]{display:none}.hround{display:flex;justify-content:space-between;align-items:center;gap:12px;border-color:var(--acc)}.hround>div{display:grid;gap:2px}.hround .live{font-size:12px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.05em}.hround strong{font-size:18px}
 .hscroll{display:flex;gap:10px;overflow-x:auto;margin:8px -16px 0;padding:0 16px 4px;scroll-snap-type:x mandatory;scrollbar-width:none}
 .rcard{flex:none;width:170px;scroll-snap-align:start;display:grid;gap:3px;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;color:inherit;font:inherit;cursor:pointer}.rcard .mute{font-size:12.5px}.rcard strong{font-size:16px;line-height:1.2}
 .rsc b{font-size:24px}.rsc .sc-u{color:#1f8a4c}.rsc .sc-o{color:#c2410c}
@@ -148,6 +148,8 @@ a{color:var(--acc)}
 .res{display:grid;gap:8px;margin-top:12px}
 .res .opt{grid-template-columns:44px minmax(0,1fr);padding:12px}
 .res .dot{grid-row:span 2}
+.dphoto{display:flex;gap:12px;align-items:center;margin-top:12px}.dprev{width:64px;height:64px;font-size:20px;flex:none;border:2px solid var(--line)}
+.dpic{position:relative;border:2px solid var(--line)}.dpic span{position:absolute;right:-4px;bottom:-4px;min-width:20px;height:20px;padding:0 4px;border-radius:10px;background:var(--pine);color:#fff;font-size:11px;display:grid;place-items:center;border:2px solid var(--card)}
 .snap img{width:100%;max-height:260px;object-fit:contain;border-radius:14px;background:var(--bg);margin-top:10px}
 .qty output{min-width:44px;text-align:center;font:700 22px var(--fh)}
 .qty .b{min-width:44px;min-height:44px}
@@ -569,6 +571,7 @@ html:has(#mapv:not([hidden])),body:has(#mapv:not([hidden])){background:#1b2a22}
 <button role="menuitem" id="mmMap">Map this hole<span id="mmMapS">This hole is not mapped yet</span></button>
 <button role="menuitem" id="mmOff">Save map for offline<span id="mmOffS">Keep this course's satellite photos on your phone</span></button>
 <button role="menuitem" class="end" id="mEnd">End<span>Saves this round to Previous rounds</span></button>
+<button role="menuitem" class="end" id="mDiscard">End without saving<span>Leaving early? Nothing goes to Previous rounds</span></button>
 </div>
 <button class="mfab jfab" id="mJarvis" hidden aria-label="Ask Jarvis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg></button>
 <button class="mfab" id="mMe" aria-label="Center on me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg></button>
@@ -937,7 +940,7 @@ el.innerHTML=G.map((g,i)=>{const d=g[0],n=g.length,ib=coll?n:g.filter(x=>inB(x,v
 const stack=ib===n?(n>1?`x${n}`:''):ib?`x${ib} · ${n-ib} more in collection`:(n>1?`x${n}`:'');
 const inbags=[...new Set(g.flatMap(x=>x.bags||[]))].map(bn).filter(Boolean);
 const head=!coll&&!ib&&!sep?(sep=true,`<h3 class="dsep">Add from your collection</h3>`):'';
-return`${head}<div class="disc ${ib?'':'out'}"><div class="dot" style="background:${TCOL[d.type]||'#555'}">${esc(d.speed)}</div>
+return`${head}<div class="disc ${ib?'':'out'}">${d.photo?`<div class="dot dpic" style="background:url(${d.photo}) center/cover"><span>${esc(d.speed)}</span></div>`:`<div class="dot" style="background:${TCOL[d.type]||'#555'}">${esc(d.speed)}</div>`}
 <div><strong class="dn">${esc(d.name)}</strong>${stack?` <span class="stack">${esc(stack)}</span>`:''}<br><span class="mute">${esc([d.brand,d.plastic].filter(Boolean).join(' · '))}</span><br><span class="fl">${esc(flight(d))}</span> <span class="mute">· ${esc(d.type)}${cols.length?' · '+esc(cols.join(', ')):''}${wts.length?' · '+esc(wts.join(', '))+'g':''}${d.wear?' · '+esc(d.wear):''}</span>${coll?`<br><span class="inb">${inbags.length?'In '+esc(inbags.join(', ')):'Not in a bag yet'}</span>`:''}${d.notes?`<br><span class="mute">${esc(d.notes)}</span>`:''}</div>
 <div class="row ctl">${coll?'':`<label class="row" style="gap:4px;font-size:14px"><input type="checkbox" data-in="${i}" ${ib?'checked':''} style="width:22px;min-height:22px"> In ${esc(bn(view))}</label>`}<button class="b s more" data-ed="${i}" aria-label="Edit ${esc(d.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div></div>`}).join('')}
 $('discs').addEventListener('change',e=>{const i=e.target.dataset.in;if(i==null)return;G[+i].forEach(d=>{setB(d,e.target.checked,view);saveDisc(d)});renderBag();renderCaddy()});
@@ -963,6 +966,7 @@ ${pre?`<label style="margin-top:10px">Pick a popular disc<select id="dPre"><opti
 <label>Weight (g)<input id="dWt" type="number" value="${esc(d.weight)}"></label>
 <label>Wear<select id="dWear">${['','New','Seasoned','Beat in','Flippy'].map(t=>`<option ${t===d.wear?'selected':''} value="${t}">${t||'—'}</option>`).join('')}</select></label>
 </div>
+<div class="dphoto"><div class="dot dprev" id="dPrev"></div><div class="row" style="gap:6px"><button class="b s" id="dPhB">Add photo</button><button class="b s" id="dPhX" hidden>Remove photo</button></div><input type="file" id="dPhF" accept="image/*" hidden></div>
 <label style="margin-top:10px">How it flies for you<input id="dNotes" value="${esc(d.notes)}" placeholder="e.g. my go-to hyzer flip, 280 ft"></label>
 <span class="lbl" style="margin-top:12px">Bags</span><div class="row dbags">${S.bags.list.map(b=>`<label class="chip"><input type="checkbox" data-db="${esc(b.id)}" ${(grp||[d]).some(x=>(x.bags||[]).includes(b.id))?'checked':''}> ${esc(b.name)}</label>`).join('')}</div>
 <div class="row" style="margin-top:14px;justify-content:space-between">
@@ -982,7 +986,10 @@ if(r.found===false)toast('Could not find that disc');else{$('dBrand').value=r.br
 catch(x){toast('Lookup failed')}e.target.disabled=false;e.target.textContent='Look up flight numbers'};
 if(!n)$('dDel').onclick=()=>{const ids=(grp||[d]).map(x=>x.id);S.discs=S.discs.filter(x=>!ids.includes(x.id));ids.forEach(id=>del('disc-'+id));closeOv();renderBag();toast(ids.length>1?ids.length+' discs removed':'Disc removed')};
 const have=(grp||[d]).length;let qty=n?1:have;{const q=d2=>{qty=Math.max(1,Math.min(12,qty+d2));$('qN').textContent=qty;$('qM').disabled=qty===1};$('qM').onclick=()=>q(-1);$('qP').onclick=()=>q(1);q(0)}
-const save=more=>{const v={...d,brand:$('dBrand').value.trim(),name:$('dName').value.trim(),plastic:$('dPlas').value.trim(),color:$('dCol').value.trim(),type:$('dType').value,speed:+$('dSp').value,glide:+$('dGl').value,turn:+$('dTu').value,fade:+$('dFa').value,weight:$('dWt').value,wear:$('dWear').value,notes:$('dNotes').value.trim()};
+let ph=d.photo||'';const drawPh=()=>{const e=$('dPrev');e.style.background=ph?`url(${ph}) center/cover`:(TCOL[$('dType').value]||'#555');e.textContent=ph?'':($('dSp').value||'');$('dPhB').textContent=ph?'Change photo':'Add photo';$('dPhX').hidden=!ph};drawPh();
+$('dPhB').onclick=()=>$('dPhF').click();$('dPhX').onclick=()=>{ph='';drawPh()};
+$('dPhF').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{const bmp=await createImageBitmap(f);const z=240,c=document.createElement('canvas');c.width=c.height=z;const m=Math.min(bmp.width,bmp.height);c.getContext('2d').drawImage(bmp,(bmp.width-m)/2,(bmp.height-m)/2,m,m,0,0,z,z);ph=c.toDataURL('image/jpeg',.8);drawPh()}catch(x){toast('That photo could not be used')}e.target.value=''};
+const save=more=>{const v={...d,photo:ph,brand:$('dBrand').value.trim(),name:$('dName').value.trim(),plastic:$('dPlas').value.trim(),color:$('dCol').value.trim(),type:$('dType').value,speed:+$('dSp').value,glide:+$('dGl').value,turn:+$('dTu').value,fade:+$('dFa').value,weight:$('dWt').value,wear:$('dWear').value,notes:$('dNotes').value.trim()};
 if(!v.name){toast('Give the disc a name');return}const pick=[...$('ovc').querySelectorAll('[data-db]')],bT=pick.some(x=>x.checked!==x.defaultChecked),nb=pick.filter(x=>x.checked).map(x=>x.dataset.db);if(n)v.bags=nb;
 if(n){for(let k=0;k<qty;k++){const c={...v,id:k?uid():v.id};S.discs.push(c);saveDisc(c)}Quip.say(pick2(['New plastic! Can\'t wait to throw it.','Ooh, nice pickup.',`A ${v.name}! Good choice.`]));toast(`Added ${qty>1?qty+' ':''}${(v.brand+' '+v.name).trim()}${qty>1?'s':''} to ${nb.length?S.bags.list.filter(b=>nb.includes(b.id)).map(b=>b.name).join(' and '):'your collection'}`)}
 else{for(const o of grp||[d]){const u={...o,...v,id:o.id,bags:bT?nb:o.bags};for(const f of['weight','color','wear'])if(v[f]===d[f])u[f]=o[f];const i=S.discs.findIndex(x=>x.id===o.id);if(i<0)S.discs.push(u);else S.discs[i]=u;saveDisc(u)}
@@ -1476,7 +1483,7 @@ $('rStat').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if
 $('rAsk').onclick=()=>{const h=curHole();let q=`What should I throw on hole ${S.round.hole}?`;if(me&&h.basket){const sh=shotsOf();q=sh.length?`I'm ${Math.round(distFt(me,h.basket))} ft from the basket on hole ${S.round.hole}. What should I throw?`:q}
 openJarvis();$('chIn').value=q;$('chF').requestSubmit()};
 /* ⋯ round menu */
-function closeMenu(){$('mMenu').hidden=true;$('mMore').setAttribute('aria-expanded','false');const b=$('mEnd');b.dataset.sure='';b.firstChild.textContent='End'}
+function closeMenu(){$('mMenu').hidden=true;$('mMore').setAttribute('aria-expanded','false');const b=$('mEnd');b.dataset.sure='';b.firstChild.textContent='End';const x=$('mDiscard');x.dataset.sure='';x.firstChild.textContent='End without saving'}
 $('mMore').onclick=e=>{e.stopPropagation();if(!$('mMenu').hidden){closeMenu();return}const h=curHole(),m=h.tee&&h.basket;
 $('mmMap').firstChild.textContent=m?'Edit map':'Map this hole';const co=course();$('mmOffS').textContent=co?.offline?'Saved '+new Date(co.offline).toLocaleDateString()+'. Tap to refresh':"Keep this course's satellite photos on your phone";$('mmMapS').textContent=m?'Move the tee or basket, draw OB and bends':'This hole is not mapped yet';
 $('mMenu').hidden=false;$('mMore').setAttribute('aria-expanded','true')};
@@ -1504,6 +1511,10 @@ $('mBack').onclick=()=>{draft=[];tool=null;openMapView('round')};
 $('resumeBar').onclick=()=>{$('resumeBar').hidden=true;openMapView('round')};
 $('mEnd').onclick=e=>{e.stopPropagation();const b=$('mEnd');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.firstChild.textContent='Tap again to end';return}
 closeMenu();const T=totals('me');archiveRound(true);S.round.active=false;saveRound();minimizeRound();$('mClose').hidden=false;toast(T.k?`Round ended: ${T.t} through ${T.k} (${vpTxt(T.vp)}). Your card is saved.`:'Round ended.');if(T.k)Quip?.say?.(T.vp<0?`Great round! ${vpTxt(T.vp)}.`:`Round in the books. ${vpTxt(T.vp)}.`)};
+$('mDiscard').onclick=e=>{e.stopPropagation();const b=$('mDiscard');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.firstChild.textContent='Tap again to throw this round away';return}
+closeMenu();clearTimeout(rt);const id=S.round.rid;if(id){S.plays=S.plays.filter(x=>x.id!==id);del('play-'+id)}
+S.round.active=false;S.round.strokes={};S.round.mates={};S.round.shots={};S.round.st={};S.round.rid='';put('round',{kind:'round',round:S.round,weather:S.weather});
+minimizeRound();$('mClose').hidden=false;renderPlays();toast('Round ended. It was not saved.')};
 function startPhoneRound(){S.round.active=true;saveRound();openMapView('round')}
 /* Jarvis over the round: borrow the chat from the Caddy tab */
 let jMoved=null;
