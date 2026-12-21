@@ -109,13 +109,13 @@ button:disabled{opacity:.55;cursor:default}
 .scgrid td.cur{background:color-mix(in srgb,var(--acc) 18%,transparent);font-weight:700}
 .scgrid .b2{color:#1f8a4c;font-weight:700}.scgrid .bo{color:#c2410c}
 .ov[hidden]{display:none}
-.pghead h2{font-size:26px;margin:0}.pghead .sc-u{color:#1f8a4c}.pghead .sc-o{color:#c2410c}
+.pgsub{margin:12px 2px 8px;font-size:16px}.pgsub .sc-u{color:#1f8a4c}.pgsub .sc-o{color:#c2410c}
 .pgtot{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
 .pgrow{display:flex;gap:12px;align-items:center;width:100%;text-align:left;color:inherit;font:inherit;background:var(--card);border:1px solid var(--line);cursor:pointer}
 button.card.pgrow,div.card.pgrow{padding:14px}.pgic{font-size:22px;width:28px;text-align:center;color:var(--tag)}.chev{margin-left:auto;font-size:26px;color:var(--mute)}
 .pgpick{border-radius:14px;padding:12px;margin-top:10px;background:var(--bg)}.pgpick>span:first-child{flex:1}.pgbad{display:grid;justify-items:center;font-size:11px}.pgbad b{font-size:20px}
-.seg{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
-.seg button{border:0;background:none;padding:11px 4px;font:600 14px var(--fb);color:var(--tag);cursor:pointer}.seg button+button{border-left:1px solid var(--line)}.seg button[aria-pressed=true]{background:var(--tag);color:#fff}
+.pseg{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.pseg button{border:0;background:none;padding:11px 4px;font:600 14px var(--fb);color:var(--tag);cursor:pointer}.pseg button+button{border-left:1px solid var(--line)}.pseg button[aria-pressed=true]{background:var(--tag);color:#fff}
 .pgtwo{display:grid;grid-template-columns:1fr 1fr;padding:14px 6px}.pgtwo .pit span{text-align:center}
 .pgbest{border:0;border-top:1px solid var(--line);border-radius:0 0 14px 14px;padding:14px}.pgbest>b{font-size:20px;white-space:nowrap}
 .pbar{display:grid;gap:3px;margin:6px 0}.pbar span{font-size:12.5px;color:var(--mute)}.pbar div{display:flex;align-items:center;gap:8px}.pbar i{display:block;height:26px;border-radius:6px;min-width:4px}.pbar b{font-size:14px}
@@ -172,6 +172,9 @@ a{color:var(--acc)}
 .stack{display:inline-block;margin-left:4px;padding:1px 8px;border-radius:99px;background:var(--tag);color:var(--ontag);font-size:13px;font-weight:600;white-space:nowrap}
 #discs .disc{grid-template-columns:44px minmax(0,1fr)}
 .ctl{grid-column:2;gap:8px}
+#discs .disc{grid-template-columns:44px minmax(0,1fr);padding:8px 0;align-items:start;line-height:1.3}#discs .disc>.dot{margin-top:2px}
+.dhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}.dctl{display:flex;gap:6px;align-items:center}
+.dctl .more{width:38px;min-height:30px}.dchk input{width:22px;min-height:22px;margin:4px 0}
 .ctl .b[data-ed]{margin-left:auto}
 .more{width:44px;min-height:36px;padding:0;display:grid;place-items:center;border-radius:99px}
 .more svg{width:20px;height:20px;fill:currentColor}
@@ -200,8 +203,8 @@ a{color:var(--acc)}
 .pname{display:grid;gap:2px;flex:1}
 .pname input{font:700 28px/1.1 var(--fh);border:0;background:none;padding:4px 0;min-height:0;border-bottom:1px dashed transparent;border-radius:0}
 .pname input:hover,.pname input:focus{border-bottom-color:var(--line)}
-.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;margin-bottom:14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
-.seg button{min-height:40px;border:0;border-radius:10px;background:none;color:var(--mute);font:600 14px var(--fb);cursor:pointer;padding:6px 2px}
+.seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:4px;margin-bottom:14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.seg button{min-height:40px;border:0;border-radius:10px;background:none;color:var(--mute);font:600 13px var(--fb);cursor:pointer;padding:6px 2px}
 .seg button[aria-selected=true]{background:var(--pine2);color:var(--onpine2)}
 .plist{margin:8px 0 0;padding-left:20px}.plist li{margin-bottom:8px}
 .danger{color:#c0392b;border-color:#c0392b}
@@ -366,17 +369,6 @@ html:has(#mapv:not([hidden])),body:has(#mapv:not([hidden])){background:#1b2a22}
 <div class="card" id="hGameC" hidden><div class="row" style="justify-content:space-between"><h2>Your game</h2><button class="b s" id="hStats">All stats</button></div><div class="kpis" id="hGame"></div></div>
 <div class="card"><h2>Friends</h2><div id="hFriends"></div></div>
 </section>
-<!-- PROGRESS -->
-<section id="v-prog" hidden>
-<div class="cbar"><button class="cchip" id="pgBack">‹ Home</button></div>
-<div class="card pghead"><div><h2 id="pgName">Your progress</h2><span class="mute" id="pgSub"></span></div></div>
-<div class="card pgtot" id="pgTop"></div>
-<div id="pgCourses"></div>
-<div class="card"><h2>Handicap history</h2><p class="mute" style="margin:2px 0 0">Each dot is one round's score versus par, scaled to 18 holes. The line is your handicap after that round. Lower is better.</p><div id="pgChart"></div><div id="pgPick"></div></div>
-<h2 style="margin:18px 2px 8px">My stats</h2>
-<div class="seg" id="pgSeg"><button data-f="4" aria-pressed="true">Last 4</button><button data-f="10" aria-pressed="false">Last 10</button><button data-f="y" aria-pressed="false" id="pgYr">This year</button><button data-f="all" aria-pressed="false">All</button></div>
-<div id="pgStats"></div>
-</section>
 <!-- CADDY -->
 <section id="v-caddy" hidden>
 <div class="cbar"><button class="cchip" id="chBack" aria-label="Back to Home">‹ Home</button>
@@ -464,10 +456,19 @@ html:has(#mapv:not([hidden])),body:has(#mapv:not([hidden])){background:#1b2a22}
 <div class="pname"><input id="pName" placeholder="Your name" maxlength="40" aria-label="Your name"><textarea id="pBio" rows="2" maxlength="140" placeholder="Add a bio, like your home course or favorite shot" aria-label="Your bio"></textarea></div>
 </div>
 <div class="seg" role="tablist" aria-label="Profile sections">
-<button role="tab" data-pt="throw" aria-selected="true">Throwing</button><button role="tab" data-pt="set" aria-selected="false">Settings</button><button role="tab" data-pt="cust" aria-selected="false">Customize</button><button role="tab" data-pt="priv" aria-selected="false">Privacy</button>
+<button role="tab" data-pt="prog" aria-selected="true">Progress</button><button role="tab" data-pt="throw" aria-selected="false">Throwing</button><button role="tab" data-pt="set" aria-selected="false">Settings</button><button role="tab" data-pt="cust" aria-selected="false">Customize</button><button role="tab" data-pt="priv" aria-selected="false">Privacy</button>
 </div>
 
-<div id="pt-throw">
+<div id="pt-prog">
+<p class="pgsub" id="pgSub"></p>
+<div class="card pgtot" id="pgTop"></div>
+<div id="pgCourses"></div>
+<div class="card"><h2>Handicap history</h2><p class="mute" style="margin:2px 0 0">Each dot is one round's score versus par, scaled to 18 holes. The line is your handicap after that round. Lower is better.</p><div id="pgChart"></div><div id="pgPick"></div></div>
+<h2 style="margin:18px 2px 8px">My stats</h2>
+<div class="pseg" id="pgSeg"><button data-f="4" aria-pressed="true">Last 4</button><button data-f="10" aria-pressed="false">Last 10</button><button data-f="y" aria-pressed="false" id="pgYr">This year</button><button data-f="all" aria-pressed="false">All</button></div>
+<div id="pgStats"></div>
+</div>
+<div id="pt-throw" hidden>
 <div class="card">
 <h2>Throwing customization</h2>
 <p class="mute"><span data-cn>Jarvis</span> uses this to size its advice to your arm.</p>
@@ -728,8 +729,8 @@ $('plGrid').innerHTML=`<div class="scgrid"><table><thead><tr>${hd}</tr></thead><
 
 /* ---------- tabs ---------- */
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
-function tab(t){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===(t==='caddy'||t==='prog'?'home':t)));
-const ch=S.tab&&S.tab!==t;for(const v of['home','prog','caddy','bag','courses','me'])$('v-'+v).hidden=v!==t;S.tab=t;if(ch){scrollTo(0,0);document.querySelector('nav').classList.remove('away')}if(t==='caddy')renderCaddy();if(t==='home')renderHome();if(t==='prog')renderProg()}
+function tab(t){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===(t==='caddy'?'home':t)));
+const ch=S.tab&&S.tab!==t;for(const v of['home','caddy','bag','courses','me'])$('v-'+v).hidden=v!==t;S.tab=t;if(ch){scrollTo(0,0);document.querySelector('nav').classList.remove('away')}if(t==='caddy')renderCaddy();if(t==='home')renderHome();if(t==='me'&&!$('pt-prog').hidden)renderProg()}
 
 /* ---------- caddy ---------- */
 
@@ -803,7 +804,7 @@ const top=rounds.filter(x=>x.T.k===x.r.pars.length).sort((a,b)=>a.T.vp-b.T.vp)[0
 return{rounds,holes,bd,pa,bo,db,stH,fh,c1,ob,hcp,avg,top,drives,longest,last}}
 const pct=(a,b)=>b?Math.round(a*100/b)+'%':'–';
 const sgn=v=>v>0?'+'+v:v===0?'E':String(v);
-function renderStats(){const el=$('stats');if(!el)return;$('statsCard').hidden=true;if(!$('v-prog').hidden)renderProg();return;const X=calcStats();$('statsCard').hidden=!X.rounds.length;if(!X.rounds.length){el.innerHTML='';return}
+function renderStats(){const el=$('stats');if(!el)return;$('statsCard').hidden=true;if(!$('v-me').hidden&&!$('pt-prog').hidden)renderProg();return;const X=calcStats();$('statsCard').hidden=!X.rounds.length;if(!X.rounds.length){el.innerHTML='';return}
 const hc=X.hcp==null?'–':sgn(Math.round(X.hcp*10)/10),sc=X.bd+X.pa+X.bo+X.db,seg=[[X.bd,'#1f8a4c','Birdie or better'],[X.pa,'#8fb8a2','Par'],[X.bo,'#f0a868','Bogey'],[X.db,'#c2410c','Double or worse']];
 const mx=Math.max(3,...X.last.map(x=>Math.abs(x.T.vp)));
 const avgD=X.drives.length?Math.round(X.drives.reduce((a,b)=>a+b,0)/X.drives.length):0;
@@ -968,8 +969,7 @@ const stack=ib===n?(n>1?`x${n}`:''):ib?`x${ib} · ${n-ib} more in collection`:(n
 const inbags=[...new Set(g.flatMap(x=>x.bags||[]))].map(bn).filter(Boolean);
 const head=!coll&&!ib&&!sep?(sep=true,`<h3 class="dsep">Add from your collection</h3>`):'';
 return`${head}<div class="disc ${ib?'':'out'}">${d.photo?`<div class="dot dpic" style="background:url(${d.photo}) center/cover"><span>${esc(d.speed)}</span></div>`:`<div class="dot" style="background:${TCOL[d.type]||'#555'}">${esc(d.speed)}</div>`}
-<div><strong class="dn">${esc(d.name)}</strong>${stack?` <span class="stack">${esc(stack)}</span>`:''}<br><span class="mute">${esc([d.brand,d.plastic].filter(Boolean).join(' · '))}</span><br><span class="fl">${esc(flight(d))}</span> <span class="mute">· ${esc(d.type)}${cols.length?' · '+esc(cols.join(', ')):''}${wts.length?' · '+esc(wts.join(', '))+'g':''}${d.wear?' · '+esc(d.wear):''}</span>${coll?`<br><span class="inb">${inbags.length?'In '+esc(inbags.join(', ')):'Not in a bag yet'}</span>`:''}${d.notes?`<br><span class="mute">${esc(d.notes)}</span>`:''}</div>
-<div class="row ctl">${coll?'':`<label class="row" style="gap:4px;font-size:14px"><input type="checkbox" data-in="${i}" ${ib?'checked':''} style="width:22px;min-height:22px"> In ${esc(bn(view))}</label>`}<button class="b s more" data-ed="${i}" aria-label="Edit ${esc(d.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div></div>`}).join('')}
+<div class="dbody"><div class="dhead"><div><strong class="dn">${esc(d.name)}</strong>${stack?` <span class="stack">${esc(stack)}</span>`:''}<br><span class="mute">${esc([d.brand,d.plastic].filter(Boolean).join(' · '))}</span></div><div class="dctl">${coll?'':`<label class="dchk" title="In ${esc(bn(view))}"><input type="checkbox" data-in="${i}" ${ib?'checked':''} aria-label="In ${esc(bn(view))}"></label>`}<button class="b s more" data-ed="${i}" aria-label="Edit ${esc(d.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div></div><span class="fl">${esc(flight(d))}</span> <span class="mute">· ${esc(d.type)}${cols.length?' · '+esc(cols.join(', ')):''}${wts.length?' · '+esc(wts.join(', '))+'g':''}${d.wear?' · '+esc(d.wear):''}</span>${coll?`<br><span class="inb">${inbags.length?'In '+esc(inbags.join(', ')):'Not in a bag yet'}</span>`:''}${d.notes?`<br><span class="mute">${esc(d.notes)}</span>`:''}</div></div>`}).join('')}
 $('discs').addEventListener('change',e=>{const i=e.target.dataset.in;if(i==null)return;G[+i].forEach(d=>{setB(d,e.target.checked,view);saveDisc(d)});renderBag();renderCaddy()});
 $('discs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const{ed,inc,dec}=b.dataset;
 if(ed!=null){const g=G[+ed];discForm(g[0],false,g)}
@@ -1082,10 +1082,11 @@ e.target.value=''}}
 /* ---------- courses ---------- */
 /* ---------- progress page ---------- */
 let pgF='4',pgSel=-1;
+function goProg(){tab('me');document.querySelector('.seg [data-pt=prog]').click();scrollTo(0,0)}
 function myRounds(){return[...S.plays].sort((a,b)=>a.started-b.started).map(r=>{const me=r.players.find(x=>x.me)||r.players[0];if(!me)return null;const T=plTot(me,r.pars);return T.k?{r,me,T,diff:T.vp*18/T.k,full:T.k===r.pars.length}:null}).filter(Boolean)}
 function hcpAt(R,i){const last=R.slice(Math.max(0,i-9),i+1).map(x=>x.diff).sort((a,b)=>a-b);const b=last.slice(0,Math.max(1,Math.ceil(last.length/2)));return b.reduce((a,x)=>a+x,0)/b.length}
 const r1=v=>Math.round(v*10)/10;
-function renderProg(){const R=myRounds(),nm=(S.profile.name||'').trim();$('pgName').textContent=nm||'Your progress';
+function renderProg(){const R=myRounds();
 const H=R.map((x,i)=>hcpAt(R,i)),hc=H.at(-1),prev=H.at(-2);
 $('pgSub').innerHTML=R.length?`Handicap <b style="color:var(--ink)">${sgn(r1(hc))}</b>${prev!=null&&r1(prev)!==r1(hc)?` <span class="${hc<prev?'sc-u':'sc-o'}">${hc<prev?'▼':'▲'} ${Math.abs(r1(hc-prev))}</span>`:''}`:'Play a round to start your stats.';
 let holes=0,thr=0;R.forEach(x=>x.me.scores.forEach(v=>{if(v){holes++;thr+=v}}));
@@ -1127,7 +1128,7 @@ $('pgStats').innerHTML=`<h3 style="margin:14px 2px 8px">My rounds</h3><div class
 <p class="mute" style="font-size:12.5px">Steps and distance are counted from GPS while the app is open during a round, about 2.5 ft per step. Floors climbed and Apple Health steps need a native iPhone app.</p>`;
 $('pgStats').querySelector('.pgbest').onclick=e=>openPlay(e.currentTarget.dataset.pl)}
 $('pgSeg').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;pgF=b.dataset.f;drawProgStats(myRounds())};
-$('pgBack').onclick=()=>tab('home');$('cProg').onclick=()=>tab('prog');
+$('cProg').onclick=()=>goProg();
 /* ---------- home ---------- */
 function renderHome(){if(!$('v-home'))return;const hr=new Date().getHours(),nm=(S.profile.name||'').trim().split(' ')[0];
 $('hiT').textContent=(hr<5?'Late night':hr<12?'Good morning':hr<17?'Good afternoon':'Good evening')+(nm?', '+nm:'');
@@ -1158,7 +1159,7 @@ if(k==='wx')$('cWx').click();else if(k==='throw'){const c=course();ask(c?`What s
 $('chBack').onclick=()=>tab('home');
 $('hrGo').onclick=()=>{if(typeof openMapView==='function'&&$('resumeBar')){$('resumeBar').click()}else{tab('caddy');$('holeSheet').hidden=false;openCard()}};
 $('v-home').addEventListener('click',e=>{const pl=e.target.closest('[data-pl]'),hp=e.target.closest('[data-hp]');if(pl)openPlay(pl.dataset.pl);if(hp)playCourse(hp.dataset.hp);
-if(e.target.closest('#hMoreC,#hAll'))tab('courses');if(e.target.closest('#hStats,#hProgAll'))tab('prog');if(e.target.closest('#hAddC')){tab('courses');$('nearMe').click()}});
+if(e.target.closest('#hMoreC,#hAll'))tab('courses');if(e.target.closest('#hStats,#hProgAll'))goProg();if(e.target.closest('#hAddC')){tab('courses');$('nearMe').click()}});
 function renderCourses(){const el=$('courses');
 el.innerHTML=S.courses.length?S.courses.map(c=>{const set=c.holes.filter(h=>h.bear).length;return`<div class="disc"><div class="dot" style="background:var(--pine2)">${c.holes.length}</div><div><strong>${esc(c.name)}</strong><br><span class="mute">${esc(c.city||'')}${c.layout?' · '+esc(c.layout):''}${c.rate?` · <span class="stars">${'★'.repeat(c.rate)}</span>`:''} · ${set}/${c.holes.length} hole directions set</span></div><div class="row" style="gap:6px"><button class="b s" data-play="${esc(c.id)}">Play</button><button class="b s" data-cmap="${esc(c.id)}">Map</button><button class="b s" data-ec="${esc(c.id)}">Edit</button></div></div>`}).join(''):'<p class="mute">No courses yet. Tap Add course and type its name; the app can look up its holes.</p>'}
 function playCourse(p){S.round.courseId=p;S.round.hole=1;S.round.strokes={};S.round.mates={};S.round.shots={};S.round.st={};S.round.walk=0;S.round.rid=uid();S.round.started=Date.now();S.chat=[];saveRound();tab(typeof startPhoneRound==='function'?'home':'caddy');startRound()}
@@ -1240,7 +1241,7 @@ $('pwr').innerHTML=(bh?blk('Backhand',bh):'')+(fh?blk('Forehand',fh):'')+`<p cla
 function renderProfile(){PF.forEach(([i,k])=>$(i).value=S.profile[k]??'');drawPwr();drawAvatar();drawSub();renderMeasure()}
 function drawAvatar(){const pic=S.profile.photo,nm=(S.profile.name||'').trim();$('avImg').hidden=!pic;if(pic)$('avImg').src=pic;$('avIni').hidden=!!pic;$('avIni').textContent=nm?nm.split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase():'?'}
 function drawSub(){const n=S.discs.length;$('pCount').textContent=n;$('pBadge').title=n+' disc'+(n===1?'':'s')+' in your collection';$('pBadge').setAttribute('aria-label',$('pBadge').title)}
-document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(!b)return;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-selected',x===b));['throw','set','cust','priv'].forEach(k=>$('pt-'+k).hidden=k!==b.dataset.pt)});
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(!b)return;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-selected',x===b));['prog','throw','set','cust','priv'].forEach(k=>$('pt-'+k).hidden=k!==b.dataset.pt);if(b.dataset.pt==='prog')renderProg()});
 $('avBtn').onclick=()=>$('avF').click();
 $('avF').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{const bmp=await createImageBitmap(f);const z=192,c=document.createElement('canvas');c.width=c.height=z;const m=Math.min(bmp.width,bmp.height);c.getContext('2d').drawImage(bmp,(bmp.width-m)/2,(bmp.height-m)/2,m,m,0,0,z,z);S.profile.photo=c.toDataURL('image/jpeg',.8);saveProfile();drawAvatar();toast('Photo updated')}catch(x){toast('That photo could not be used')}e.target.value=''};
 /* throw measuring */
