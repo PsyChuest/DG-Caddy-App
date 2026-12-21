@@ -109,6 +109,21 @@ button:disabled{opacity:.55;cursor:default}
 .scgrid td.cur{background:color-mix(in srgb,var(--acc) 18%,transparent);font-weight:700}
 .scgrid .b2{color:#1f8a4c;font-weight:700}.scgrid .bo{color:#c2410c}
 .ov[hidden]{display:none}
+.pghead h2{font-size:26px;margin:0}.pghead .sc-u{color:#1f8a4c}.pghead .sc-o{color:#c2410c}
+.pgtot{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.pgrow{display:flex;gap:12px;align-items:center;width:100%;text-align:left;color:inherit;font:inherit;background:var(--card);border:1px solid var(--line);cursor:pointer}
+button.card.pgrow,div.card.pgrow{padding:14px}.pgic{font-size:22px;width:28px;text-align:center;color:var(--tag)}.chev{margin-left:auto;font-size:26px;color:var(--mute)}
+.pgpick{border-radius:14px;padding:12px;margin-top:10px;background:var(--bg)}.pgpick>span:first-child{flex:1}.pgbad{display:grid;justify-items:center;font-size:11px}.pgbad b{font-size:20px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;padding:11px 4px;font:600 14px var(--fb);color:var(--tag);cursor:pointer}.seg button+button{border-left:1px solid var(--line)}.seg button[aria-pressed=true]{background:var(--tag);color:#fff}
+.pgtwo{display:grid;grid-template-columns:1fr 1fr;padding:14px 6px}.pgtwo .pit span{text-align:center}
+.pgbest{border:0;border-top:1px solid var(--line);border-radius:0 0 14px 14px;padding:14px}.pgbest>b{font-size:20px;white-space:nowrap}
+.pbar{display:grid;gap:3px;margin:6px 0}.pbar span{font-size:12.5px;color:var(--mute)}.pbar div{display:flex;align-items:center;gap:8px}.pbar i{display:block;height:26px;border-radius:6px;min-width:4px}.pbar b{font-size:14px}
+.aces{display:flex;justify-content:space-between;align-items:center}.aces b{font-size:30px}.aces span{color:var(--mute)}
+.prog{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-top:10px;border:1px solid var(--line);border-radius:16px}.prog::-webkit-scrollbar{display:none}
+.ppage{flex:0 0 100%;scroll-snap-align:start;display:grid;grid-template-columns:repeat(3,1fr);padding:16px 6px}
+.pit{display:grid;justify-items:center;gap:4px}.pit b{font-size:24px;white-space:nowrap}.pit span{color:var(--mute);font-size:14px}
+.pdots{display:flex;justify-content:center;gap:6px;margin-top:10px}.pdots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.pdots i.on{background:var(--acc)}
 .hi{margin:4px 2px 12px}.hi h2{font-size:28px;margin:0}.hi .mute{font-size:14px}
 .jbox{display:flex;gap:8px;align-items:center;padding:6px 6px 6px 8px;border-radius:99px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 20px rgb(0 0 0/.08);margin-bottom:10px}
 .jbox input{border:0;background:none;min-height:40px;padding:6px 4px;flex:1}.jbox input:focus{outline:none}.jbox .b{border-radius:50%;width:42px;height:42px;padding:0;display:grid;place-items:center;flex:none}
@@ -345,10 +360,22 @@ html:has(#mapv:not([hidden])),body:has(#mapv:not([hidden])){background:#1b2a22}
 <form class="jbox" id="jbF"><span class="jav" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></span><input id="jbIn" placeholder="Ask Jarvis anything…" autocomplete="off" aria-label="Ask your caddy"><button class="b p" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form>
 <div class="jq"><button class="cchip" data-jq="throw">What should I throw?</button><button class="cchip" data-jq="wx">Check weather</button><button class="cchip" data-jq="open">Open full chat</button></div>
 <div class="card hround" id="hRound" hidden><div><span class="live">Round in progress</span><strong id="hrT"></strong><span class="mute" id="hrS"></span></div><button class="b p" id="hrGo">Resume</button></div>
+<div class="card" id="hProgC" hidden><div class="row" style="justify-content:space-between"><h2 id="hProgT">Your progress</h2><button class="b s" id="hProgAll">Show all</button></div><div class="prog" id="hProg"></div><div class="pdots" id="hProgD"><i class="on"></i><i></i></div></div>
 <div class="card"><div class="row" style="justify-content:space-between"><h2>Recent rounds</h2><button class="b s" id="hAll" hidden>See all</button></div><div class="hscroll" id="hRecent"></div></div>
 <div class="card"><h2>Quick play</h2><div id="hCourses"></div></div>
 <div class="card" id="hGameC" hidden><div class="row" style="justify-content:space-between"><h2>Your game</h2><button class="b s" id="hStats">All stats</button></div><div class="kpis" id="hGame"></div></div>
 <div class="card"><h2>Friends</h2><div id="hFriends"></div></div>
+</section>
+<!-- PROGRESS -->
+<section id="v-prog" hidden>
+<div class="cbar"><button class="cchip" id="pgBack">‹ Home</button></div>
+<div class="card pghead"><div><h2 id="pgName">Your progress</h2><span class="mute" id="pgSub"></span></div></div>
+<div class="card pgtot" id="pgTop"></div>
+<div id="pgCourses"></div>
+<div class="card"><h2>Handicap history</h2><p class="mute" style="margin:2px 0 0">Each dot is one round's score versus par, scaled to 18 holes. The line is your handicap after that round. Lower is better.</p><div id="pgChart"></div><div id="pgPick"></div></div>
+<h2 style="margin:18px 2px 8px">My stats</h2>
+<div class="seg" id="pgSeg"><button data-f="4" aria-pressed="true">Last 4</button><button data-f="10" aria-pressed="false">Last 10</button><button data-f="y" aria-pressed="false" id="pgYr">This year</button><button data-f="all" aria-pressed="false">All</button></div>
+<div id="pgStats"></div>
 </section>
 <!-- CADDY -->
 <section id="v-caddy" hidden>
@@ -423,7 +450,7 @@ html:has(#mapv:not([hidden])),body:has(#mapv:not([hidden])){background:#1b2a22}
 <div id="stats"></div>
 </div>
 <div class="card" id="playsCard" hidden>
-<h2>Previous rounds</h2>
+<div class="row" style="justify-content:space-between"><h2>Previous rounds</h2><button class="b s" id="cProg">Your progress</button></div>
 <div id="plays"></div>
 </div>
 </section>
@@ -686,7 +713,7 @@ function archiveRound(done){const c=course();if(!c)return;const n=c.holes.length
 const ps=P.map(pl=>({name:pl.name,me:pl.id==='me',scores:Array.from({length:n},(_,k)=>getSc(pl.id,k+1))}));if(!ps.some(x=>x.scores.some(Boolean)))return;
 if(!S.round.rid){S.round.rid=uid();S.round.started=S.round.started||Date.now()}
 const old=S.plays.find(x=>x.id===S.round.rid);
-const rec={id:S.round.rid,courseId:c.id,course:c.name,layout:c.layout||'',city:c.city||'',started:S.round.started||Date.now(),updated:Date.now(),done:!!(done||old?.done),pars:c.holes.map(h=>+h.par||0),players:ps,st:Array.from({length:n},(_,k)=>(S.round.st||{})[sKey(k+1)]||null),shots:Array.from({length:n},(_,k)=>(S.round.shots||{})[sKey(k+1)]||null),tees:c.holes.map(h=>h.tee||null)};
+const rec={id:S.round.rid,courseId:c.id,course:c.name,layout:c.layout||'',city:c.city||'',started:S.round.started||Date.now(),updated:Date.now(),done:!!(done||old?.done),pars:c.holes.map(h=>+h.par||0),players:ps,st:Array.from({length:n},(_,k)=>(S.round.st||{})[sKey(k+1)]||null),shots:Array.from({length:n},(_,k)=>(S.round.shots||{})[sKey(k+1)]||null),tees:c.holes.map(h=>h.tee||null),walk:Math.round(S.round.walk||0)};
 S.plays=[rec,...S.plays.filter(x=>x.id!==rec.id)];put('play-'+rec.id,{kind:'play',...rec});renderPlays()}
 const plTot=(pl,pars)=>{let t=0,vp=0,k=0;pl.scores.forEach((x,i)=>{if(x){t+=x;k++;if(pars[i])vp+=x-pars[i]}});return{t,vp,k}};
 const plDate=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
@@ -701,8 +728,8 @@ $('plGrid').innerHTML=`<div class="scgrid"><table><thead><tr>${hd}</tr></thead><
 
 /* ---------- tabs ---------- */
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
-function tab(t){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===(t==='caddy'?'home':t)));
-const ch=S.tab&&S.tab!==t;for(const v of['home','caddy','bag','courses','me'])$('v-'+v).hidden=v!==t;S.tab=t;if(ch){scrollTo(0,0);document.querySelector('nav').classList.remove('away')}if(t==='caddy')renderCaddy();if(t==='home')renderHome()}
+function tab(t){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===(t==='caddy'||t==='prog'?'home':t)));
+const ch=S.tab&&S.tab!==t;for(const v of['home','prog','caddy','bag','courses','me'])$('v-'+v).hidden=v!==t;S.tab=t;if(ch){scrollTo(0,0);document.querySelector('nav').classList.remove('away')}if(t==='caddy')renderCaddy();if(t==='home')renderHome();if(t==='prog')renderProg()}
 
 /* ---------- caddy ---------- */
 
@@ -776,7 +803,7 @@ const top=rounds.filter(x=>x.T.k===x.r.pars.length).sort((a,b)=>a.T.vp-b.T.vp)[0
 return{rounds,holes,bd,pa,bo,db,stH,fh,c1,ob,hcp,avg,top,drives,longest,last}}
 const pct=(a,b)=>b?Math.round(a*100/b)+'%':'–';
 const sgn=v=>v>0?'+'+v:v===0?'E':String(v);
-function renderStats(){const el=$('stats');if(!el)return;const X=calcStats();$('statsCard').hidden=!X.rounds.length;if(!X.rounds.length){el.innerHTML='';return}
+function renderStats(){const el=$('stats');if(!el)return;$('statsCard').hidden=true;if(!$('v-prog').hidden)renderProg();return;const X=calcStats();$('statsCard').hidden=!X.rounds.length;if(!X.rounds.length){el.innerHTML='';return}
 const hc=X.hcp==null?'–':sgn(Math.round(X.hcp*10)/10),sc=X.bd+X.pa+X.bo+X.db,seg=[[X.bd,'#1f8a4c','Birdie or better'],[X.pa,'#8fb8a2','Par'],[X.bo,'#f0a868','Bogey'],[X.db,'#c2410c','Double or worse']];
 const mx=Math.max(3,...X.last.map(x=>Math.abs(x.T.vp)));
 const avgD=X.drives.length?Math.round(X.drives.reduce((a,b)=>a+b,0)/X.drives.length):0;
@@ -1053,6 +1080,54 @@ $('sRes').onclick=ev=>{const b=ev.target.closest('[data-r],[data-alt]');if(!b)re
 catch(x){$('sMsg').textContent=x.code==='noimg'?'Photo reading is not available here. Use Look it up instead.':'Could not read the photo. Try again, or use Look it up.'}
 e.target.value=''}}
 /* ---------- courses ---------- */
+/* ---------- progress page ---------- */
+let pgF='4',pgSel=-1;
+function myRounds(){return[...S.plays].sort((a,b)=>a.started-b.started).map(r=>{const me=r.players.find(x=>x.me)||r.players[0];if(!me)return null;const T=plTot(me,r.pars);return T.k?{r,me,T,diff:T.vp*18/T.k,full:T.k===r.pars.length}:null}).filter(Boolean)}
+function hcpAt(R,i){const last=R.slice(Math.max(0,i-9),i+1).map(x=>x.diff).sort((a,b)=>a-b);const b=last.slice(0,Math.max(1,Math.ceil(last.length/2)));return b.reduce((a,x)=>a+x,0)/b.length}
+const r1=v=>Math.round(v*10)/10;
+function renderProg(){const R=myRounds(),nm=(S.profile.name||'').trim();$('pgName').textContent=nm||'Your progress';
+const H=R.map((x,i)=>hcpAt(R,i)),hc=H.at(-1),prev=H.at(-2);
+$('pgSub').innerHTML=R.length?`Handicap <b style="color:var(--ink)">${sgn(r1(hc))}</b>${prev!=null&&r1(prev)!==r1(hc)?` <span class="${hc<prev?'sc-u':'sc-o'}">${hc<prev?'▼':'▲'} ${Math.abs(r1(hc-prev))}</span>`:''}`:'Play a round to start your stats.';
+let holes=0,thr=0;R.forEach(x=>x.me.scores.forEach(v=>{if(v){holes++;thr+=v}}));
+$('pgTop').innerHTML=`<div class="pit"><b>⛳ ${R.length}</b><span>Rounds</span></div><div class="pit"><b>🚩 ${holes}</b><span>Holes</span></div><div class="pit"><b>🥏 ${thr}</b><span>Throws</span></div>`;
+const cc={};R.forEach(x=>{cc[x.r.course]=(cc[x.r.course]||0)+1});const most=Object.entries(cc).sort((a,b)=>b[1]-a[1])[0];
+const rated=S.courses.filter(c=>c.rate);let meas=0,lg=null;R.forEach(x=>(x.r.shots||[]).forEach((sh,i)=>{if(!sh?.length)return;const P=[x.r.tees?.[i],...sh];for(let j=1;j<P.length;j++){if(!P[j-1])continue;meas++;const d=Math.round(hav(P[j-1],P[j]));if(!lg||d>lg.d)lg={d,c:x.r.course,h:i+1}}}));
+$('pgCourses').innerHTML=`<h2 style="margin:18px 2px 2px">${Object.keys(cc).length} course${Object.keys(cc).length===1?'':'s'} played</h2>${most?`<p class="mute" style="margin:0 2px 10px">Most played: ${esc(most[0])} · ${most[1]} round${most[1]>1?'s':''}</p>`:''}
+<button class="card pgrow" id="pgRated"><span class="pgic">★</span><span><strong>${rated.length} course${rated.length===1?'':'s'} rated</strong><br><span class="mute">${rated.length?rated.map(c=>esc(c.name)+' '+'★'.repeat(c.rate)).join(' · '):'Rate a course from its Edit screen'}</span></span><span class="chev">›</span></button>
+<div class="card pgrow"><span class="pgic">📏</span><span><strong>${meas} throw${meas===1?'':'s'} measured</strong><br><span class="mute">${lg?`Longest throw ${lg.d} ft · ${esc(lg.c)}, hole ${lg.h}`:'Tap My disc is here during a round to measure throws'}</span></span></div>`;
+$('pgRated').onclick=()=>tab('courses');
+drawChart(R,H);drawProgStats(R)}
+function drawChart(R,H){const el=$('pgChart');if(R.length<2){el.innerHTML='<p class="mute">Play two rounds to see your history.</p>';$('pgPick').innerHTML='';return}
+const W=340,Ht=180,pl=34,pr=10,pt=10,pb=24,vals=[...R.map(x=>x.diff),...H],lo=Math.floor(Math.min(...vals)-1),hi=Math.ceil(Math.max(...vals)+1);
+const X=i=>pl+(W-pl-pr)*i/(R.length-1),Y=v=>pt+(Ht-pt-pb)*(v-lo)/(hi-lo||1);
+const step=Math.max(1,Math.ceil((hi-lo)/5));let g='';for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="10" fill="var(--mute)">${sgn(v)}</text>`;
+const lab=[0,Math.floor((R.length-1)/2),R.length-1].filter((v,i,a)=>a.indexOf(v)===i).map(i=>`<text x="${X(i)}" y="${Ht-6}" text-anchor="middle" font-size="10" fill="var(--mute)">${new Date(R[i].r.started).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</text>`).join('');
+const dots=R.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x.diff)}" r="${i===pgSel?6:4}" fill="var(--tag)" stroke="var(--card)" stroke-width="1.5" data-ci="${i}" style="cursor:pointer"/>`).join('');
+const line=`<polyline fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round" points="${H.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>`;
+el.innerHTML=`<svg viewBox="0 0 ${W} ${Ht}" width="100%" role="img" aria-label="Handicap history">${g}${lab}${line}${dots}</svg><div class="slegend"><span><i style="background:var(--tag)"></i>Round (per 18)</span><span><i style="background:var(--acc)"></i>Handicap</span></div>`;
+el.querySelector('svg').onclick=e=>{const c=e.target.closest('[data-ci]');if(!c)return;pgSel=+c.dataset.ci;drawChart(R,H)};
+const i=pgSel>=0&&pgSel<R.length?pgSel:R.length-1,x=R[i];
+$('pgPick').innerHTML=`<button class="pgrow pgpick" data-pl="${esc(x.r.id)}"><span><strong>${esc(x.r.course)}</strong><br><span class="mute">${plDate(x.r.started)} · ${x.T.t} (${sgn(x.T.vp)}) thru ${x.T.k}</span></span><span class="pgbad"><b>${sgn(r1(x.diff))}</b><span class="mute">Round per 18</span></span><span class="pgbad"><b>${sgn(r1(H[i]))}</b><span class="mute">Handicap</span></span></button>`;
+$('pgPick').querySelector('[data-pl]').onclick=e=>openPlay(e.currentTarget.dataset.pl)}
+function drawProgStats(All){const yr=new Date().getFullYear();$('pgYr').textContent=yr;
+const R=pgF==='all'?All:pgF==='y'?All.filter(x=>new Date(x.r.started).getFullYear()===yr):All.slice(-(+pgF));
+document.querySelectorAll('#pgSeg [data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===pgF));
+if(!R.length){$('pgStats').innerHTML='<p class="mute">No rounds in this range yet.</p>';return}
+const F=R.filter(x=>x.full),avg=a=>a.length?sgn(Math.round(a.reduce((s,x)=>s+x.T.vp,0)/a.length*100)/100):'–';
+const best=(F.length?F:R).slice().sort((a,b)=>a.T.vp-b.T.vp)[0];
+let mins=0,walk=0,bd=0,pa=0,bo=0,db=0,aces=0;R.forEach(x=>{const t=(x.r.updated||x.r.started)-x.r.started;if(t>0)mins+=Math.min(t,6*36e5)/6e4;walk+=x.r.walk||0;
+x.me.scores.forEach((v,i)=>{if(!v)return;if(v===1)aces++;const p=x.r.pars[i];if(!p)return;const d=v-p;if(d<0)bd++;else if(d===0)pa++;else if(d===1)bo++;else db++})});
+const n=bd+pa+bo+db,mx=Math.max(1,bd,pa,bo,db),bar=(l,v,c)=>`<div class="pbar"><span>${l}</span><div><i style="width:${v/mx*100}%;background:${c}"></i><b>${v}</b></div></div>`;
+$('pgStats').innerHTML=`<h3 style="margin:14px 2px 8px">My rounds</h3><div class="card" style="padding:0"><div class="pgtwo"><div class="pit"><b>${F.length}</b><span>Full rounds<br>(${avg(F)} avg.)</span></div><div class="pit"><b>${R.length}</b><span>Total rounds<br>(${avg(R)} avg.)</span></div></div>
+<button class="pgrow pgbest" data-pl="${esc(best.r.id)}"><b>${sgn(best.T.vp)} Best</b><span><strong>${esc(best.r.course)}</strong><br><span class="mute">${plDate(best.r.started)}</span></span><span class="chev">›</span></button></div>
+<h3 style="margin:14px 2px 8px">My activity</h3><div class="card" style="padding:0"><div class="pgrow" style="border:0;padding:14px;border-radius:14px"><span>🕒 Time played</span><b style="margin-left:auto;font-size:22px">${mins>=60?r1(mins/60)+' hrs':Math.round(mins)+' min'}</b></div>
+<div class="pgtwo" style="border-top:1px solid var(--line)"><div class="pit"><b>👟 ${Math.round(walk/2.5).toLocaleString()}</b><span>Steps (est.)</span></div><div class="pit"><b>📏 ${walk>=5280?r1(walk/5280)+' mi':Math.round(walk)+' ft'}</b><span>Distance walked</span></div></div></div>
+<h3 style="margin:14px 2px 2px">Par performance</h3><p class="mute" style="margin:0 2px 8px">${pct(bd,n)} birdie or better</p><div class="card">${bar('Birdie+',bd,'#2f6fd6')}${bar('Par',pa,'#5b6b62')}${bar('Bogey',bo,'#e0a380')}${bar('2+ Bogey',db,'#c2410c')}</div>
+<div class="card aces"><b>${aces} ace${aces===1?'':'s'}</b><span>${aces?'Nice!':'Your first one is coming.'}</span></div>
+<p class="mute" style="font-size:12.5px">Steps and distance are counted from GPS while the app is open during a round, about 2.5 ft per step. Floors climbed and Apple Health steps need a native iPhone app.</p>`;
+$('pgStats').querySelector('.pgbest').onclick=e=>openPlay(e.currentTarget.dataset.pl)}
+$('pgSeg').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;pgF=b.dataset.f;drawProgStats(myRounds())};
+$('pgBack').onclick=()=>tab('home');$('cProg').onclick=()=>tab('prog');
 /* ---------- home ---------- */
 function renderHome(){if(!$('v-home'))return;const hr=new Date().getHours(),nm=(S.profile.name||'').trim().split(' ')[0];
 $('hiT').textContent=(hr<5?'Late night':hr<12?'Good morning':hr<17?'Good afternoon':'Good evening')+(nm?', '+nm:'');
@@ -1066,6 +1141,12 @@ return`<button class="rcard" data-pl="${esc(r.id)}"><span class="mute">${plDate(
 const last={};L.forEach(r=>{if(!last[r.courseId])last[r.courseId]=r.started});
 const C=[...S.courses].sort((a,b)=>(last[b.id]||0)-(last[a.id]||0)).slice(0,4);
 $('hCourses').innerHTML=C.length?C.map(x=>`<div class="disc"><div class="dot" style="background:var(--pine2)">${x.holes.length}</div><div><strong>${esc(x.name)}</strong><br><span class="mute">${last[x.id]?'Last played '+plDate(last[x.id]):esc(x.city||'Not played yet')}${x.rate?` · <span class="stars">${'★'.repeat(x.rate)}</span>`:''}</span></div><button class="b s p" data-hp="${esc(x.id)}">Play</button></div>`).join('')+(S.courses.length>4?'<button class="b s" id="hMoreC" style="margin-top:8px">All courses</button>':''):'<p class="mute">No courses yet.</p><button class="b p" id="hAddC">Find courses near me</button>';
+{const now=new Date(),mo=now.getMonth(),yr=now.getFullYear(),M=L.filter(r=>{const d=new Date(r.started);return d.getMonth()===mo&&d.getFullYear()===yr});
+let thr=0,holes=0,bird=0,walk=0,vp=0;M.forEach(r=>{const me=r.players.find(x=>x.me)||r.players[0];if(!me)return;me.scores.forEach((x,i)=>{if(x){thr+=x;holes++;if(r.pars[i]&&x<r.pars[i])bird++}});vp+=plTot(me,r.pars).vp;walk+=r.walk||0});
+$('hProgC').hidden=!S.plays.length;$('hProgT').textContent='Your progress in '+now.toLocaleDateString(undefined,{month:'long'});
+const it=(ic,v,l)=>`<div class="pit"><b>${ic}${v}</b><span>${l}</span></div>`;
+$('hProg').innerHTML=`<div class="ppage">${it('⛳ ',M.length,'Rounds')}${it('👟 ',Math.round(walk/2.5).toLocaleString(),'Steps')}${it('🥏 ',thr,'Throws')}</div><div class="ppage">${it('',holes,'Holes')}${it('',bird,'Birdies')}${it('',M.length?vpTxt(vp):'–','vs par')}</div>`;
+$('hProg').onscroll=()=>{const i=Math.round($('hProg').scrollLeft/$('hProg').clientWidth);[...$('hProgD').children].forEach((d,k)=>d.classList.toggle('on',k===i))}}
 const X=calcStats();$('hGameC').hidden=!X.rounds.length;if(X.rounds.length)$('hGame').innerHTML=`<div class="kpi"><b>${X.hcp==null?'–':sgn(Math.round(X.hcp*10)/10)}</b><span>Handicap</span></div><div class="kpi"><b>${X.rounds.length}</b><span>Rounds</span></div><div class="kpi"><b>${X.top?X.top.T.t+' ('+sgn(X.top.T.vp)+')':'–'}</b><span>Best round</span></div>`;
 const F={};L.forEach(r=>r.players.filter(x=>!x.me).forEach(pl=>{const T=plTot(pl,r.pars);if(!T.k)return;const k=pl.name.trim().toLowerCase();(F[k]=F[k]||{name:pl.name,items:[]}).items.push({r,T})}));
 const feed=Object.values(F).flatMap(f=>f.items.map(i=>({...i,name:f.name,n:f.items.length}))).sort((a,b)=>b.r.started-a.r.started).slice(0,6);
@@ -1077,10 +1158,10 @@ if(k==='wx')$('cWx').click();else if(k==='throw'){const c=course();ask(c?`What s
 $('chBack').onclick=()=>tab('home');
 $('hrGo').onclick=()=>{if(typeof openMapView==='function'&&$('resumeBar')){$('resumeBar').click()}else{tab('caddy');$('holeSheet').hidden=false;openCard()}};
 $('v-home').addEventListener('click',e=>{const pl=e.target.closest('[data-pl]'),hp=e.target.closest('[data-hp]');if(pl)openPlay(pl.dataset.pl);if(hp)playCourse(hp.dataset.hp);
-if(e.target.closest('#hMoreC,#hAll,#hStats'))tab('courses');if(e.target.closest('#hAddC')){tab('courses');$('nearMe').click()}});
+if(e.target.closest('#hMoreC,#hAll'))tab('courses');if(e.target.closest('#hStats,#hProgAll'))tab('prog');if(e.target.closest('#hAddC')){tab('courses');$('nearMe').click()}});
 function renderCourses(){const el=$('courses');
 el.innerHTML=S.courses.length?S.courses.map(c=>{const set=c.holes.filter(h=>h.bear).length;return`<div class="disc"><div class="dot" style="background:var(--pine2)">${c.holes.length}</div><div><strong>${esc(c.name)}</strong><br><span class="mute">${esc(c.city||'')}${c.layout?' · '+esc(c.layout):''}${c.rate?` · <span class="stars">${'★'.repeat(c.rate)}</span>`:''} · ${set}/${c.holes.length} hole directions set</span></div><div class="row" style="gap:6px"><button class="b s" data-play="${esc(c.id)}">Play</button><button class="b s" data-cmap="${esc(c.id)}">Map</button><button class="b s" data-ec="${esc(c.id)}">Edit</button></div></div>`}).join(''):'<p class="mute">No courses yet. Tap Add course and type its name; the app can look up its holes.</p>'}
-function playCourse(p){S.round.courseId=p;S.round.hole=1;S.round.strokes={};S.round.mates={};S.round.shots={};S.round.st={};S.round.rid=uid();S.round.started=Date.now();S.chat=[];saveRound();tab(typeof startPhoneRound==='function'?'home':'caddy');startRound()}
+function playCourse(p){S.round.courseId=p;S.round.hole=1;S.round.strokes={};S.round.mates={};S.round.shots={};S.round.st={};S.round.walk=0;S.round.rid=uid();S.round.started=Date.now();S.chat=[];saveRound();tab(typeof startPhoneRound==='function'?'home':'caddy');startRound()}
 $('courses').addEventListener('click',e=>{const p=e.target.dataset.play,ed=e.target.dataset.ec;if(e.target.dataset.cmap){openCourseMap(e.target.dataset.cmap);return}
 if(p)playCourse(p);if(ed)courseForm(S.courses.find(c=>c.id===ed))});
 $('addCourse').onclick=()=>courseForm();
@@ -1274,8 +1355,11 @@ let me=null,watchId=null,heading=null,compassOn=false,map=null,Lf=null,lay={},he
 let mode='hole',panel='hole',step='tee',tapPlace=false,tool=null,draft=[],featKey='',feat=null,remark=false;
 function gpsErr(e){const m=e?.code===1?'Location is blocked. Allow location for this app in your phone settings.':'Could not get a GPS fix. Try again with a clear view of the sky.';toast(m);const el=$('sMsg');if(el&&panel==='setup')el.textContent=m}
 function startWatch(){if(watchId!=null||!navigator.geolocation)return;
-watchId=navigator.geolocation.watchPosition(p=>{const first=!me;me={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy};
+watchId=navigator.geolocation.watchPosition(p=>{const first=!me;me={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy};trackWalk();
 if(map&&headUp)map.panTo([me.lat,me.lon],{animate:false});if(first&&map&&mode==='hole'&&panel==='setup')map.setView([me.lat,me.lon],Math.max(map.getZoom()||0,19),{animate:false});schedule()},gpsErr,{enableHighAccuracy:true,maximumAge:2000,timeout:20000})}
+let walkLast=null,walkN=0;
+function trackWalk(){if(!(S.round?.active&&course())||me.acc>25){return}if(!walkLast){walkLast=me;return}const d=distFt(walkLast,me);
+if(d>=12&&d<400){S.round.walk=(S.round.walk||0)+d;walkLast=me;if(!(++walkN%8))saveRound()}else if(d>=400)walkLast=me}
 function stopWatch(){if(watchId!=null)navigator.geolocation.clearWatch(watchId);watchId=null}
 async function startCompass(){
 try{if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted'){toast('Compass permission was declined');return false}}}catch(e){toast('Compass is not available here');return false}
@@ -1513,7 +1597,7 @@ $('mEnd').onclick=e=>{e.stopPropagation();const b=$('mEnd');if(b.dataset.sure!==
 closeMenu();const T=totals('me');archiveRound(true);S.round.active=false;saveRound();minimizeRound();$('mClose').hidden=false;toast(T.k?`Round ended: ${T.t} through ${T.k} (${vpTxt(T.vp)}). Your card is saved.`:'Round ended.');if(T.k)Quip?.say?.(T.vp<0?`Great round! ${vpTxt(T.vp)}.`:`Round in the books. ${vpTxt(T.vp)}.`)};
 $('mDiscard').onclick=e=>{e.stopPropagation();const b=$('mDiscard');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.firstChild.textContent='Tap again to throw this round away';return}
 closeMenu();clearTimeout(rt);const id=S.round.rid;if(id){S.plays=S.plays.filter(x=>x.id!==id);del('play-'+id)}
-S.round.active=false;S.round.strokes={};S.round.mates={};S.round.shots={};S.round.st={};S.round.rid='';put('round',{kind:'round',round:S.round,weather:S.weather});
+S.round.active=false;S.round.strokes={};S.round.mates={};S.round.shots={};S.round.st={};S.round.walk=0;S.round.rid='';put('round',{kind:'round',round:S.round,weather:S.weather});
 minimizeRound();$('mClose').hidden=false;renderPlays();toast('Round ended. It was not saved.')};
 function startPhoneRound(){S.round.active=true;saveRound();openMapView('round')}
 /* Jarvis over the round: borrow the chat from the Caddy tab */
