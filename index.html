@@ -109,6 +109,32 @@ button:disabled{opacity:.55;cursor:default}
 .scgrid td.cur{background:color-mix(in srgb,var(--acc) 18%,transparent);font-weight:700}
 .scgrid .b2{color:#1f8a4c;font-weight:700}.scgrid .bo{color:#c2410c}
 .ov[hidden]{display:none}
+.csearch{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);margin-bottom:10px}
+.csearch svg{width:20px;height:20px;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round;flex:none}.csearch input{border:0;background:none;min-height:40px;padding:4px;flex:1}.csearch input:focus{outline:none}.csearch .b{border-radius:99px}
+.cchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:6px;padding-bottom:2px}.cchips .cchip{white-space:nowrap;flex:none}.cchip[aria-pressed=true]{background:var(--pine2);color:#fff;border-color:var(--pine2)}
+.csec{margin:16px 2px 10px}.csec[hidden]{display:none}
+.ccard{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:14px}
+.cimg{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,var(--pine2),var(--pine)) center/cover no-repeat;display:grid;place-items:center}
+.cini{font:700 56px var(--fh);color:rgb(255 255 255/.5)}
+.cfav{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:0;background:rgb(255 255 255/.92);color:#1a1a1a;font-size:20px;cursor:pointer;box-shadow:0 2px 8px #0004}.cfav[aria-pressed=true]{color:#e8a500}
+.cbody{padding:12px 14px 14px}.cname{font-size:20px;line-height:1.2;display:block}
+.cmeta{display:flex;flex-wrap:wrap;gap:2px 14px;color:var(--mute);font-size:14px;margin-top:4px}.cmi{color:var(--tag);font-weight:600}
+.ddot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.ctags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ctags span{background:color-mix(in srgb,var(--tag) 14%,transparent);color:var(--tag);border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600}
+.cprev{width:120px;aspect-ratio:16/9;border-radius:10px;flex:none}
+.phead .pname{padding-right:40px}.pmenu{position:absolute;right:12px;bottom:12px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.pmenu svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.ptog{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:0 auto 14px;max-width:320px;border-radius:99px;background:var(--card);border:1px solid var(--line)}.ptog[hidden]{display:none}
+.ptog button{border:0;border-radius:99px;background:none;min-height:40px;font:600 15px var(--fb);color:var(--mute);cursor:pointer}.ptog button[aria-selected=true]{background:var(--pine2);color:var(--onpine2,#fff)}
+.ptog.sm{max-width:none;margin:0 0 8px}.pseg.two{grid-template-columns:1fr 1fr;margin-bottom:10px}
+.pback{display:flex;align-items:center;gap:10px;margin-bottom:12px}.pback h2{margin:0}.pback[hidden]{display:none}
+.pmlist{display:grid;margin-top:8px}.pmlist button{display:grid;grid-template-columns:1fr auto;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:14px 2px;color:inherit;font:inherit;cursor:pointer}.pmlist button .mute{grid-column:1;font-size:13px}.pmlist .chev{grid-column:2;grid-row:1/3;align-self:center}
+.rcard2{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;color:inherit;font:inherit;cursor:pointer}
+.rc2h{display:flex;justify-content:space-between;align-items:center;gap:8px}.rc2h strong{font-size:20px;line-height:1.2}.livep{background:var(--acc);color:#1a0d04;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700}
+.rc2m{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:13.5px;margin:6px 0 10px}
+.rc2p{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.rc2pl{display:flex;gap:8px;align-items:center;font-size:14px}.rc2pl .fav{width:30px;height:30px}
+.rc2n{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--bg);border-bottom:3px solid var(--tag);font-size:14.5px}
+.rgh{margin:14px 2px 8px}
 .pgsub{margin:12px 2px 8px;font-size:16px}.pgsub .sc-u{color:#1f8a4c}.pgsub .sc-o{color:#c2410c}
 .pgtot{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
 .pgrow{display:flex;gap:12px;align-items:center;width:100%;text-align:left;color:inherit;font:inherit;background:var(--card);border:1px solid var(--line);cursor:pointer}
@@ -203,7 +229,7 @@ a{color:var(--acc)}
 .pname{display:grid;gap:2px;flex:1}
 .pname input{font:700 28px/1.1 var(--fh);border:0;background:none;padding:4px 0;min-height:0;border-bottom:1px dashed transparent;border-radius:0}
 .pname input:hover,.pname input:focus{border-bottom-color:var(--line)}
-.seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:4px;margin-bottom:14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.seg[hidden]{display:none}.seg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:4px;margin-bottom:14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
 .seg button{min-height:40px;border:0;border-radius:10px;background:none;color:var(--mute);font:600 13px var(--fb);cursor:pointer;padding:6px 2px}
 .seg button[aria-selected=true]{background:var(--pine2);color:var(--onpine2)}
 .plist{margin:8px 0 0;padding-left:20px}.plist li{margin-bottom:8px}
@@ -432,31 +458,30 @@ html:has(#mapv:not([hidden])),body:has(#mapv:not([hidden])){background:#1b2a22}
 
 <!-- COURSES -->
 <section id="v-courses" hidden>
-<div class="card">
-<div class="row" style="justify-content:space-between"><h2>Courses</h2><div class="row" style="gap:8px"><button class="b" id="nearMe">Find near me</button><button class="b p" id="addCourse">Add course</button></div></div>
-<p class="mute">UDisc doesn't offer a public connection for other apps yet, so this looks up a course's UDisc and course-guide listings on the web and fills in the holes for you to check. Set which way each hole throws so the caddy can read the wind.</p>
+<form class="csearch" id="cSF"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="cSQ" placeholder="Find course or location" autocomplete="off" enterkeyhint="search" aria-label="Find course or location"><button class="b s" type="button" id="addCourse">+ Add</button></form>
+<div class="cchips"><button class="cchip" id="nearMe">📍 Near me</button><button class="cchip" id="cSort">⇅ Recent</button><button class="cchip" id="cDiff">◆ Any difficulty</button><button class="cchip" id="cFav" aria-pressed="false">🔖 Saved</button></div>
+<h2 class="csec" id="cMineH">Your courses</h2>
 <div id="courses"></div>
-</div>
+<div id="cNear"></div>
 <div class="card" id="statsCard" hidden>
 <h2>Your stats</h2>
 <div id="stats"></div>
 </div>
-<div class="card" id="playsCard" hidden>
-<div class="row" style="justify-content:space-between"><h2>Previous rounds</h2><button class="b s" id="cProg">Your progress</button></div>
-<div id="plays"></div>
-</div>
+
 </section>
 
 <!-- PROFILE -->
 <section id="v-me" hidden>
-<div class="card phead">
+<div class="card phead"><button class="pmenu" id="pMenuB" aria-label="Profile menu" aria-haspopup="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <span class="medal" id="pBadge" title="Discs in your collection"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><b id="pCount">0</b></span>
 <button class="av" id="avBtn" aria-label="Change profile photo"><img id="avImg" alt="" hidden><span id="avIni">?</span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i></button>
 <input type="file" id="avF" accept="image/*" hidden>
 <div class="pname"><input id="pName" placeholder="Your name" maxlength="40" aria-label="Your name"><textarea id="pBio" rows="2" maxlength="140" placeholder="Add a bio, like your home course or favorite shot" aria-label="Your bio"></textarea></div>
 </div>
-<div class="seg" role="tablist" aria-label="Profile sections">
-<button role="tab" data-pt="prog" aria-selected="true">Progress</button><button role="tab" data-pt="throw" aria-selected="false">Throwing</button><button role="tab" data-pt="set" aria-selected="false">Settings</button><button role="tab" data-pt="cust" aria-selected="false">Customize</button><button role="tab" data-pt="priv" aria-selected="false">Privacy</button>
+<div class="ptog" role="tablist" aria-label="Profile view"><button role="tab" data-pv="prog" aria-selected="true">Progress</button><button role="tab" data-pv="rounds" aria-selected="false">Rounds</button></div>
+<div class="pback" id="pBack" hidden><button class="cchip" id="pBackB">‹ Profile</button><h2 id="pBackT"></h2></div>
+<div class="seg" role="tablist" aria-label="Profile sections" hidden>
+<button role="tab" data-pt="prog" aria-selected="true">Progress</button><button role="tab" data-pt="rounds" aria-selected="false">Rounds</button><button role="tab" data-pt="throw" aria-selected="false">Throwing</button><button role="tab" data-pt="set" aria-selected="false">Settings</button><button role="tab" data-pt="cust" aria-selected="false">Customize</button><button role="tab" data-pt="priv" aria-selected="false">Privacy</button>
 </div>
 
 <div id="pt-prog">
@@ -467,6 +492,11 @@ html:has(#mapv:not([hidden])),body:has(#mapv:not([hidden])){background:#1b2a22}
 <h2 style="margin:18px 2px 8px">My stats</h2>
 <div class="pseg" id="pgSeg"><button data-f="4" aria-pressed="true">Last 4</button><button data-f="10" aria-pressed="false">Last 10</button><button data-f="y" aria-pressed="false" id="pgYr">This year</button><button data-f="all" aria-pressed="false">All</button></div>
 <div id="pgStats"></div>
+</div>
+<div id="pt-rounds" hidden>
+<div class="ptog sm" id="rnYr"><button data-y="all" aria-selected="true">All-time</button><button data-y="y" aria-selected="false" id="rnYrB">This year</button></div>
+<div class="pseg two" id="rnBy"><button data-b="date" aria-pressed="true">Date</button><button data-b="course" aria-pressed="false">Courses</button></div>
+<div id="plays"></div>
 </div>
 <div id="pt-throw" hidden>
 <div class="card">
@@ -694,7 +724,7 @@ let S={convos:[],throws:[],bags:{list:[{id:'main',name:'Bag 1'}],active:'main'},
 let db=null,uidKey=null,sample=null,busy=false;
 
 function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
-function lsSave(){try{localStorage.setItem('dgc1',JSON.stringify({theme:T,convos:S.convos.slice(-30),throws:S.throws,bags:S.bags,discs:S.discs,courses:S.courses,plays:S.plays,profile:S.profile,round:S.round,weather:S.weather}))}catch(e){}}
+function lsSave(){try{localStorage.setItem('dgc1',JSON.stringify({theme:T,convos:S.convos.slice(-30),throws:S.throws,bags:S.bags,discs:S.discs,courses:S.courses,plays:S.plays,nearby:S.nearby,profile:S.profile,round:S.round,weather:S.weather}))}catch(e){}}
 function lsLoad(){try{const d=JSON.parse(localStorage.getItem('dgc1')||'null');if(d){if(d.theme){S._theme=d.theme;delete d.theme}Object.assign(S,d)}}catch(e){}}
 const col=()=>db.collection('data/users/'+uidKey);
 async function put(id,obj){lsSave();if(!db)return;try{await col().doc(id).set(JSON.parse(JSON.stringify(obj)))}catch(e){toast('Could not save to your account, kept on this device')}}
@@ -718,9 +748,26 @@ const rec={id:S.round.rid,courseId:c.id,course:c.name,layout:c.layout||'',city:c
 S.plays=[rec,...S.plays.filter(x=>x.id!==rec.id)];put('play-'+rec.id,{kind:'play',...rec});renderPlays()}
 const plTot=(pl,pars)=>{let t=0,vp=0,k=0;pl.scores.forEach((x,i)=>{if(x){t+=x;k++;if(pars[i])vp+=x-pars[i]}});return{t,vp,k}};
 const plDate=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
-function renderPlays(){renderStats();renderHome();const el=$('plays');if(!el)return;const L=[...S.plays].sort((a,b)=>b.started-a.started);$('playsCard').hidden=!L.length;
-el.innerHTML=L.map(r=>{const me=r.players.find(x=>x.me)||r.players[0],T=plTot(me,r.pars),mates=r.players.filter(x=>!x.me).map(x=>x.name),live=S.round.rid===r.id&&!r.done;
-return`<button class="play" data-pl="${esc(r.id)}"><div><strong>${esc(r.course)}</strong><br><span class="mute">${plDate(r.started)}${r.layout?' · '+esc(r.layout):''}${mates.length?' · with '+esc(mates.join(', ')):''}</span></div><div class="pls"><b>${T.t||'–'}</b><span class="${T.vp<0?'sc-u':T.vp>0?'sc-o':''}">${T.k?vpTxt(T.vp):''}</span><span class="mute">${live?'In progress':T.k===r.pars.length?T.k+' holes':T.k+' of '+r.pars.length+' holes'}</span></div></button>`}).join('')}
+let rnY='all',rnB='date';
+function renderPlays(){renderStats();renderHome();const el=$('plays');if(!el)return;const yr=new Date().getFullYear();$('rnYrB').textContent=yr;
+const all=[...S.plays].sort((a,b)=>a.started-b.started);const meOf=r=>r.players.find(x=>x.me)||r.players[0];
+const notes={};const bestC={},cntC={};all.forEach((r,k)=>{const T=plTot(meOf(r),r.pars),full=T.k===r.pars.length;cntC[r.courseId]=(cntC[r.courseId]||0)+1;
+const n=k+1;let t='';if([5,10,25,50,100,150,200,250,500].includes(n))t=`🏅 That was your ${n}th round with DG Caddy!`;
+else if(cntC[r.courseId]===1)t=`📍 Your first round at ${r.course}.`;
+if(full){const b=bestC[r.courseId];if(b!=null&&T.vp<b)t=`📈 Your best round on this course! Excellent work.`;if(b==null||T.vp<b)bestC[r.courseId]=T.vp}
+if(t)notes[r.id]=t});
+let L=all.filter(r=>rnY==='all'||new Date(r.started).getFullYear()===yr).reverse();
+document.querySelectorAll('#rnYr [data-y]').forEach(b=>b.setAttribute('aria-selected',b.dataset.y===rnY));document.querySelectorAll('#rnBy [data-b]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===rnB));
+if(!L.length){el.innerHTML='<p class="mute" style="margin:14px 2px">No rounds yet. Pick a course and tap Play.</p>';return}
+const card=r=>{const live=S.round.rid===r.id&&!r.done,dt=new Date(r.started);
+return`<button class="rcard2" data-pl="${esc(r.id)}"><div class="rc2h"><strong>${esc(r.course)}</strong>${live?'<span class="livep">Live</span>':''}</div>
+<div class="mute rc2m">${r.layout?`<span>▪ ${esc(r.layout)}</span>`:''}<span>🕒 ${dt.toLocaleDateString(undefined,{month:'short',day:'numeric'})} at ${dt.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}</span>${r.city?`<span>📍 ${esc(r.city)}</span>`:''}</div>
+<div class="rc2p">${r.players.map(pl=>{const T=plTot(pl,r.pars);return`<span class="rc2pl"><span class="fav">${esc(pl.name.slice(0,1).toUpperCase())}</span><span><b>${esc(pl.name)}</b><br><span class="mute">${T.k?`${vpTxt(T.vp)} (${T.t})`:'–'}</span></span></span>`}).join('')}</div>
+${notes[r.id]?`<div class="rc2n">${esc(notes[r.id])}</div>`:''}</button>`};
+if(rnB==='course'){const G={};L.forEach(r=>{(G[r.course]=G[r.course]||[]).push(r)});el.innerHTML=Object.entries(G).sort((a,b)=>b[1].length-a[1].length).map(([c,rs])=>`<h3 class="rgh">${esc(c)} <span class="mute">· ${rs.length} round${rs.length>1?'s':''}</span></h3>${rs.map(card).join('')}`).join('')}
+else el.innerHTML=L.map(card).join('')}
+$('rnYr').onclick=e=>{const b=e.target.closest('[data-y]');if(b){rnY=b.dataset.y;renderPlays()}};
+$('rnBy').onclick=e=>{const b=e.target.closest('[data-b]');if(b){rnB=b.dataset.b;renderPlays()}};
 let plOpen=null;
 function openPlay(id){const r=S.plays.find(x=>x.id===id);if(!r)return;plOpen=id;$('plTitle').textContent=r.course;$('plSub').textContent=[plDate(r.started),r.layout].filter(Boolean).join(' · ');
 const n=r.pars.length;let hd='<th></th>',pr='<td>Par</td>';for(let i=0;i<n;i++){hd+=`<th>${i+1}</th>`;pr+=`<td>${r.pars[i]||'–'}</td>`}hd+='<th>Tot</th><th>±</th>';pr+=`<td>${r.pars.reduce((a,x)=>a+x,0)||'–'}</td><td></td>`;
@@ -730,7 +777,7 @@ $('plGrid').innerHTML=`<div class="scgrid"><table><thead><tr>${hd}</tr></thead><
 /* ---------- tabs ---------- */
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
 function tab(t){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===(t==='caddy'?'home':t)));
-const ch=S.tab&&S.tab!==t;for(const v of['home','caddy','bag','courses','me'])$('v-'+v).hidden=v!==t;S.tab=t;if(ch){scrollTo(0,0);document.querySelector('nav').classList.remove('away')}if(t==='caddy')renderCaddy();if(t==='home')renderHome();if(t==='me'&&!$('pt-prog').hidden)renderProg()}
+const ch=S.tab&&S.tab!==t;for(const v of['home','caddy','bag','courses','me'])$('v-'+v).hidden=v!==t;S.tab=t;if(ch){scrollTo(0,0);document.querySelector('nav').classList.remove('away')}if(t==='caddy')renderCaddy();if(t==='home')renderHome();if(t==='courses'&&(S.profile.city||typeof gpsOnce==='function')&&(!S.nearby?.at||(!S.nearby.q&&Date.now()-S.nearby.at>864e5))&&!findCourses.busy){findCourses.busy=1;findCourses('').finally(()=>findCourses.busy=0)}if(t==='me'&&!$('pt-prog').hidden)renderProg()}
 
 /* ---------- caddy ---------- */
 
@@ -826,15 +873,7 @@ try{await navigator.clipboard.writeText(t);toast('Scorecard copied. Paste it in 
 $('plShare').onclick=()=>shareCard(S.plays.find(x=>x.id===plOpen));
 $('scShare').onclick=()=>{archiveRound();shareCard(S.plays.find(x=>x.id===S.round.rid))};
 /* ---------- find courses near me ---------- */
-$('nearMe').onclick=async()=>{let where=S.profile.city||'';try{if(typeof gpsOnce==='function'){toast('Finding you…');const w=await gpsOnce().catch(()=>null);if(w&&w.lat)where=`${w.lat.toFixed(3)}, ${w.lon.toFixed(3)}`}}catch(e){}
-if(!where){toast('Add your city in Profile > Settings first');tab('me');return}
-openOv(`<div class="row" style="justify-content:space-between"><h2>Courses near you</h2><button class="b s" id="nmClose">Done</button></div><p class="mute" id="nmMsg">Searching near ${esc(where)}…</p><div id="nmL"></div>`);$('nmClose').onclick=closeOv;
-try{const r=await aiJSON(`List up to 10 disc golf courses closest to ${where}. Search the web (UDisc course pages, DG Course Review, park websites). Return only JSON {"courses":[{"name":string,"city":"City, ST","holes":number,"miles":number distance from the location,"rating":number 0-5 average player rating if listed or null,"about":"one short sentence: terrain, length, what it is known for"}]} sorted by distance.`,true);
-const L=(r.courses||[]).filter(c=>c&&c.name);$('nmMsg').textContent=L.length?'Tap Add to save a course. Its holes get looked up when you open it.':'No courses found nearby. Try Add course with a name.';
-$('nmL').innerHTML=L.map((c,i)=>{const have=S.courses.some(x=>x.name.toLowerCase()===String(c.name).toLowerCase());return`<div class="near"><div><strong>${esc(c.name)}</strong><br><span class="mute">${esc(c.city||'')}${c.holes?' · '+(+c.holes)+' holes':''}${c.miles!=null?' · '+(+c.miles).toFixed(1)+' mi':''}${c.rating?` · <span class="stars">★</span> ${(+c.rating).toFixed(1)}`:''}</span>${c.about?`<br><span class="mute" style="font-size:13px">${esc(c.about)}</span>`:''}</div><button class="b s ${have?'':'p'}" data-nm="${i}" ${have?'disabled':''}>${have?'Saved':'Add'}</button></div>`}).join('');
-$('nmL').onclick=e=>{const b=e.target.closest('[data-nm]');if(!b)return;const c=L[+b.dataset.nm],k=Math.max(1,Math.min(36,+c.holes||18));
-const co={id:uid(),name:c.name,city:c.city||'',layout:'',holes:Array.from({length:k},()=>({})),src:'',about:c.about||''};S.courses.push(co);saveCourse(co);renderCourses();b.textContent='Saved';b.disabled=true;b.classList.remove('p');toast(c.name+' saved. Tap Edit, then Look up holes.')}}
-catch(x){$('nmMsg').textContent='Search failed. '+(x.message||'')}};
+$('nearMe').onclick=()=>{$('cSQ').value='';cQ='';renderCourses();findCourses('')};
 $('scClose').onclick=()=>{$('cardSheet').hidden=true};
 $('scPrev').onclick=()=>cardGo(-1);$('scNext').onclick=()=>cardGo(1);
 $('scFull').onclick=e=>{const g=$('scGrid');g.hidden=!g.hidden;e.currentTarget.setAttribute('aria-pressed',!g.hidden);if(!g.hidden)drawGrid()};
@@ -1083,6 +1122,14 @@ e.target.value=''}}
 /* ---------- progress page ---------- */
 let pgF='4',pgSel=-1;
 function goProg(){tab('me');document.querySelector('.seg [data-pt=prog]').click();scrollTo(0,0)}
+function goRounds(){tab('me');document.querySelector('.seg [data-pt=rounds]').click();scrollTo(0,0)}
+const PNAMES={throw:'Throwing',set:'Settings',cust:'Customize',priv:'Privacy'};
+function profNav(k){const sub=!!PNAMES[k];$('pBack').hidden=!sub;document.querySelector('.ptog:not(.sm)').hidden=sub;if(sub)$('pBackT').textContent=PNAMES[k];
+document.querySelectorAll('.ptog:not(.sm) [data-pv]').forEach(b=>b.setAttribute('aria-selected',b.dataset.pv===k))}
+document.querySelector('.ptog:not(.sm)').onclick=e=>{const b=e.target.closest('[data-pv]');if(b)document.querySelector(`.seg [data-pt=${b.dataset.pv}]`).click()};
+$('pBackB').onclick=()=>{document.querySelector('.seg [data-pt=prog]').click();scrollTo(0,0)};
+$('pMenuB').onclick=()=>{openOv(`<div class="row" style="justify-content:space-between"><h2>Profile</h2><button class="b s" id="pmX">Done</button></div><div class="pmlist">${[['throw','Throwing','Hand, style, max distance, throw measurer'],['set','Settings','City, weather source, API key, backups'],['cust','Customize','Caddy name, colors, fonts, looks'],['priv','Privacy','What is stored, clear or delete data']].map(([k,t,d])=>`<button data-pm="${k}"><strong>${t}</strong><span class="mute">${d}</span><span class="chev">›</span></button>`).join('')}</div>`);
+$('pmX').onclick=closeOv;$('ovc').querySelector('.pmlist').onclick=e=>{const b=e.target.closest('[data-pm]');if(!b)return;closeOv();document.querySelector(`.seg [data-pt=${b.dataset.pm}]`).click();scrollTo(0,0)}};
 function myRounds(){return[...S.plays].sort((a,b)=>a.started-b.started).map(r=>{const me=r.players.find(x=>x.me)||r.players[0];if(!me)return null;const T=plTot(me,r.pars);return T.k?{r,me,T,diff:T.vp*18/T.k,full:T.k===r.pars.length}:null}).filter(Boolean)}
 function hcpAt(R,i){const last=R.slice(Math.max(0,i-9),i+1).map(x=>x.diff).sort((a,b)=>a-b);const b=last.slice(0,Math.max(1,Math.ceil(last.length/2)));return b.reduce((a,x)=>a+x,0)/b.length}
 const r1=v=>Math.round(v*10)/10;
@@ -1128,7 +1175,7 @@ $('pgStats').innerHTML=`<h3 style="margin:14px 2px 8px">My rounds</h3><div class
 <p class="mute" style="font-size:12.5px">Steps and distance are counted from GPS while the app is open during a round, about 2.5 ft per step. Floors climbed and Apple Health steps need a native iPhone app.</p>`;
 $('pgStats').querySelector('.pgbest').onclick=e=>openPlay(e.currentTarget.dataset.pl)}
 $('pgSeg').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;pgF=b.dataset.f;drawProgStats(myRounds())};
-$('cProg').onclick=()=>goProg();
+
 /* ---------- home ---------- */
 function renderHome(){if(!$('v-home'))return;const hr=new Date().getHours(),nm=(S.profile.name||'').trim().split(' ')[0];
 $('hiT').textContent=(hr<5?'Late night':hr<12?'Good morning':hr<17?'Good afternoon':'Good evening')+(nm?', '+nm:'');
@@ -1159,23 +1206,65 @@ if(k==='wx')$('cWx').click();else if(k==='throw'){const c=course();ask(c?`What s
 $('chBack').onclick=()=>tab('home');
 $('hrGo').onclick=()=>{if(typeof openMapView==='function'&&$('resumeBar')){$('resumeBar').click()}else{tab('caddy');$('holeSheet').hidden=false;openCard()}};
 $('v-home').addEventListener('click',e=>{const pl=e.target.closest('[data-pl]'),hp=e.target.closest('[data-hp]');if(pl)openPlay(pl.dataset.pl);if(hp)playCourse(hp.dataset.hp);
-if(e.target.closest('#hMoreC,#hAll'))tab('courses');if(e.target.closest('#hStats,#hProgAll'))goProg();if(e.target.closest('#hAddC')){tab('courses');$('nearMe').click()}});
-function renderCourses(){const el=$('courses');
-el.innerHTML=S.courses.length?S.courses.map(c=>{const set=c.holes.filter(h=>h.bear).length;return`<div class="disc"><div class="dot" style="background:var(--pine2)">${c.holes.length}</div><div><strong>${esc(c.name)}</strong><br><span class="mute">${esc(c.city||'')}${c.layout?' · '+esc(c.layout):''}${c.rate?` · <span class="stars">${'★'.repeat(c.rate)}</span>`:''} · ${set}/${c.holes.length} hole directions set</span></div><div class="row" style="gap:6px"><button class="b s" data-play="${esc(c.id)}">Play</button><button class="b s" data-cmap="${esc(c.id)}">Map</button><button class="b s" data-ec="${esc(c.id)}">Edit</button></div></div>`}).join(''):'<p class="mute">No courses yet. Tap Add course and type its name; the app can look up its holes.</p>'}
+if(e.target.closest('#hMoreC'))tab('courses');if(e.target.closest('#hAll'))goRounds();if(e.target.closest('#hStats,#hProgAll'))goProg();if(e.target.closest('#hAddC')){tab('courses');$('nearMe').click()}});
+let cSort='recent',cDiff='',cFavOnly=false,cQ='';
+const SORTS=[['recent','Recent'],['name','Name'],['rating','Rating'],['played','Most played'],['near','Closest']];
+const estT=n=>{const m=Math.round(n*4.4);return m>=60?`${Math.floor(m/60)} hr ${m%60} min`:`${m} min`};
+const DCOL={Easy:'#1f8a4c',Moderate:'#2f6fd6',Hard:'#7a7a7a',Expert:'#1a1a1a'};
+function cImg(c){const u=c.photo||(typeof satThumb==='function'?satThumb(c):'');return u?`style="background-image:url('${u}')"`:''}
+function ccard(c,o={}){const n=c.holes?.length||+c.nholes||0,mi=typeof courseMiles==='function'?courseMiles(c):null,pl=o.near?0:S.plays.filter(x=>x.courseId===c.id).length;
+const diff=c.diff?`<span><i class="ddot" style="background:${DCOL[c.diff]||'#888'}"></i>${esc(c.diff)}</span>`:'';
+return`<div class="ccard"><div class="cimg" ${cImg(c)}>${c.photo||typeof satThumb==='function'&&satThumb(c)?'':`<span class="cini">${esc(c.name.slice(0,1))}</span>`}${o.near?'':`<button class="cfav" data-fav="${esc(c.id)}" aria-pressed="${!!c.fav}" aria-label="Save ${esc(c.name)}">${c.fav?'★':'☆'}</button>`}</div>
+<div class="cbody"><strong class="cname">${esc(c.name)}</strong><div class="cmeta"><span>${esc(c.city||'')}</span>${mi!=null?`<span class="cmi">➤ ${mi<10?mi.toFixed(1):Math.round(mi)} mi</span>`:''}${n?`<span>⛳ ${n}</span>`:''}${c.rate||c.webRate?`<span>★ ${c.rate||(+c.webRate).toFixed(1)}</span>`:''}</div>
+<div class="cmeta">${diff}${n?`<span>Est. ${estT(n)}</span>`:''}${pl?`<span>Played ${pl}×</span>`:''}</div>
+${(c.tags||[]).length?`<div class="ctags">${c.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}
+${o.near?`<p class="mute" style="margin:6px 0 0;font-size:13.5px">${esc(c.about||'')}</p><div class="row" style="gap:6px;margin-top:10px"><button class="b s p" data-nadd="${o.i}">Save course</button><button class="b s" data-nplay="${o.i}">Play</button></div>`:`<div class="row" style="gap:6px;margin-top:10px"><button class="b s" data-play="${esc(c.id)}">Play</button><button class="b s" data-cmap="${esc(c.id)}">Map</button><button class="b s" data-ec="${esc(c.id)}">Edit</button></div>`}</div></div>`}
+function renderCourses(){const el=$('courses');$('cSort').textContent='⇅ '+SORTS.find(x=>x[0]===cSort)[1];$('cDiff').textContent='◆ '+(cDiff||'Any difficulty');$('cFav').setAttribute('aria-pressed',cFavOnly);
+const q=cQ.toLowerCase(),last={},cnt={};S.plays.forEach(r=>{last[r.courseId]=Math.max(last[r.courseId]||0,r.started);cnt[r.courseId]=(cnt[r.courseId]||0)+1});
+let L=S.courses.filter(c=>(!q||(c.name+' '+(c.city||'')).toLowerCase().includes(q))&&(!cDiff||c.diff===cDiff)&&(!cFavOnly||c.fav));
+const mi=c=>typeof courseMiles==='function'?courseMiles(c)??1e9:1e9;
+L.sort(cSort==='name'?(a,b)=>a.name.localeCompare(b.name):cSort==='rating'?(a,b)=>(b.rate||0)-(a.rate||0):cSort==='played'?(a,b)=>(cnt[b.id]||0)-(cnt[a.id]||0):cSort==='near'?(a,b)=>mi(a)-mi(b):(a,b)=>(last[b.id]||0)-(last[a.id]||0));
+$('cMineH').hidden=!S.courses.length;
+el.innerHTML=L.length?L.map(c=>ccard(c)).join(''):S.courses.length?'<p class="mute">No saved courses match. Press search to look on the web.</p>':'<p class="mute">No saved courses yet. Tap Near me, or search for a course.</p>';
+drawNear()}
+function drawNear(){const N=S.nearby,el=$('cNear');if(!N?.list?.length){el.innerHTML=N?.msg?`<p class="mute">${esc(N.msg)}</p>`:'';return}
+const have=new Set(S.courses.map(c=>c.name.toLowerCase()));const L=N.list.map((c,i)=>({c,i})).filter(x=>!have.has(String(x.c.name).toLowerCase())&&(!cDiff||x.c.diff===cDiff));
+el.innerHTML=`<h2 class="csec">${esc(N.title||'Nearby')}</h2>${L.length?L.map(x=>ccard(x.c,{near:true,i:x.i})).join(''):'<p class="mute">You have saved all of these.</p>'}<p class="mute" style="font-size:12.5px">Found with a web search${N.at?' on '+new Date(N.at).toLocaleDateString():''}. Ratings and details come from public course listings and can be off.</p>`}
+async function findCourses(q){let where=S.profile.city||'',ll=null;
+if(!q){try{if(typeof gpsOnce==='function'){const w=await gpsOnce().catch(()=>null);if(w&&w.lat){ll=w;where=`${w.lat.toFixed(3)}, ${w.lon.toFixed(3)}`;try{localStorage.setItem('dgc-loc',JSON.stringify({lat:w.lat,lon:w.lon}))}catch(e){}}}}catch(e){}
+if(!where){toast('Add your city in Profile, Settings, or allow location');return}}
+S.nearby={title:q?`Results for “${q}”`:'Courses near you',list:[],msg:'Searching…'};drawNear();
+try{const r=await aiJSON(`${q?`Find disc golf courses matching "${q}" (a course name or a place).`:`List up to 10 disc golf courses closest to ${where}.`} Search the web (UDisc course pages, DG Course Review, park and city websites). Return only JSON {"courses":[{"name":string,"city":"City, ST","holes":number,"lat":number,"lon":number,"miles":number distance from ${where||'the searcher'} or null,"rating":number 0-5 average player rating if listed or null,"difficulty":"Easy"|"Moderate"|"Hard"|"Expert"|null,"tags":["up to 3 short tags like Beginner friendly, Wooded, Scenic, Long, Hilly"],"about":"one short sentence about terrain and what it is known for"}]}${q?'':' sorted by distance'}.`,true);
+const list=(r.courses||[]).filter(c=>c&&c.name).map(c=>({name:String(c.name),city:c.city||'',nholes:+c.holes||0,center:isFinite(+c.lat)&&isFinite(+c.lon)&&+c.lat?{lat:+c.lat,lon:+c.lon,z:17}:null,miles:c.miles,webRate:+c.rating||0,diff:['Easy','Moderate','Hard','Expert'].includes(c.difficulty)?c.difficulty:'',tags:(c.tags||[]).slice(0,3).map(String),about:c.about||''}));
+S.nearby={title:q?`Results for “${q}”`:'Courses near you',list,at:Date.now(),where,q:q||'',msg:list.length?'':'No courses found. Try another search.'};lsSave()}
+catch(x){S.nearby={list:[],msg:'Search failed. '+(x.message||'')}}drawNear()}
+function addNear(i,play){const c=S.nearby.list[i];if(!c)return;const k=Math.max(1,Math.min(36,c.nholes||18));
+const co={id:uid(),name:c.name,city:c.city,layout:'',holes:Array.from({length:k},()=>({})),src:'',about:c.about,center:c.center,diff:c.diff,tags:c.tags,webRate:c.webRate};S.courses.push(co);saveCourse(co);renderCourses();
+if(play)playCourse(co.id);else toast(c.name+' saved. Tap Edit, then Look up holes, to fill in the holes.')}
+$('cNear').addEventListener('click',e=>{const a=e.target.closest('[data-nadd]'),p=e.target.closest('[data-nplay]');if(a)addNear(+a.dataset.nadd);if(p)addNear(+p.dataset.nplay,true)});
+$('cSF').onsubmit=e=>{e.preventDefault();const q=$('cSQ').value.trim();cQ=q;renderCourses();if(q){const hit=S.courses.some(c=>(c.name+' '+(c.city||'')).toLowerCase().includes(q.toLowerCase()));findCourses(q);if(hit)toast('Showing your saved matches and web results')}};
+$('cSQ').oninput=e=>{cQ=e.target.value.trim();renderCourses()};
+$('cSort').onclick=()=>{const k=SORTS.findIndex(x=>x[0]===cSort);let n=(k+1)%SORTS.length;if(SORTS[n][0]==='near'&&typeof courseMiles!=='function')n=0;cSort=SORTS[n][0];renderCourses()};
+$('cDiff').onclick=()=>{const D=['','Easy','Moderate','Hard','Expert'];cDiff=D[(D.indexOf(cDiff)+1)%D.length];renderCourses()};
+$('cFav').onclick=()=>{cFavOnly=!cFavOnly;renderCourses()};
 function playCourse(p){S.round.courseId=p;S.round.hole=1;S.round.strokes={};S.round.mates={};S.round.shots={};S.round.st={};S.round.walk=0;S.round.rid=uid();S.round.started=Date.now();S.chat=[];saveRound();tab(typeof startPhoneRound==='function'?'home':'caddy');startRound()}
-$('courses').addEventListener('click',e=>{const p=e.target.dataset.play,ed=e.target.dataset.ec;if(e.target.dataset.cmap){openCourseMap(e.target.dataset.cmap);return}
+$('courses').addEventListener('click',e=>{const fv=e.target.closest('[data-fav]');if(fv){const c=S.courses.find(x=>x.id===fv.dataset.fav);c.fav=!c.fav;saveCourse(c);renderCourses();return}const p=e.target.dataset.play,ed=e.target.dataset.ec;if(e.target.dataset.cmap){openCourseMap(e.target.dataset.cmap);return}
 if(p)playCourse(p);if(ed)courseForm(S.courses.find(c=>c.id===ed))});
 $('addCourse').onclick=()=>courseForm();
 function holeRows(holes){return holes.map((h,i)=>`<tr><td>${i+1}</td><td><input data-k="par" data-i="${i}" type="number" value="${esc(h.par??'')}" style="width:56px"></td><td><input data-k="dist" data-i="${i}" type="number" value="${esc(h.dist??'')}" style="width:76px"></td><td><select data-k="bear" data-i="${i}"><option value="">—</option>${DIRS.map(d=>`<option ${d===h.bear?'selected':''}>${d}</option>`).join('')}</select></td><td><select data-k="elev" data-i="${i}">${['','Flat','Uphill','Downhill','Steep downhill'].map(e=>`<option value="${e}" ${e===(h.elev||'')?'selected':''}>${e||'—'}</option>`).join('')}</select></td><td><input data-k="notes" data-i="${i}" value="${esc(h.notes||'')}" style="min-width:140px"></td></tr>`).join('')}
 function courseForm(c){const n=!c;c=c?JSON.parse(JSON.stringify(c)):{id:uid(),name:'',city:'',layout:'',holes:Array.from({length:18},()=>({})),src:''};
 openOv(`<h2>${n?'Add a course':'Edit course'}</h2>
 <div class="f" style="margin-top:10px"><label>Course name<input id="cName" value="${esc(c.name)}"></label><label>City, state<input id="cCity" value="${esc(c.city)}"></label><label>Layout<input id="cLay" value="${esc(c.layout)}" placeholder="e.g. Blue tees"></label><label>Holes<input id="cN" type="number" value="${c.holes.length}"></label><label>Your rating<select id="cRate">${['','1','2','3','4','5'].map(v=>`<option value="${v}" ${String(c.rate||'')===v?'selected':''}>${v?'★'.repeat(+v):'Not rated'}</option>`).join('')}</select></label></div>
+<div class="f" style="margin-top:10px"><label>Difficulty<select id="cDif">${['','Easy','Moderate','Hard','Expert'].map(v=>`<option value="${v}" ${(c.diff||'')===v?'selected':''}>${v||'—'}</option>`).join('')}</select></label><label>Tags<input id="cTags" value="${esc((c.tags||[]).join(', '))}" placeholder="Wooded, Scenic"></label></div>
+<div class="dphoto"><div class="cimg cprev" id="cPrev"></div><div class="row" style="gap:6px"><button class="b s" id="cPhB">Add course photo</button><button class="b s" id="cPhX" hidden>Remove</button></div><input type="file" id="cPhF" accept="image/*" hidden></div>
 <label style="margin-top:10px">Your review<textarea id="cRev" rows="2" placeholder="What you liked, tricky holes, parking, bring bug spray…">${esc(c.review||'')}</textarea></label>
 <div class="row" style="margin-top:10px"><button class="b" id="cLook">Look up holes (UDisc and the web)</button></div>
 <p class="mute" id="cSrc">${c.src&&/^https:\/\//.test(c.src)?`From <a href="${esc(c.src)}" target="_blank" rel="noopener">${esc(c.src)}</a>. Check the numbers against the tee sign.`:'Lookups can be off. Check against the tee signs or the UDisc app.'}</p>
 <p class="mute" style="margin-top:0"><strong>Throws</strong> is the compass direction from tee to basket. A phone compass on the tee pad gets it in a second.</p>
 <div class="scroll"><table class="ht"><thead><tr><th>#</th><th>Par</th><th>Feet</th><th>Throws</th><th>Elevation</th><th>Shape and hazards</th></tr></thead><tbody id="cH">${holeRows(c.holes)}</tbody></table></div>
 <div class="row" style="margin-top:14px;justify-content:space-between"><div class="row"><button class="b p" id="cSave">Save</button><button class="b" id="cCancel">Cancel</button></div>${n?'':'<button class="b s" id="cDel">Delete</button>'}</div>`);
+let cph=c.photo||'';const drawCph=()=>{$('cPrev').style.backgroundImage=cph?`url(${cph})`:'';$('cPhB').textContent=cph?'Change course photo':'Add course photo';$('cPhX').hidden=!cph};drawCph();$('cPhB').onclick=()=>$('cPhF').click();$('cPhX').onclick=()=>{cph='';drawCph()};
+$('cPhF').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{const bmp=await createImageBitmap(f),W=720,H=405,cv=document.createElement('canvas');cv.width=W;cv.height=H;const k=Math.max(W/bmp.width,H/bmp.height),w=W/k,h=H/k;cv.getContext('2d').drawImage(bmp,(bmp.width-w)/2,(bmp.height-h)/2,w,h,0,0,W,H);cph=cv.toDataURL('image/jpeg',.72);drawCph()}catch(x){toast('That photo could not be used')}e.target.value=''};
 const read=()=>{$('cH').querySelectorAll('[data-k]').forEach(e=>{const h=c.holes[+e.dataset.i];const k=e.dataset.k;h[k]=(k==='par'||k==='dist')?(e.value===''?'':+e.value):e.value})};
 $('cN').onchange=e=>{read();const k=Math.max(1,Math.min(36,+e.target.value||18));while(c.holes.length<k)c.holes.push({});c.holes.length=k;$('cH').innerHTML=holeRows(c.holes)};
 $('cLook').onclick=async e=>{const nm=$('cName').value.trim(),ci=$('cCity').value.trim();if(!nm){toast('Type the course name first');return}
@@ -1187,7 +1276,7 @@ else $('cSrc').textContent='Found the course but no hole-by-hole numbers. Fill t
 catch(x){toast('Lookup failed. You can type the holes in.')}e.target.disabled=false;e.target.textContent='Look up holes (UDisc and the web)'};
 $('cCancel').onclick=closeOv;
 if(!n)$('cDel').onclick=()=>{S.courses=S.courses.filter(x=>x.id!==c.id);del('course-'+c.id);if(S.round.courseId===c.id){S.round.courseId='';saveRound()}closeOv();renderCourses()};
-$('cSave').onclick=()=>{read();c.name=$('cName').value.trim();c.city=$('cCity').value.trim();c.layout=$('cLay').value.trim();c.rate=+$('cRate').value||'';c.review=$('cRev').value.trim();if(!c.name){toast('Give the course a name');return}
+$('cSave').onclick=()=>{read();c.name=$('cName').value.trim();c.city=$('cCity').value.trim();c.layout=$('cLay').value.trim();c.rate=+$('cRate').value||'';c.diff=$('cDif').value;c.tags=$('cTags').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,4);c.photo=cph;c.review=$('cRev').value.trim();if(!c.name){toast('Give the course a name');return}
 const i=S.courses.findIndex(x=>x.id===c.id);if(i<0)S.courses.push(c);else S.courses[i]=c;saveCourse(c);closeOv();renderCourses()}}
 
 /* ---------- profile ---------- */
@@ -1241,7 +1330,7 @@ $('pwr').innerHTML=(bh?blk('Backhand',bh):'')+(fh?blk('Forehand',fh):'')+`<p cla
 function renderProfile(){PF.forEach(([i,k])=>$(i).value=S.profile[k]??'');drawPwr();drawAvatar();drawSub();renderMeasure()}
 function drawAvatar(){const pic=S.profile.photo,nm=(S.profile.name||'').trim();$('avImg').hidden=!pic;if(pic)$('avImg').src=pic;$('avIni').hidden=!!pic;$('avIni').textContent=nm?nm.split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase():'?'}
 function drawSub(){const n=S.discs.length;$('pCount').textContent=n;$('pBadge').title=n+' disc'+(n===1?'':'s')+' in your collection';$('pBadge').setAttribute('aria-label',$('pBadge').title)}
-document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(!b)return;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-selected',x===b));['prog','throw','set','cust','priv'].forEach(k=>$('pt-'+k).hidden=k!==b.dataset.pt);if(b.dataset.pt==='prog')renderProg()});
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(!b)return;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-selected',x===b));['prog','rounds','throw','set','cust','priv'].forEach(k=>$('pt-'+k).hidden=k!==b.dataset.pt);if(b.dataset.pt==='prog')renderProg();if(b.dataset.pt==='rounds')renderPlays();profNav(b.dataset.pt)});
 $('avBtn').onclick=()=>$('avF').click();
 $('avF').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{const bmp=await createImageBitmap(f);const z=192,c=document.createElement('canvas');c.width=c.height=z;const m=Math.min(bmp.width,bmp.height);c.getContext('2d').drawImage(bmp,(bmp.width-m)/2,(bmp.height-m)/2,m,m,0,0,z,z);S.profile.photo=c.toDataURL('image/jpeg',.8);saveProfile();drawAvatar();toast('Photo updated')}catch(x){toast('That photo could not be used')}e.target.value=''};
 /* throw measuring */
@@ -1356,9 +1445,12 @@ let me=null,watchId=null,heading=null,compassOn=false,map=null,Lf=null,lay={},he
 let mode='hole',panel='hole',step='tee',tapPlace=false,tool=null,draft=[],featKey='',feat=null,remark=false;
 function gpsErr(e){const m=e?.code===1?'Location is blocked. Allow location for this app in your phone settings.':'Could not get a GPS fix. Try again with a clear view of the sky.';toast(m);const el=$('sMsg');if(el&&panel==='setup')el.textContent=m}
 function startWatch(){if(watchId!=null||!navigator.geolocation)return;
-watchId=navigator.geolocation.watchPosition(p=>{const first=!me;me={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy};trackWalk();
+watchId=navigator.geolocation.watchPosition(p=>{const first=!me;me={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy};trackWalk();try{localStorage.setItem('dgc-loc',JSON.stringify({lat:me.lat,lon:me.lon}))}catch(e){}
 if(map&&headUp)map.panTo([me.lat,me.lon],{animate:false});if(first&&map&&mode==='hole'&&panel==='setup')map.setView([me.lat,me.lon],Math.max(map.getZoom()||0,19),{animate:false});schedule()},gpsErr,{enableHighAccuracy:true,maximumAge:2000,timeout:20000})}
 let walkLast=null,walkN=0;
+function cPoint(c){const h=(c.holes||[]).find(x=>x.tee||x.basket);return h?(h.tee||h.basket):c.center||null}
+function satThumb(c){const p=cPoint(c);if(!p)return'';const z=16,x=Math.floor((p.lon+180)/360*2**z),r=p.lat*Math.PI/180,y=Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z);return`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`}
+function courseMiles(c){const p=cPoint(c);let at=me;if(!at){try{at=JSON.parse(localStorage.getItem('dgc-loc')||'null')}catch(e){}}if(p&&at)return distFt(at,p)/5280;return c.miles!=null&&isFinite(+c.miles)?+c.miles:null}
 function trackWalk(){if(!(S.round?.active&&course())||me.acc>25){return}if(!walkLast){walkLast=me;return}const d=distFt(walkLast,me);
 if(d>=12&&d<400){S.round.walk=(S.round.walk||0)+d;walkLast=me;if(!(++walkN%8))saveRound()}else if(d>=400)walkLast=me}
 function stopWatch(){if(watchId!=null)navigator.geolocation.clearWatch(watchId);watchId=null}
