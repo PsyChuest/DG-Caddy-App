@@ -1252,7 +1252,9 @@ e=>{if(fin)return;fin=true;navigator.geolocation.clearWatch(id);clearTimeout(to)
 const to=setTimeout(done,16000)})}
 function setMark(k,pt){const h=holeObj();h[k]={lat:+pt.lat.toFixed(7),lon:+pt.lon.toFixed(7)};if(pt.alt!=null)h[k].alt=+pt.alt.toFixed(1);
 if(h.tee?.alt!=null&&h.basket?.alt!=null){const d=Math.round((h.basket.alt-h.tee.alt)*3.28084);h.elevFt=d;h.elev=d<=-25?'Steep downhill':d<=-8?'Downhill':d>=8?'Uphill':'Flat'}
-recalc(h);saveHole();renderCaddy();if(map&&!$('mapv').hidden){featKey='';drawMap()}}
+recalc(h);saveHole();renderCaddy();if(map&&!$('mapv').hidden){featKey='';drawMap()}
+if(h.tee&&h.basket)autoSaveTiles([h.tee,h.basket,...(h.path||[])])}
+function autoSaveTiles(P){if(offBusy){setTimeout(()=>autoSaveTiles(P),4000);return}saveOffline(P,true)}
 function recalc(h){if(!(h.tee&&h.basket))return;const P=[h.tee,...(h.path||[]),h.basket];let d=0;for(let i=1;i<P.length;i++)d+=distFt(P[i-1],P[i]);
 h.dist=Math.round(d);h.bearDeg=Math.round(brg(P[0],P[1]));h.bear=toDir(h.bearDeg)}
 function drawGpsInfo(){const h=curHole(),el=$('gpsInfo');if(!el)return;
@@ -1303,7 +1305,9 @@ function fitView(){if(!map)return;const c=course(),h=curHole();
 if(mode==='course'){const P=c?c.holes.flatMap(x=>[x.tee,x.basket]).filter(Boolean).map(ll):[];if(P.length)fitPts(P,0);else if(me)map.setView([me.lat,me.lon],17,{animate:false});else map.setView([39.5,-98.35],4,{animate:false});return}
 if((panel==='hole'||panel==='round')&&!headUp&&h.tee&&h.basket){fitPts([h.tee,...(h.path||[]),h.basket].map(ll),brg(h.tee,h.basket));return}
 if(panel==='draw'){const P=[h.tee,...(h.path||[]),h.basket,...(h.ob||[]).flatMap(o=>o.pts)].filter(Boolean).map(ll);if(P.length>1){fitPts(P,0);return}}
-const at=h.tee||h.basket||me;if(at)map.setView(ll(at),19,{animate:false});else if(!map._loaded)map.setView([39.5,-98.35],4,{animate:false})}
+let at=h.tee||h.basket;if(!at&&c){const i=S.round.hole-1,pv=c.holes[i-1],nx=c.holes[i+1];at=pv?.basket||nx?.tee||null;
+if(!at){const P=c.holes.flatMap(x=>[x.tee,x.basket]).filter(Boolean);if(P.length){fitPts(P.map(ll),0);return}if(c.center){map.setView(ll(c.center),c.center.z||17,{animate:false});return}}}
+at=at||me;if(at)map.setView(ll(at),at===me?19:18,{animate:false});else if(!map._loaded)map.setView([39.5,-98.35],4,{animate:false})}
 /* panels */
 function showPanel(p){panel=p;['Setup','Nav','Draw','Course','Round'].forEach(k=>$('mFoot'+k).hidden=true);
 $({setup:'mFootSetup',hole:'mFootNav',draw:'mFootDraw',course:'mFootCourse',round:'mFootRound'}[p]).hidden=false;
@@ -1386,7 +1390,7 @@ function drawMap(){if(!map||$('mapv').hidden)return;drawFeat();const h=curHole()
 const keep=(k,p,mk)=>{if(!p){lay[k]?.remove();delete lay[k];return}if(lay[k])lay[k].setLatLng(p);else lay[k]=mk(p).addTo(map)};
 const showMe=me;keep('acc',showMe&&[me.lat,me.lon],p=>Lf.circle(p,{radius:me.acc,color:'#2f8bff',weight:1,fillOpacity:.12,interactive:false}));if(lay.acc&&me)lay.acc.setRadius(me.acc);
 keep('me',showMe&&[me.lat,me.lon],p=>Lf.marker(p,{icon:pin(meSvg(),64),interactive:false,zIndexOffset:1000}));const el=lay.me?.getElement();if(el)el.innerHTML=meSvg();
-const toB=mode==='hole'&&(panel==='hole'||panel==='round')&&me&&h.basket;if(toB){const L=[[me.lat,me.lon],ll(h.basket)];if(lay.m2b)lay.m2b.setLatLngs(L);else lay.m2b=Lf.polyline(L,{color:'#ff6b1a',weight:3,opacity:.9,interactive:false}).addTo(map)}else{lay.m2b?.remove();delete lay.m2b}
+const toB=mode==='hole'&&(panel==='hole'||panel==='round')&&me&&h.basket&&distFt(me,h.basket)<1500;if(toB){const L=[[me.lat,me.lon],ll(h.basket)];if(lay.m2b)lay.m2b.setLatLngs(L);else lay.m2b=Lf.polyline(L,{color:'#ff6b1a',weight:3,opacity:.9,interactive:false}).addTo(map)}else{lay.m2b?.remove();delete lay.m2b}
 $('mapwrap').style.transform=rotDeg()?`rotate(${-rotDeg()}deg)`:'';drawFinder()}
 function drawFinder(){if(panel==='round'){drawRoundDist();return}if(panel!=='hole')return;const h=curHole(),c=course(),t=h.basket,par=c?.holes[S.round.hole-1]?.par;let msg='';
 $('mDist').innerHTML=`${h.dist||'—'} ft${par?` <small style="font-size:20px;opacity:.8">Par ${par}</small>`:''}`;
@@ -1406,7 +1410,13 @@ function addImagery(i){imgIdx=i;imgOk=0;imgBad=0;imgLayer?.remove();const [u,a,n
 imgLayer=Lf.tileLayer(u,{maxNativeZoom:nz,maxZoom:21,attribution:a,crossOrigin:false}).addTo(map);imgLayer.bringToBack();
 imgLayer.on('tileload',()=>{imgOk++});imgLayer.on('tileerror',()=>{imgBad++;if(!imgOk&&imgBad>=4&&imgIdx<IMG.length-1)addImagery(imgIdx+1);else if(!imgOk&&imgBad>=4)toast('Satellite photos could not load. Check your signal.')});
 clearTimeout(imgTimer);imgTimer=setTimeout(()=>{if(!imgOk&&imgIdx<IMG.length-1&&!$('mapv').hidden)addImagery(imgIdx+1)},6000)}
-async function openMapView(m){const rd=m==='round';if(rd)m='hole';mode=m;$('mapv').hidden=false;document.body.style.overflow='hidden';startWatch();
+const locTried=new Set();
+async function locateCourse(c){if(locTried.has(c.id))return;locTried.add(c.id);try{let r=null;
+try{r=await aiJSON(`Give the GPS coordinates of the disc golf course "${c.name}"${c.city?' in '+c.city:''}: hole 1's tee pad if you can find it, otherwise the course entrance. Return only JSON {"lat":number,"lon":number}.`,true)}catch(e){}
+if(r&&isFinite(+r.lat)&&isFinite(+r.lon)&&Math.abs(+r.lat)>0.1)r={lat:+r.lat,lon:+r.lon,z:17};else r=null;
+if(!r&&c.city){const g=await(await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(c.city.split(',')[0].trim()))).json();if(g.results?.length)r={lat:g.results[0].latitude,lon:g.results[0].longitude,z:14}}
+if(r){c.center=r;saveCourse(c);if(!$('mapv').hidden&&!c.holes.some(x=>x.tee||x.basket)){fitView();drawMap()}}}catch(e){}}
+async function openMapView(m){const rd=m==='round';{const c=course();if(rd&&c&&!c.center&&!c.holes.some(x=>x.tee||x.basket))locateCourse(c)}if(rd)m='hole';mode=m;$('mapv').hidden=false;document.body.style.overflow='hidden';startWatch();
 try{Lf=await loadLeaflet()}catch(e){toast('The map could not load. Check your connection.');return}
 if(!map){map=Lf.map('map',{zoomControl:false,maxZoom:21,zoomSnap:0,attributionControl:true});
 addImagery(0);
@@ -1429,7 +1439,7 @@ return`<div class="scr"><div><div class="nm">${esc(pl.name)}</div><div class="to
 const n=c.holes.length;$('rTabs').innerHTML=Array.from({length:n},(_,k)=>`<button data-h="${k+1}" class="${getSc('me',k+1)?'done':''}" aria-current="${k+1===i}">${k+1}</button>`).join('');
 $('rTabs').querySelector('[aria-current=true]')?.scrollIntoView({inline:'center',block:'nearest'});drawRoundDist();drawShots()}
 function drawRoundDist(){const h=curHole();$('rDist').hidden=!(h.tee&&h.basket);if($('rDist').hidden)return;
-let t=`Tee to basket ${h.dist} ft`;if(me){t+=` · You ${Math.round(distFt(me,h.basket))} ft`}$('rDist').textContent=t}
+let t=`Tee to basket ${h.dist} ft`;if(me&&distFt(me,h.basket)<1500){t+=` · You ${Math.round(distFt(me,h.basket))} ft`}$('rDist').textContent=t}
 $('rRows').addEventListener('click',e=>{const b=e.target.closest('button[data-sc]');if(!b)return;const pid=b.dataset.sc,cur=getSc(pid),d=+b.dataset.d,par=parOf(S.round.hole);
 setSc(pid,cur===0&&d>0&&par?par:cur+d);drawRound();if(pid==='me')drawStrokes()});
 $('rTabs').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const to=+b.dataset.h,from=S.round.hole;if(to===from)return;if(to===from+1)holeQuip(getSc('me',from),parOf(from));goHole(to)});
@@ -1473,16 +1483,16 @@ $('mMenu').hidden=false;$('mMore').setAttribute('aria-expanded','true')};
 document.addEventListener('click',e=>{if(!$('mMenu').hidden&&!e.target.closest('#mMenu,#mMore'))closeMenu()});
 /* offline satellite photos for a course */
 let offBusy=false;
-async function saveOffline(){const c=course();if(!c||offBusy)return;const P=[];c.holes.forEach(h=>[h.tee,h.basket,...(h.path||[])].forEach(p=>p&&P.push(p)));
+async function saveOffline(only,silent){const c=course();if(!c||offBusy)return;const P=[];if(Array.isArray(only))only.forEach(p=>p&&P.push(p));else c.holes.forEach(h=>[h.tee,h.basket,...(h.path||[])].forEach(p=>p&&P.push(p)));
 if(!P.length){toast('Map at least one hole first, so the app knows where the course is');return}
 const pad=.0012,la=P.map(p=>p.lat),lo=P.map(p=>p.lon),N=Math.max(...la)+pad,Sx=Math.min(...la)-pad,E=Math.max(...lo)+pad,W=Math.min(...lo)-pad;
 const tx=(lon,z)=>Math.floor((lon+180)/360*2**z),ty=(lat,z)=>{const r=lat*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z)};
 const src=IMG[Math.min(imgIdx||0,1)][0],urls=[];for(let z=15;z<=19;z++)for(let x=tx(W,z);x<=tx(E,z);x++)for(let y=ty(N,z);y<=ty(Sx,z);y++)urls.push(src.replace('{z}',z).replace('{y}',y).replace('{x}',x));
-if(urls.length>2500){toast('This course is too spread out to save in one go');return}
-offBusy=true;const cache=await caches.open('dgc-tiles');let done=0,bad=0;toast(`Saving ${urls.length} map pieces…`);
-const work=async()=>{while(urls.length){const u=urls.pop();try{if(!(await cache.match(u))){const r=await fetch(u,{mode:'no-cors'});await cache.put(u,r)}}catch(e){bad++}done++;if(done%40===0)toast(`Saving map… ${done} saved`)}};
+if(urls.length>2500){if(silent)return;toast('This course is too spread out to save in one go');return}
+offBusy=true;const cache=await caches.open('dgc-tiles');let done=0,bad=0;if(!silent)toast(`Saving ${urls.length} map pieces…`);
+const work=async()=>{while(urls.length){const u=urls.pop();try{if(!(await cache.match(u))){const r=await fetch(u,{mode:'no-cors'});await cache.put(u,r)}}catch(e){bad++}done++;if(!silent&&done%40===0)toast(`Saving map… ${done} saved`)}};
 await Promise.all(Array.from({length:6},work));offBusy=false;
-c.offline=Date.now();saveCourse(c);toast(bad?`Saved most of the map (${bad} pieces failed). Try again with better signal.`:`${c.name} is saved for offline play.`)}
+if(silent)return;c.offline=Date.now();saveCourse(c);toast(bad?`Saved most of the map (${bad} pieces failed). Try again with better signal.`:`${c.name} is saved for offline play.`)}
 $('mmOff').onclick=()=>{closeMenu();saveOffline()};$('cOff').onclick=saveOffline;
 $('mmCourse').onclick=()=>{closeMenu();openMapView('course')};
 $('mmMap').onclick=()=>{closeMenu();const h=curHole();if(h.tee&&h.basket)showPanel('hole');else{step=h.tee?'basket':'tee';remark=false;showPanel('setup')}};
