@@ -109,6 +109,8 @@ button:disabled{opacity:.55;cursor:default}
 .scgrid td.cur{background:color-mix(in srgb,var(--acc) 18%,transparent);font-weight:700}
 .scgrid .b2{color:#1f8a4c;font-weight:700}.scgrid .bo{color:#c2410c}
 .ov[hidden]{display:none}
+.stabrow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}.stabrow output{min-width:40px;text-align:center;font-weight:700;font-size:18px}
+.stab{display:inline-block;margin-left:6px;padding:0 7px;border-radius:99px;font-size:12px;font-weight:700;vertical-align:1px}.stab.os{background:#fde2d2;color:#9a3412}.stab.us{background:#dbeafe;color:#1e40af}
 .csearch{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);margin-bottom:10px}
 .csearch svg{width:20px;height:20px;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round;flex:none}.csearch input{border:0;background:none;min-height:40px;padding:4px;flex:1}.csearch input:focus{outline:none}.csearch .b{border-radius:99px}
 .cchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:6px;padding-bottom:2px}.cchips .cchip{white-space:nowrap;flex:none}.cchip[aria-pressed=true]{background:var(--pine2);color:#fff;border-color:var(--pine2)}
@@ -911,11 +913,13 @@ $('hNext').onclick=()=>{const c=course();if(!c)return;holeQuip((S.round.strokes|
 
 /* ---------- AI ---------- */
 function flight(d){return`${d.speed}/${d.glide}/${d.turn}/${d.fade}`}
+const stabTxt=v=>{v=+v||0;return v>0?`+${v} more overstable`:v<0?`${v} more understable`:'Flies as listed'};
+const stabTag=v=>{v=+v||0;return v?`<span class="stab ${v>0?'os':'us'}">${v>0?'+'+v+' OS':v+' US'}</span>`:''};
 function context(){const p=S.profile,c=course(),h=curHole(),w=S.weather,wi=windInfo();
 normBags();const bag=S.discs.filter(d=>inB(d));
 return`PLAYER: ${p.hand}-handed, mostly ${p.style}. Furthest backhand ${p.max?p.max+' ft':'unknown'}${p.fhMax?', furthest forehand '+p.fhMax+' ft':''}.${p.max||p.fhMax?' Power scale: '+[100,90,75,50].map(x=>x+'% = '+[p.max?Math.round(p.max*x/100)+' ft BH':'',p.fhMax?Math.round(p.fhMax*x/100)+' ft FH':''].filter(Boolean).join(' / ')).join(', ')+'.':''}${p.notes?' Notes: '+p.notes:''}
-BAG "${bagName()}" (name, type, speed/glide/turn/fade, weight, notes):
-${bag.length?bag.map(d=>`- ${d.brand} ${d.name} ${d.plastic||''} | ${d.type} | ${flight(d)}${d.weight?' | '+d.weight+'g':''}${d.wear?' | '+d.wear:''}${d.notes?' | '+d.notes:''}`).join('\n'):'(empty — say so and give generic advice by disc type)'}
+BAG "${bagName()}" (name, type, speed/glide/turn/fade, stability adjustment, weight, notes). When a disc has a stability adjustment, trust it over the stock numbers when picking discs and lines:
+${bag.length?bag.map(d=>`- ${d.brand} ${d.name} ${d.plastic||''} | ${d.type} | ${flight(d)}${+d.stab?` | flies ${Math.abs(d.stab)} point${Math.abs(d.stab)>1?'s':''} more ${d.stab>0?'OVERSTABLE':'UNDERSTABLE'} than these numbers (player's own disc)`:''}${d.weight?' | '+d.weight+'g':''}${d.wear?' | '+d.wear:''}${d.notes?' | '+d.notes:''}`).join('\n'):'(empty — say so and give generic advice by disc type)'}
 HOLE: ${c?`${c.name}${c.layout?' ('+c.layout+')':''}, hole ${S.round.hole}`:'single hole'}. ${h.dist?h.dist+' ft':'distance unknown'}, ${h.par?'par '+h.par:'par unknown'}, ${h.elev||'flat'}${h.bear?', throwing toward '+h.bear:''}.${h.notes?' Shape/hazards: '+h.notes:''}${S.round.strokes?.[sKey()]?` Player has thrown ${S.round.strokes[sKey()]} shot(s) on this hole so far.`:''}
 WEATHER: ${w.temp!==''&&w.temp!=null?w.temp+'°F, ':''}${w.spd?'wind '+w.spd+' mph from '+(w.dir||'?'):'calm or unknown wind'}${w.gust?', gusts '+w.gust:''}${w.cond?', '+w.cond:''}. Relative to the hole: ${wi.text}`}
 const SYS0=`You are an expert disc golf caddy. Recommend only discs from the player's BAG. Account for the player's hand and throw (for a right-hand backhand thrower turn goes right and fade goes left; mirror that for left-hand backhand and right-hand forehand). Wind rules: headwind makes discs play less stable (more turn) so go more stable; tailwind makes them more stable, so go less stable and add glide; crosswind from the right on a RHBH hyzer pushes the disc down, an anhyzer into the wind lifts. Cold air (under 50°F) costs distance, so club up. Wet conditions: favor grippy plastic and controlled throws.
@@ -984,7 +988,7 @@ $('wGet').onclick=()=>liveWx(false);
 $('chat').addEventListener('click',e=>{if(e.target.closest('[data-wxedit]'))$('wxSheet').hidden=false});
 
 /* ---------- bag ---------- */
-const gkey=d=>[d.brand,d.name,d.plastic].map(x=>String(x||'').trim().toLowerCase()).join('|');
+const gkey=d=>[d.brand,d.name,d.plastic,+d.stab||0].map(x=>String(x||'').trim().toLowerCase()).join('|');
 let G=[];const vin=d=>view==='all'||inB(d,view);
 function groups(){const m=new Map();S.discs.forEach(d=>{const k=gkey(d);if(!m.has(k))m.set(k,[]);m.get(k).push(d)});return[...m.values()].sort((a,b)=>(b.some(vin)-a.some(vin))||b[0].speed-a[0].speed||String(a[0].name).localeCompare(b[0].name))}
 const PEN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
@@ -1008,7 +1012,7 @@ const stack=ib===n?(n>1?`x${n}`:''):ib?`x${ib} · ${n-ib} more in collection`:(n
 const inbags=[...new Set(g.flatMap(x=>x.bags||[]))].map(bn).filter(Boolean);
 const head=!coll&&!ib&&!sep?(sep=true,`<h3 class="dsep">Add from your collection</h3>`):'';
 return`${head}<div class="disc ${ib?'':'out'}">${d.photo?`<div class="dot dpic" style="background:url(${d.photo}) center/cover"><span>${esc(d.speed)}</span></div>`:`<div class="dot" style="background:${TCOL[d.type]||'#555'}">${esc(d.speed)}</div>`}
-<div class="dbody"><div class="dhead"><div><strong class="dn">${esc(d.name)}</strong>${stack?` <span class="stack">${esc(stack)}</span>`:''}<br><span class="mute">${esc([d.brand,d.plastic].filter(Boolean).join(' · '))}</span></div><div class="dctl">${coll?'':`<label class="dchk" title="In ${esc(bn(view))}"><input type="checkbox" data-in="${i}" ${ib?'checked':''} aria-label="In ${esc(bn(view))}"></label>`}<button class="b s more" data-ed="${i}" aria-label="Edit ${esc(d.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div></div><span class="fl">${esc(flight(d))}</span> <span class="mute">· ${esc(d.type)}${cols.length?' · '+esc(cols.join(', ')):''}${wts.length?' · '+esc(wts.join(', '))+'g':''}${d.wear?' · '+esc(d.wear):''}</span>${coll?`<br><span class="inb">${inbags.length?'In '+esc(inbags.join(', ')):'Not in a bag yet'}</span>`:''}${d.notes?`<br><span class="mute">${esc(d.notes)}</span>`:''}</div></div>`}).join('')}
+<div class="dbody"><div class="dhead"><div><strong class="dn">${esc(d.name)}</strong>${stack?` <span class="stack">${esc(stack)}</span>`:''}<br><span class="mute">${esc([d.brand,d.plastic].filter(Boolean).join(' · '))}</span></div><div class="dctl">${coll?'':`<label class="dchk" title="In ${esc(bn(view))}"><input type="checkbox" data-in="${i}" ${ib?'checked':''} aria-label="In ${esc(bn(view))}"></label>`}<button class="b s more" data-ed="${i}" aria-label="Edit ${esc(d.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div></div><span class="fl">${esc(flight(d))}</span>${stabTag(d.stab)} <span class="mute">· ${esc(d.type)}${cols.length?' · '+esc(cols.join(', ')):''}${wts.length?' · '+esc(wts.join(', '))+'g':''}${d.wear?' · '+esc(d.wear):''}</span>${coll?`<br><span class="inb">${inbags.length?'In '+esc(inbags.join(', ')):'Not in a bag yet'}</span>`:''}${d.notes?`<br><span class="mute">${esc(d.notes)}</span>`:''}</div></div>`}).join('')}
 $('discs').addEventListener('change',e=>{const i=e.target.dataset.in;if(i==null)return;G[+i].forEach(d=>{setB(d,e.target.checked,view);saveDisc(d)});renderBag();renderCaddy()});
 $('discs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const{ed,inc,dec}=b.dataset;
 if(ed!=null){const g=G[+ed];discForm(g[0],false,g)}
@@ -1033,6 +1037,7 @@ ${pre?`<label style="margin-top:10px">Pick a popular disc<select id="dPre"><opti
 <label>Wear<select id="dWear">${['','New','Seasoned','Beat in','Flippy'].map(t=>`<option ${t===d.wear?'selected':''} value="${t}">${t||'—'}</option>`).join('')}</select></label>
 </div>
 <div class="dphoto"><div class="dot dprev" id="dPrev"></div><div class="row" style="gap:6px"><button class="b s" id="dPhB">Add photo</button><button class="b s" id="dPhX" hidden>Remove photo</button></div><input type="file" id="dPhF" accept="image/*" hidden></div>
+<div class="stabrow"><div><span class="lbl" style="margin:0">Stability vs. its numbers</span><br><span class="mute" id="stT"></span></div><div class="row qty" style="gap:0;flex-wrap:nowrap"><button class="b s" id="stM" aria-label="More understable">−</button><output id="stN" aria-live="polite">0</output><button class="b s" id="stP" aria-label="More overstable">+</button></div></div>
 <label style="margin-top:10px">How it flies for you<input id="dNotes" value="${esc(d.notes)}" placeholder="e.g. my go-to hyzer flip, 280 ft"></label>
 <span class="lbl" style="margin-top:12px">Bags</span><div class="row dbags">${S.bags.list.map(b=>`<label class="chip"><input type="checkbox" data-db="${esc(b.id)}" ${(grp||[d]).some(x=>(x.bags||[]).includes(b.id))?'checked':''}> ${esc(b.name)}</label>`).join('')}</div>
 <div class="row" style="margin-top:14px;justify-content:space-between">
@@ -1052,13 +1057,14 @@ if(r.found===false)toast('Could not find that disc');else{$('dBrand').value=r.br
 catch(x){toast('Lookup failed')}e.target.disabled=false;e.target.textContent='Look up flight numbers'};
 if(!n)$('dDel').onclick=()=>{const ids=(grp||[d]).map(x=>x.id);S.discs=S.discs.filter(x=>!ids.includes(x.id));ids.forEach(id=>del('disc-'+id));closeOv();renderBag();toast(ids.length>1?ids.length+' discs removed':'Disc removed')};
 const have=(grp||[d]).length;let qty=n?1:have;{const q=d2=>{qty=Math.max(1,Math.min(12,qty+d2));$('qN').textContent=qty;$('qM').disabled=qty===1};$('qM').onclick=()=>q(-1);$('qP').onclick=()=>q(1);q(0)}
+let stab=+d.stab||0;const drawSt=()=>{$('stN').textContent=stab>0?'+'+stab:stab;$('stT').textContent=stabTxt(stab);$('stM').disabled=stab<=-3;$('stP').disabled=stab>=3};drawSt();$('stM').onclick=()=>{stab=Math.max(-3,stab-.5);drawSt()};$('stP').onclick=()=>{stab=Math.min(3,stab+.5);drawSt()};
 let ph=d.photo||'';const drawPh=()=>{const e=$('dPrev');e.style.background=ph?`url(${ph}) center/cover`:(TCOL[$('dType').value]||'#555');e.textContent=ph?'':($('dSp').value||'');$('dPhB').textContent=ph?'Change photo':'Add photo';$('dPhX').hidden=!ph};drawPh();
 $('dPhB').onclick=()=>$('dPhF').click();$('dPhX').onclick=()=>{ph='';drawPh()};
 $('dPhF').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{const bmp=await createImageBitmap(f);const z=240,c=document.createElement('canvas');c.width=c.height=z;const m=Math.min(bmp.width,bmp.height);c.getContext('2d').drawImage(bmp,(bmp.width-m)/2,(bmp.height-m)/2,m,m,0,0,z,z);ph=c.toDataURL('image/jpeg',.8);drawPh()}catch(x){toast('That photo could not be used')}e.target.value=''};
-const save=more=>{const v={...d,photo:ph,brand:$('dBrand').value.trim(),name:$('dName').value.trim(),plastic:$('dPlas').value.trim(),color:$('dCol').value.trim(),type:$('dType').value,speed:+$('dSp').value,glide:+$('dGl').value,turn:+$('dTu').value,fade:+$('dFa').value,weight:$('dWt').value,wear:$('dWear').value,notes:$('dNotes').value.trim()};
+const save=more=>{const v={...d,photo:ph,stab,brand:$('dBrand').value.trim(),name:$('dName').value.trim(),plastic:$('dPlas').value.trim(),color:$('dCol').value.trim(),type:$('dType').value,speed:+$('dSp').value,glide:+$('dGl').value,turn:+$('dTu').value,fade:+$('dFa').value,weight:$('dWt').value,wear:$('dWear').value,notes:$('dNotes').value.trim()};
 if(!v.name){toast('Give the disc a name');return}const pick=[...$('ovc').querySelectorAll('[data-db]')],bT=pick.some(x=>x.checked!==x.defaultChecked),nb=pick.filter(x=>x.checked).map(x=>x.dataset.db);if(n)v.bags=nb;
 if(n){for(let k=0;k<qty;k++){const c={...v,id:k?uid():v.id};S.discs.push(c);saveDisc(c)}Quip.say(pick2(['New plastic! Can\'t wait to throw it.','Ooh, nice pickup.',`A ${v.name}! Good choice.`]));toast(`Added ${qty>1?qty+' ':''}${(v.brand+' '+v.name).trim()}${qty>1?'s':''} to ${nb.length?S.bags.list.filter(b=>nb.includes(b.id)).map(b=>b.name).join(' and '):'your collection'}`)}
-else{for(const o of grp||[d]){const u={...o,...v,id:o.id,bags:bT?nb:o.bags};for(const f of['weight','color','wear'])if(v[f]===d[f])u[f]=o[f];const i=S.discs.findIndex(x=>x.id===o.id);if(i<0)S.discs.push(u);else S.discs[i]=u;saveDisc(u)}
+else{for(const o of grp||[d]){const u={...o,...v,id:o.id,bags:bT?nb:o.bags};for(const f of['weight','color','wear','stab'])if(v[f]===d[f])u[f]=o[f];const i=S.discs.findIndex(x=>x.id===o.id);if(i<0)S.discs.push(u);else S.discs[i]=u;saveDisc(u)}
 const cur=S.discs.filter(x=>(grp||[d]).some(o=>o.id===x.id));
 for(let k=cur.length;k<qty;k++){const c={...cur[cur.length-1],id:uid()};if(view!=='all')setB(c,true,view);S.discs.push(c);saveDisc(c)}
 if(qty<cur.length){const drop=[...cur.filter(x=>!(x.bags||[]).length),...cur.filter(x=>(x.bags||[]).length).reverse()].slice(0,cur.length-qty).map(x=>x.id);S.discs=S.discs.filter(x=>!drop.includes(x.id));drop.forEach(id=>del('disc-'+id))}}
