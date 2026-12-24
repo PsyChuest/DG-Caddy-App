@@ -309,6 +309,7 @@ input.sw:checked{background:var(--acc)}input.sw:checked::before{transform:transl
 #psGo{position:sticky;bottom:0;z-index:2;box-shadow:0 -8px 18px rgb(0 0 0/.18)}
 .pscad button{font-size:24px;color:var(--mute)}.pscad button[aria-pressed=true]{color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}.pscadv{color:var(--acc);letter-spacing:2px}
 .sfsearch{display:grid;grid-template-columns:1fr auto auto;gap:6px;margin:0 0 10px}.sfsearch input{min-width:0}
+.sfhere{width:100%;margin:0 0 10px;border-style:dashed}
 .gps{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
 .gps .b{flex:1 1 120px}
 #mapv{position:fixed;inset:0;z-index:20;background:#000;overflow:hidden}
@@ -1540,7 +1541,7 @@ let osmErr='';if(typeof osmCourses==='function'){try{const list=await osmCourses
 try{const r=await aiJSON(`${q?`Find disc golf courses matching "${q}" (a course name or a place).`:`List up to 10 disc golf courses closest to ${where}.`} Search the web (UDisc course pages, DG Course Review, park and city websites). Return only JSON {"courses":[{"name":string,"city":"City, ST","holes":number,"lat":number,"lon":number,"miles":number distance from ${where||'the searcher'} or null,"rating":number 0-5 average player rating if listed or null,"difficulty":"Easy"|"Moderate"|"Hard"|"Expert"|null,"tags":["up to 3 short tags like Beginner friendly, Wooded, Scenic, Long, Hilly"],"about":"one short sentence about terrain and what it is known for"}]}${q?'':' sorted by distance'}.`,true);
 const list=(r.courses||[]).filter(c=>c&&c.name).map(c=>({name:String(c.name),city:c.city||'',nholes:+c.holes||0,center:isFinite(+c.lat)&&isFinite(+c.lon)&&+c.lat?{lat:+c.lat,lon:+c.lon,z:17}:null,miles:c.miles,webRate:+c.rating||0,diff:['Easy','Moderate','Hard','Expert'].includes(c.difficulty)?c.difficulty:'',tags:(c.tags||[]).slice(0,3).map(String),about:c.about||''}));
 S.nearby={title:q?`Results for “${q}”`:'Courses near you',list,at:Date.now(),where,q:q||'',msg:list.length?'':'No courses found. Try another search.'};lsSave()}
-catch(x){S.nearby={list:[],q:q||'',msg:typeof osmCourses==='function'?(osmErr?'Course search is busy right now. Try again in a minute.':'No courses found on OpenStreetMap. Try a city name, or add the course with Custom.'):'Search failed. '+(x.message||'')}}drawNear()}
+catch(x){S.nearby={list:[],q:q||'',msg:typeof osmCourses==='function'?(osmErr?'Course search is busy right now. Try again in a minute.':'No courses found on OpenStreetMap. Try the town name, or tap “Not listed? Start a course right here”.'):'Search failed. '+(x.message||'')}}drawNear()}
 function addNear(i,play){const c=S.nearby.list[i];if(!c)return;const k=Math.max(1,Math.min(36,c.nholes||18));
 const co={id:uid(),name:c.name,city:c.city,layout:'',holes:Array.from({length:k},()=>({})),src:'',about:c.about,center:c.center,diff:c.diff,tags:c.tags,webRate:c.webRate};S.courses.push(co);saveCourse(co);renderCourses();
 if(play)roundSetup(co.id);else toast(c.name+' saved. Tap Edit, then Look up holes, to fill in the holes.')}
@@ -1608,13 +1609,19 @@ else L.sort((a,b)=>{const x=mi(a),y=mi(b);if(x!=null||y!=null)return(x??1e9)-(y?
 if(sfTab==='near'){/* Edgar (Dec 24): search surrounding courses, then play one and map it as you go */
 const N=S.nearby||{},have=new Set(S.courses.map(c=>c.name.toLowerCase())),W=(N.list||[]).map((c,i)=>({c,i})).filter(x=>!have.has(String(x.c.name).toLowerCase()));
 const wrow=({c,i})=>`<button class="sfc" data-sfn="${i}"><b>${esc(c.name)}</b><span>${[c.city,c.miles!=null&&isFinite(+c.miles)?(+c.miles<10?(+c.miles).toFixed(1):Math.round(c.miles))+' mi':'',c.nholes?c.nholes+' holes':''].filter(Boolean).map(esc).join(' · ')}</span><span class="mute">Not saved yet · tap to play and map it as you go</span></button>`;
-$('sfL').innerHTML=`<form class="sfsearch" id="sfS"><input id="sfQ" type="search" placeholder="Search a course or city" value="${esc(N.q||'')}" enterkeyhint="search"><button class="b s" type="submit">Search</button><button class="b s" type="button" id="sfMe" aria-label="Courses near me">📍 Near me</button></form>`
+$('sfL').innerHTML=`<form class="sfsearch" id="sfS"><input id="sfQ" type="search" placeholder="Search a course or city" value="${esc(N.q||'')}" enterkeyhint="search"><button class="b s" type="submit">Search</button><button class="b s" type="button" id="sfMe" aria-label="Courses near me">📍 Near me</button></form><button class="b s sfhere" type="button" id="sfHere">➕ Not listed? Start a course right here</button>`
 +(L.length?`<h3 class="rsh">Your courses</h3>`+L.map(row).join(''):'')
 +'<div id="sfLib"></div>'+(N.msg&&!W.length?`<p class="mute">${esc(N.msg)}</p>`:'')
 +(W.length?`<h3 class="rsh">${esc(N.title||'Courses near you')}</h3>`+W.map(wrow).join('')+`<p class="mute" style="font-size:12.5px">${N.src==='osm'?'Course data © OpenStreetMap contributors.':'Found with a web search. Details come from public listings and can be off.'}</p>`:'')
 +(!L.length&&!W.length&&!N.msg?'<p class="mute">Search for a course, or tap Near me.</p>':'');
 const go=q=>{findCourses(q).then(()=>{if($('sfL'))draw()});draw()};
-$('sfS').onsubmit=e=>{e.preventDefault();go($('sfQ').value.trim())};$('sfMe').onclick=()=>{$('sfQ').value='';go('')};
+$('sfS').onsubmit=e=>{e.preventDefault();go($('sfQ').value.trim())};
+$('sfHere').onclick=()=>{/* Edgar (Dec 24): a course nobody has listed: name it, start where you stand, mark tees and baskets by GPS as you play */
+$('sfL').innerHTML=`<h3 class="rsh">Start a course here</h3><p class="mute" style="margin:0 0 8px">The map opens where you're standing. On each hole, tap 📍 Map it now and stand on the tee, then at the basket.</p><div class="f"><label>Course name<input id="hN" maxlength="80" placeholder="e.g. Old Orchard Park" value="${esc($('sfQ')?.value||'')}"></label><label>Holes<input id="hH" type="number" min="1" max="36" value="18" inputmode="numeric"></label></div><div class="row" style="gap:8px;margin-top:10px"><button class="b s" id="hBack">Back</button><button class="b p" id="hGo" style="flex:1">Start here</button></div>`;
+$('hBack').onclick=draw;$('hGo').onclick=async()=>{const name=$('hN').value.trim();if(!name){toast('Give the course a name');$('hN').focus();return}const n=Math.max(1,Math.min(36,+$('hH').value||18));$('hGo').disabled=true;$('hGo').textContent='Finding your spot…';
+let w=null;try{if(typeof gpsOnce==='function')w=await gpsOnce().catch(()=>null)}catch(e){}
+const co={id:uid(),name,city:S.profile.city||'',layout:'',holes:Array.from({length:n},()=>({})),src:'',center:w&&w.lat?{lat:w.lat,lon:w.lon,z:17}:null};S.courses.push(co);saveCourse(co);renderCourses();
+if(!co.center)toast("Couldn't get GPS, so the map starts zoomed out. You can still mark holes on the satellite photo.");closeOv();roundSetup(co.id)}};$('sfMe').onclick=()=>{$('sfQ').value='';go('')};
 if(typeof sfLibFill==='function')try{sfLibFill($('sfLib'),N.q||'')}catch(x){}
 if(!N.list&&!N.msg&&!sfAuto){sfAuto=1;go('')}return}
 $('sfL').innerHTML=L.length?L.map(row).join(''):`<p class="mute">${sfTab==='recent'?'No rounds played yet.':'No saved courses yet. Use Custom to add one, or search on the Courses tab.'}</p>`};
@@ -2232,7 +2239,8 @@ $('mJarvis').onclick=openJarvis;$('jClose').onclick=closeJarvis;$('jWx').onclick
    Nominatim to turn a typed city into a spot. Only runs when the person searches. Credit: © OpenStreetMap contributors. */
 const OVP=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter'];
 async function ovp(qs){let last;for(const u of OVP){try{const r=await fetch(u,{method:'POST',body:new URLSearchParams({data:qs})});if(r.ok)return await r.json();last=new Error('HTTP '+r.status)}catch(e){last=e}}throw last||new Error('map search failed')}
-async function geoPlace(q){const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=us&q='+encodeURIComponent(q));if(!r.ok)return null;const j=await r.json();return j[0]?{lat:+j[0].lat,lon:+j[0].lon}:null}
+async function geoPlace(q){const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&addressdetails=1&countrycodes=us&q='+encodeURIComponent(q));if(!r.ok)return null;const j=await r.json(),x=j[0];if(!x)return null;const a=x.address||{},st=(a['ISO3166-2-lvl4']||'').replace(/^US-/,'');
+return{lat:+x.lat,lon:+x.lon,name:x.name||'',city:[a.city||a.town||a.village||a.hamlet||a.county,st].filter(Boolean).join(', '),town:['city','town','village','hamlet','county','state','administrative','postcode'].includes(x.addresstype||x.type)}}
 function osmMap(els,from){const seen=new Set();return(els||[]).map(e=>{const g=e.tags||{},lat=e.lat??e.center?.lat,lon=e.lon??e.center?.lon;if(lat==null)return null;
 const name=g.name||g['name:en']||'Disc golf course',city=[g['addr:city'],g['addr:state']].filter(Boolean).join(', '),k=name.toLowerCase()+Math.round(lat*200)+Math.round(lon*200);if(seen.has(k))return null;seen.add(k);
 const mi=from?distFt(from,{lat,lon})/5280:null;return{name,city,nholes:+(g.holes||g['disc_golf:holes'])||0,center:{lat,lon,z:17},miles:mi!=null?Math.round(mi*10)/10:null,webRate:0,diff:'',tags:[],about:g.description||'',osm:e.type+'/'+e.id}}).filter(Boolean).sort((a,b)=>(a.miles??1e9)-(b.miles??1e9)).slice(0,25)}
@@ -2242,7 +2250,10 @@ const T='["leisure"="disc_golf_course"]',head='[out:json][timeout:25];';
 if(!q){if(!at)throw new Error('no location');return osmMap((await ovp(`${head}nwr${T}(around:50000,${at.lat},${at.lon});out center tags 60;`)).elements,at)}
 const rx=q.replace(/[^\p{L}\p{N} '&-]/gu,' ').replace(/\s+/g,' ').trim();if(!rx)return[];
 if(at){const L=osmMap((await ovp(`${head}nwr${T}["name"~"${rx}",i](around:150000,${at.lat},${at.lon});out center tags 25;`)).elements,at);if(L.length)return L}
-const pl=await geoPlace(q).catch(()=>null);if(!pl)return[];return osmMap((await ovp(`${head}nwr${T}(around:30000,${pl.lat},${pl.lon});out center tags 40;`)).elements,at||pl)}
+const pl=await geoPlace(q).catch(()=>null);if(!pl)return[];const L=osmMap((await ovp(`${head}nwr${T}(around:30000,${pl.lat},${pl.lon});out center tags 40;`)).elements,at||pl);
+/* not on the map as a disc golf course, but the place exists (e.g. a park): offer it so it can be played and mapped */
+if(!pl.town&&pl.name&&!L.some(c=>distFt(c.center,pl)<2000)){const mi=at?Math.round(distFt(at,pl)/528)/10:null;L.unshift({name:pl.name,city:pl.city,nholes:0,center:{lat:pl.lat,lon:pl.lon,z:17},miles:mi,webRate:0,diff:'',tags:[],about:'Not listed as a disc golf course yet. Play it and map the holes as you go.',osm:'place'})}
+return L}
 
 /* ---------- accounts: saved data, friends and live scorecards (Supabase) ----------
    The phone stays the source of truth, so everything works signed out or with no signal.
