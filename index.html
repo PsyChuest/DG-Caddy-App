@@ -500,6 +500,9 @@ nav button,.ptog button{position:relative}.ptog.three{grid-template-columns:repe
 
 .gps .row{flex-wrap:wrap}
 .keyrow{display:flex;gap:8px;flex-wrap:nowrap}
+.lnew{background:var(--acc);color:#1a0d04;border-radius:99px;padding:0 8px;font-weight:700}.lby{margin:4px 0 0;font-size:13.5px}
+.lstars{display:flex;gap:4px}.lstars button{background:none;border:0;padding:4px 6px;min-width:44px;min-height:44px;font-size:30px;line-height:1;color:var(--line);cursor:pointer}.lstars button[aria-pressed=true]{color:#f5a400}
+.ldiff{display:flex;flex-wrap:wrap;gap:8px}.sfc:disabled{opacity:.55}
 </style>
 </head>
 <body>
@@ -722,6 +725,8 @@ nav button,.ptog button{position:relative}.ptog.three{grid-template-columns:repe
 <li><b>People who find you by username, or have a friend request open with you,</b> see your photo, name, bio and rating.</li>
 <li><b>People who scan your QR code</b> see the same, and can join the live round you are playing. Each code works for up to 15 minutes. The camera picture stays on the phone that scans.</li>
 <li><b>Friends you accept</b> also see your username, how many discs you have, the course, date and your scores for rounds you finish, the stats and rating worked out from them, and when you are playing a live round. Not your card mates, throws, steps, discs, chats or location.</li>
+<li><b>Courses you share</b> can be found by every player: the name, city, holes and map, marked as mapped by the community, never by name. Your star rating and difficulty vote count toward the course, and so do your scores there, but players only see the averages and totals. Your review, hole notes and photo stay yours. Rounds marked Only me are left out.</li>
+<li><b>To list shared courses near you</b>, the app sends your location rounded to about half a mile.</li>
 <li><b>In a live round</b>, everyone in it sees the course and map, player names and scores, and can enter scores. Those scores stay on their cards.</li>
 <li><b>Questions you ask <span data-cn>Jarvis</span></b> and disc photos you snap go to Anthropic with your own API key.</li>
 <li><b>Your location</b> is used on this phone for distances and maps. It is sent to the weather service when you check the weather and, when you look for courses near you, to Anthropic.</li>
@@ -1401,7 +1406,7 @@ $('pmX').onclick=closeOv;$('ovc').querySelector('.pmlist').onclick=e=>{const b=e
    Over the 5.0 line each stroke per 18 costs 4/36 (a first-timer is ~36 worse). */
 const DADJ={Easy:-.05,Moderate:0,Hard:.1,Expert:.2},RT_AVG=12;
 function holeExp(r,i){const c=S.courses.find(x=>x.id===r.courseId),d=+(r.dists?.[i]||c?.holes?.[i]?.dist||0),par=+(r.pars[i]||3);
-const base=d>0?Math.min(1.75+d/500,par+.2):par-RT_AVG/18;return base+(DADJ[r.diff||c?.diff]||0)}
+const base=d>0?Math.min(1.75+d/500,par+.2):par-RT_AVG/18;return base+(c?.com?.adj??DADJ[r.diff||c?.diff]??0)}
 function rate10(d){const v=d<=0?5+.1163*Math.pow(-d,1.25):5-d*4/36;return Math.round(Math.max(1,Math.min(10,v))*10)/10}
 function roundRating(r,pl){if(r.teams||r.noStats)return null;pl=pl||r.players.find(x=>x.me)||r.players[0];if(!pl)return null;let k=0,sc=0,ex=0;pl.scores.forEach((v,i)=>{if(v){k++;sc+=v;ex+=holeExp(r,i)}});
 if(k<9)return null;return rate10((sc-ex)*18/k-RT_AVG)}
@@ -1509,17 +1514,17 @@ const estT=n=>{const m=Math.round(n*4.4);return m>=60?`${Math.floor(m/60)} hr ${
 const DCOL={Easy:'#1f8a4c',Moderate:'#2f6fd6',Hard:'#7a7a7a',Expert:'#1a1a1a'};
 function cImg(c){const u=c.photo||(typeof satThumb==='function'?satThumb(c):'');return u?`style="background-image:url('${u}')"`:''}
 function ccard(c,o={}){const n=c.holes?.length||+c.nholes||0,mi=typeof courseMiles==='function'?courseMiles(c):null,pl=o.near?0:S.plays.filter(x=>x.courseId===c.id).length;
-const diff=c.diff?`<span><i class="ddot" style="background:${DCOL[c.diff]||'#888'}"></i>${esc(c.diff)}</span>`:'';
+const M=c.com||{},df=M.diff||c.diff,diff=df?`<span><i class="ddot" style="background:${DCOL[df]||'#888'}"></i>${esc(df)}</span>`:'';
 return`<div class="ccard"><div class="cimg" ${cImg(c)}>${c.photo||typeof satThumb==='function'&&satThumb(c)?'':`<span class="cini">${esc(c.name.slice(0,1))}</span>`}${o.near?'':`<button class="cfav" data-fav="${esc(c.id)}" aria-pressed="${!!c.fav}" aria-label="Save ${esc(c.name)}">${c.fav?'★':'☆'}</button>`}</div>
-<div class="cbody"><strong class="cname">${esc(c.name)}</strong><div class="cmeta"><span>${esc(c.city||'')}</span>${mi!=null?`<span class="cmi">➤ ${mi<10?mi.toFixed(1):Math.round(mi)} mi</span>`:''}${n?`<span>⛳ ${n}</span>`:''}${c.rate||c.webRate?`<span>★ ${c.rate||(+c.webRate).toFixed(1)}</span>`:''}</div>
-<div class="cmeta">${diff}${n?`<span>Est. ${estT(n)}</span>`:''}${pl?`<span>Played ${pl}×</span>`:''}</div>
+<div class="cbody"><strong class="cname">${esc(c.name)}</strong><div class="cmeta"><span>${esc(c.city||'')}</span>${mi!=null?`<span class="cmi">➤ ${mi<10?mi.toFixed(1):Math.round(mi)} mi</span>`:''}${n?`<span>⛳ ${n}</span>`:''}${M.stars?`<span>★ ${M.stars.toFixed(1)} (${M.starsN})</span>`:c.rate||c.webRate?`<span>★ ${c.rate||(+c.webRate).toFixed(1)}</span>`:''}</div>
+<div class="cmeta">${diff}${n?`<span>Est. ${estT(n)}</span>`:''}${pl?`<span>Played ${pl}×</span>`:''}${c.lib?`<span>${M.mapped>=M.n?'All':M.mapped+' of '+M.n} holes mapped by the community</span>`:''}</div>
 ${(c.tags||[]).length?`<div class="ctags">${c.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}
-${o.near?`<p class="mute" style="margin:6px 0 0;font-size:13.5px">${esc(c.about||'')}</p><div class="row" style="gap:6px;margin-top:10px"><button class="b s p" data-nadd="${o.i}">Save course</button><button class="b s" data-nplay="${o.i}">Play</button></div>`:`<div class="row" style="gap:6px;margin-top:10px"><button class="b s" data-play="${esc(c.id)}">Play</button><button class="b s" data-cmap="${esc(c.id)}">Map</button><button class="b s" data-ec="${esc(c.id)}">Edit</button></div>`}</div></div>`}
+${o.near?`<p class="mute" style="margin:6px 0 0;font-size:13.5px">${esc(c.about||'')}</p><div class="row" style="gap:6px;margin-top:10px"><button class="b s p" data-nadd="${o.i}">Save course</button><button class="b s" data-nplay="${o.i}">Play</button></div>`:`<div class="row" style="gap:6px;margin-top:10px"><button class="b s" data-play="${esc(c.id)}">Play</button><button class="b s" data-cmap="${esc(c.id)}">Map</button><button class="b s" data-ec="${esc(c.id)}">Edit</button>${typeof Lib!=='undefined'?Lib.btn(c):''}</div>`}</div></div>`}
 function renderCourses(){const el=$('courses');$('cSort').textContent='⇅ '+SORTS.find(x=>x[0]===cSort)[1];$('cDiff').textContent='◆ '+(cDiff||'Any difficulty');$('cFav').setAttribute('aria-pressed',cFavOnly);
 const q=cQ.toLowerCase(),last={},cnt={};S.plays.forEach(r=>{last[r.courseId]=Math.max(last[r.courseId]||0,r.started);cnt[r.courseId]=(cnt[r.courseId]||0)+1});
-let L=S.courses.filter(c=>(!q||(c.name+' '+(c.city||'')).toLowerCase().includes(q))&&(!cDiff||c.diff===cDiff)&&(!cFavOnly||c.fav));
+let L=S.courses.filter(c=>(!q||(c.name+' '+(c.city||'')).toLowerCase().includes(q))&&(!cDiff||(c.com?.diff||c.diff)===cDiff)&&(!cFavOnly||c.fav));
 const mi=c=>typeof courseMiles==='function'?courseMiles(c)??1e9:1e9;
-L.sort(cSort==='name'?(a,b)=>a.name.localeCompare(b.name):cSort==='rating'?(a,b)=>(b.rate||0)-(a.rate||0):cSort==='played'?(a,b)=>(cnt[b.id]||0)-(cnt[a.id]||0):cSort==='near'?(a,b)=>mi(a)-mi(b):(a,b)=>(last[b.id]||0)-(last[a.id]||0));
+L.sort(cSort==='name'?(a,b)=>a.name.localeCompare(b.name):cSort==='rating'?(a,b)=>(b.com?.stars||b.rate||0)-(a.com?.stars||a.rate||0):cSort==='played'?(a,b)=>(cnt[b.id]||0)-(cnt[a.id]||0):cSort==='near'?(a,b)=>mi(a)-mi(b):(a,b)=>(last[b.id]||0)-(last[a.id]||0));
 $('cMineH').hidden=!S.courses.length;
 el.innerHTML=L.length?L.map(c=>ccard(c)).join(''):S.courses.length?'<p class="mute">No saved courses match. Press search to look on the web.</p>':'<p class="mute">No saved courses yet. Tap Near me, or search for a course.</p>';
 drawNear()}
@@ -2405,7 +2410,7 @@ async function openMine(){openOv(`<div class="row" style="justify-content:space-
 <p style="margin:6px 0 0"><b>${esc(Y.email)}</b></p>${acct?`<div class="row" style="justify-content:space-between;margin:8px 0"><span>${acct.username?'Username <b>@'+esc(acct.username)+'</b>':'No username yet'}</span><button class="b s" id="cUn">${acct.username?'Change':'Pick one'}</button></div>`:''}<p class="mute" id="cAcS" style="margin:2px 0 12px">${esc(saved())}</p>
 <div class="row"><button class="b" id="cSync">Save now</button><button class="b" id="cFr">Friends</button><button class="b" id="cOut">Sign out</button></div>
 <details style="margin-top:14px"><summary>Change password</summary><form class="cform" id="cPF"><input type="text" autocomplete="username" value="${esc(Y.email)}" hidden><input id="cP" type="password" autocomplete="new-password" minlength="8" placeholder="New password, at least 8 characters" aria-label="New password"><button class="b">Change it</button></form></details>
-<details style="margin-top:14px"><summary>Delete account</summary><p class="mute">This erases your account and everything saved in it for good. What is on this phone stays on this phone. Scores you shared stay on your friends' cards.</p><button class="b danger" id="cDel">Delete my account</button></details>`);
+<details style="margin-top:14px"><summary>Delete account</summary><p class="mute">This erases your account and everything saved in it for good. What is on this phone stays on this phone. Scores you shared stay on your friends' cards, and holes you mapped for the shared courses stay there without your name.</p><button class="b danger" id="cDel">Delete my account</button></details>`);
 if($('cUn'))$('cUn').onclick=()=>openUser(()=>openMine());$('cX').onclick=closeOv;$('cSync').onclick=()=>sync();$('cFr').onclick=()=>openFriends();
 $('cOut').onclick=async()=>{$('cOut').disabled=true;await sync();const n=pending();if(n&&$('cOut').dataset.sure!=='1'){$('cOut').dataset.sure='1';$('cOut').disabled=false;$('cOut').textContent='Sign out anyway';$('cAcS').textContent=`${n} change${n>1?'s have':' has'} not saved to your account yet. ${n>1?'They stay':'It stays'} on this phone and will save when you sign back in.`;return}
 await Live.finish();unlink();Y.out=1;saveY();await sb.auth.signOut({scope:'local'}).catch(()=>{});closeOv();drawAcct();try{localStorage.removeItem('dgc-welc')}catch(e){}askWelcome();toast('Signed out. Your data is still on this phone.')};
@@ -2555,14 +2560,17 @@ function wake(){if(L){if(okRound())flush();else drop()}if(past.length)flushPast(
 /* the course other players receive: only the parts needed to play it */
 const N=v=>v==null||v===''||!Number.isFinite(+v)?undefined:+v,Tx=(v,n=300)=>typeof v==='string'?v.slice(0,n):undefined;
 const Pt=p=>p&&N(p.lat)!=null&&N(p.lon)!=null?{lat:N(p.lat),lon:N(p.lon),...(N(p.alt)!=null?{alt:N(p.alt)}:{})}:undefined,Pts=a=>Array.isArray(a)?a.slice(0,200).map(Pt).filter(Boolean):undefined;
-const cleanHole=h=>{h=h||{};const o={par:N(h.par),dist:N(h.dist),bear:Tx(h.bear,8),elev:Tx(h.elev,40),elevFt:N(h.elevFt),notes:Tx(h.notes),tee:Pt(h.tee),basket:Pt(h.basket),path:Pts(h.path),mandos:Pts(h.mandos),drops:Pts(h.drops),ob:Array.isArray(h.ob)?h.ob.slice(0,40).map(o=>({pts:Pts(o?.pts)||[],zone:!!o?.zone})):undefined};
+const cleanHole=h=>{h=h||{};const o={par:N(h.par),dist:N(h.dist),bear:Tx(h.bear,8),elev:Tx(h.elev,40),elevFt:N(h.elevFt),notes:Tx(h.notes),tee:Pt(h.tee),basket:Pt(h.basket),path:Pts(h.path),mandos:Array.isArray(h.mandos)?h.mandos.slice(0,20).map(m=>Pt(m)&&{...Pt(m),side:m.side==='R'?'R':'L'}).filter(Boolean):undefined,drops:Pts(h.drops),ob:Array.isArray(h.ob)?h.ob.slice(0,40).map(o=>({pts:Pts(o?.pts)||[],zone:!!o?.zone,...(o?.label?{label:Tx(o.label,40)}:{})})):undefined};
 Object.keys(o).forEach(k=>o[k]===undefined&&delete o[k]);return o};
-const cleanCourse=c=>JSON.parse(JSON.stringify({id:/^[a-z0-9]{1,20}$/.test(c.id)?c.id:uid(),name:Tx(c.name,80)||'Course',city:Tx(c.city,80)||'',layout:Tx(c.layout,80)||'',diff:Tx(c.diff,20),center:Pt(c.center),holes:(Array.isArray(c.holes)?c.holes:[]).slice(0,72).map(cleanHole)}));
+const cleanCourse=c=>JSON.parse(JSON.stringify({id:/^[a-z0-9]{1,20}$/.test(c.id)?c.id:uid(),name:Tx(c.name,80)||'Course',city:Tx(c.city,80)||'',layout:Tx(c.layout,80)||'',diff:Tx(c.diff,20),center:Pt(c.center),lib:UUID.test(c.lib)?c.lib:undefined,holes:(Array.isArray(c.holes)?c.holes:[]).slice(0,72).map(cleanHole)}));
 const same=(a,b)=>a.holes.length===b.holes.length&&a.holes.every((h,i)=>(+h.par||0)===(+b.holes[i].par||0));
 function useCourse(raw){const c=cleanCourse(raw);if(!c.holes.length)throw new Error('course');const nm=x=>(x.name+'|'+(x.layout||'')).trim().toLowerCase();
 let m=S.courses.find(x=>(x.id===c.id||nm(x)===nm(c))&&same(x,c));
 if(m){let ch=false;m.holes.forEach((h,i)=>{if(h&&!h.tee&&!h.basket&&c.holes[i].basket){m.holes[i]={...h,...c.holes[i]};ch=true}});if(ch)saveCourse(m);return m.id}
-if(S.courses.some(x=>x.id===c.id))c.id=uid();S.courses.push(c);saveCourse(c);renderCourses();return c.id}
+if(S.courses.some(x=>x.id===c.id))c.id=uid();
+// A shared course stays linked. What came with the round is the starting point, so later edits here count as this player's.
+if(c.lib&&S.courses.some(x=>x.lib===c.lib))delete c.lib;if(c.lib)c.lb=JSON.parse(JSON.stringify(c.holes));
+S.courses.push(c);saveCourse(c);renderCourses();return c.id}
 
 function bind(st){L={id:st.id,code:st.code,rid:S.round.rid,cid:S.round.courseId,n:st.holes,me:st.me,host:st.host,p:[],s:{},t:{},o:{}}}
 async function go(){const c=course();if(!c||!S.round.active){toast('Start a round first');return}
@@ -2696,7 +2704,7 @@ q('head').innerHTML=`${r.discs!=null?`<span class="medal" title="${n} disc${n===
 <span class="av">${pic?`<img src="${pic}" alt="">`:`<span>${esc(nm.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase())}</span>`}</span>
 <div class="pname"><h2>${esc(nm)}</h2>${r.username?`<span class="mute">@${esc(r.username)}</span>`:''}${r.bio?`<p>${esc(txt(r.bio,140))}</p>`:''}${live?'<span class="live">Playing now</span>':''}</div>`;
 q('act').innerHTML=can?`<div class="card hround"><div><strong>Score it together</strong><span class="mute">You're playing ${esc(course().name)}</span></div>${Cloud.invBtn(id)}</div>`:''}
-function fill(r){cur.plays=plays(r.rounds,txt(r.name,40)||'Player');cur.courses=(r.courses||[]).map(c=>({id:txt(c.id),name:'',diff:lvl(c.diff),holes:nums(c.dists).map(dist=>({dist}))}));head(r);q('body').hidden=false;q('note').hidden=true;draw()}
+function fill(r){cur.plays=plays(r.rounds,txt(r.name,40)||'Player');cur.courses=(r.courses||[]).map(c=>({id:txt(c.id),name:'',diff:lvl(c.diff),...(Number.isFinite(c.adj)?{com:{adj:Math.max(-.15,Math.min(.3,c.adj))}}:{}),holes:nums(c.dists).map(dist=>({dist}))}));head(r);q('body').hidden=false;q('note').hidden=true;draw()}
 async function show(id){const f=Cloud.home?.friends.find(x=>x.id===id),me=cur={id,tab:'prog',plays:[],courses:[],v:['4',-1,'rt','all','date']};closeOv();if($('mapv')&&!$('mapv').hidden)minimizeRound();
 tab('friend');q('body').hidden=true;q('note').hidden=false;q('note').textContent='Loading…';q('rm').dataset.frm=id;q('rm').textContent='Remove friend';delete q('rm').dataset.sure;q('rm').disabled=false;head({name:f?.name});
 try{const r=await Cloud.rpc('friend_profile',{p_id:id});if(cur===me&&S.tab==='friend')fill(r)}
@@ -2714,6 +2722,173 @@ else if(d.pl)as(()=>openPlay(d.pl));else if(d.ci){cur.v[1]=+d.ci;draw()}else if(
 else{Cloud.friendTap(e);return}e.stopPropagation()},true);
 const _t=tab;tab=t=>{const f=t==='friend';_t(f?'me':t);root.hidden=!f;if(f){$('v-me').hidden=true;S.tab='friend';scrollTo(0,0)}}}
 return{start,show}})();
+
+/* ---------- shared course library ----------
+   Courses every player can use. A linked course on this phone carries:
+     lib  the shared course's id        com  its stars, difficulty and how much is mapped
+     lb   each hole as the library last had it    lm  this player's own marks    ld  holes still to send    lv  the vote last sent
+   The phone's copy works offline. Anything changed here goes to the library as this player's marks, and the library
+   works out each hole from everyone's: the first map until three players have mapped it, then the median. */
+const Lib=(()=>{
+const ONE=['par','dist','elevFt','tee','basket'],MANY=['path','mandos','drops','ob'],ALL=[...ONE,...MANY];
+const js=v=>Array.isArray(v)?'['+v.map(js).join()+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>k+':'+js(v[k])).join()+'}':JSON.stringify(v)??'null';
+const num=v=>v===''||v==null||!Number.isFinite(+v)?null:Math.round(+v);
+const pt=p=>p&&Number.isFinite(+p.lat)&&Number.isFinite(+p.lon)?{lat:+(+p.lat).toFixed(7),lon:+(+p.lon).toFixed(7)}:null;
+const pts=a=>(Array.isArray(a)?a:[]).map(pt).filter(Boolean);
+// One hole in the library's shape: only what is shared. Notes stay on the phone.
+const norm=h=>{h=h||{};return{par:num(h.par)||null,dist:num(h.dist)||null,elevFt:num(h.elevFt),tee:pt(h.tee),basket:pt(h.basket),path:pts(h.path),drops:pts(h.drops),
+mandos:(h.mandos||[]).map(m=>pt(m)&&{...pt(m),side:m.side==='R'?'R':'L'}).filter(Boolean),
+ob:(h.ob||[]).map(o=>({pts:pts(o?.pts),zone:!!o?.zone,...(o?.label?{label:String(o.label).trim().slice(0,40)}:{})})).filter(o=>o.pts.length>1)}};
+// Pars and distances that came from a web lookup are not ours to share, unless the hole has been mapped here.
+const vals=(c,h)=>{const a=norm(h);if(/^https?:/.test(c.src||'')&&!(h?.tee&&h?.basket))a.par=a.dist=null;return a};
+const blank=(k,v)=>MANY.includes(k)?!v?.length:v==null;
+// What this phone shows for a hole: your own marks, until three players have mapped it.
+const shown=(c,i)=>{const b=c.lb?.[i]||{},m=(+b.n||0)>=3?{}:c.lm?.[i]||{};return{...norm(b),...m}};
+const byId=id=>S.courses.find(c=>c.id===id),linked=()=>S.courses.filter(c=>c.lib);
+const playing=c=>S.round.active&&S.round.courseId===c.id;
+const vote=c=>(+c.rate||'')+'|'+(c.diff||'');
+function unlink(c){for(const k of['lib','lb','lm','ld','lv','com'])delete c[k]}
+
+// Note what changed here since the library last answered.
+function fold(c){if(!c.lb)return false;if(c.holes.length!==c.lb.length){unlink(c);return true}
+c.lm=c.lm||[];const ld=new Set(c.ld||[]);let any=false;
+c.holes.forEach((h,i)=>{const a=vals(c,h),s=shown(c,i),m={...(c.lm[i]||{})},was=js(m);
+for(const k of ALL)if(js(a[k])!==js(s[k])){if(a[k]==null)delete m[k];else m[k]=a[k]}
+if(js(m)!==was){c.lm[i]=m;ld.add(i+1);any=true}});
+if(any)c.ld=[...ld];return any}
+// Take the library's answer. Never while the course is being played: a basket should not move mid-round.
+function apply(c,r){if(playing(c)||!Array.isArray(r.holes)||r.holes.length!==c.holes.length)return false;
+const was=js(c);c.lib=r.id;c.lb=r.holes.map(h=>({n:+h.n||0,...(h.pins?{pins:+h.pins}:{}),...norm(h)}));
+c.com={...com(r),admin:r.admin||undefined};
+c.holes=c.holes.map((h0,i)=>{const h={...h0},s=shown(c,i),before=js(norm(h));
+for(const k of ALL){if(blank(k,s[k])){if(MANY.includes(k))delete h[k]}else if(js(norm(h)[k])!==js(s[k]))h[k]=s[k]}
+if(js(norm(h))!==before){if(h.tee&&h.basket){const d=h.dist;recalc(h);if(d)h.dist=d}
+if(s.elevFt!=null)h.elev=s.elevFt<=-25?'Steep downhill':s.elevFt<=-8?'Downhill':s.elevFt>=8?'Uphill':'Flat'}return h});
+return js(c)!==was}
+const DIFF=['Easy','Moderate','Hard','Expert'];
+const com=r=>{const s=r.stats||{},o={mapped:+r.mapped||0,n:+r.nholes||0,rounds:+s.rounds||0,players:+s.players||0};if(+s.stars){o.stars=+s.stars;o.starsN=+s.starsN||1}
+if(DIFF.includes(s.diff))o.diff=s.diff;if(Number.isFinite(s.adj)){o.adj=Math.max(-.15,Math.min(.3,s.adj));o.fromScores=true}if(r.isNew)o.isNew=true;return o};
+
+/* talking to the library: looking up works signed out, adding needs an account */
+async function read(fn,a){if(Cloud.user)return Cloud.rpc(fn,a);
+const r=await fetch(SB.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify(a)});if(!r.ok)throw new Error('library '+r.status);return r.json()}
+let tm,busy=false,again=false,rawPut=(id,o)=>put(id,o);
+const store=c=>rawPut('course-'+c.id,{kind:'course',...c});
+const soon=(ms=3000)=>{clearTimeout(tm);tm=setTimeout(flush,ms)};
+const wire=c=>(c.ld||[]).map(h=>({h,d:c.lm?.[h-1]||{}}));
+async function flush(){if(busy){again=true;return}busy=true;try{for(const{id}of linked()){let c=byId(id);if(!c)continue;
+if(fold(c)){store(c);if(!c.lib){toast(`${c.name} now has a different number of holes, so it is your own copy`);renderCourses();continue}}
+if(!Cloud.user||!(c.ld?.length||(c.lv??'|')!==vote(c)))continue;
+const sent=js(c.lm||[]),v=vote(c),holes=wire(c);let r;
+try{r=await Cloud.rpc('lib_put',{p_id:c.lib,p_holes:holes,p_stars:+c.rate||null,p_diff:c.diff||null})}
+catch(e){if(/too_far/.test(e.message)&&(c=byId(id))){c.ld=[];store(c);toast('Some marks are too far from the rest of the course, so they were not shared. They are still on this phone.');continue}break}
+// The course may have been edited, replaced or deleted while we waited.
+c=byId(id);if(!c?.lib)continue;fold(c);c.lv=v;if(js(c.lm||[])===sent)c.ld=[];else again=true;
+if(!r){unlink(c)}else if(!c.ld.length)apply(c,r);store(c);renderCourses()}}
+finally{busy=false;if(again){again=false;soon()}}}
+const seen={};
+async function fresh(id){const c=byId(id);if(!c?.lib||playing(c)||Date.now()-(seen[id]||0)<6e5)return;seen[id]=Date.now();
+try{const r=await read('lib_get',{p_id:c.lib}),k=byId(id);if(!k?.lib)return;if(!r){unlink(k);store(k);renderCourses();return}
+if(fold(k)){store(k);soon(0)}if(!k.lib||k.ld?.length)return;if(apply(k,r)){store(k);renderCourses();renderPlays()}}catch(e){delete seen[id]}}
+
+/* finding courses */
+const here=()=>{const p=typeof me!=='undefined'&&me||jget('dgc-loc',null);return p&&Number.isFinite(+p.lat)?{lat:+p.lat,lon:+p.lon}:null};
+const tidy=l=>(Array.isArray(l)?l:[]).map(x=>({id:String(x.id),name:String(x.name||''),city:String(x.city||''),layout:String(x.layout||''),nholes:+x.nholes||0,lat:x.lat,lon:x.lon,mapped:+x.mapped||0,center:x.lat!=null?{lat:+x.lat,lon:+x.lon,z:17}:null,com:com(x),stats:x.stats||{}})).filter(x=>UUID.test(x.id));
+const find=async q=>tidy(await read('lib_search',{p_q:String(q).slice(0,60)}));
+// Rounded to about half a mile: enough to sort courses by distance.
+const near=async(lat,lon)=>tidy(await read('lib_search',{p_q:'',p_lat:+(+lat).toFixed(2),p_lon:+(+lon).toFixed(2)}));
+let R={k:'',list:[]},typing;
+async function look(){const q=cQ.trim(),p=here(),k=q.length>1?'q:'+q.toLowerCase():p?`n:${p.lat.toFixed(2)},${p.lon.toFixed(2)}`:'';if(k===R.k)return;R={k,list:[]};if(!k){draw();return}
+try{const l=q.length>1?await find(q):await near(p.lat,p.lon);if(R.k===k){R.list=l;draw()}}catch(e){if(R.k===k)R.k=''}}
+const stars=c=>c.stars?`★ ${c.stars.toFixed(1)} (${c.starsN})`:'';
+const mapTxt=c=>!c.mapped?'No holes mapped yet':c.mapped>=c.n?'All holes mapped':`${c.mapped} of ${c.n} holes mapped`;
+const dot=d=>`<span><i class="ddot" style="background:${DCOL[d]||'#888'}"></i>${esc(d)}</span>`;
+const have=id=>S.courses.some(c=>c.lib===id);
+function card(x){const mi=courseMiles(x),u=satThumb(x);return`<div class="ccard"><div class="cimg" ${u?`style="background-image:url('${u}')"`:''}>${u?'':`<span class="cini">${esc(x.name.slice(0,1))}</span>`}</div>
+<div class="cbody"><strong class="cname">${esc(x.name)}${x.layout?` <span class="mute">${esc(x.layout)}</span>`:''}</strong><div class="cmeta"><span>${esc(x.city)}</span>${mi!=null?`<span class="cmi">➤ ${mi<10?mi.toFixed(1):Math.round(mi)} mi</span>`:''}<span>⛳ ${x.nholes}</span>${x.com.stars?`<span>${stars(x.com)}</span>`:''}</div>
+<div class="cmeta">${x.com.diff?dot(x.com.diff):''}<span>${mapTxt(x.com)}</span>${x.com.isNew?'<span class="lnew">New</span>':''}</div>
+<p class="mute lby">Mapped by the community</p><div class="row" style="gap:6px;margin-top:10px"><button class="b s p" data-lsave="${esc(x.id)}">Save course</button><button class="b s" data-lplay="${esc(x.id)}">Play</button></div></div></div>`}
+function draw(){const el=$('cLib');if(!el)return;const L=R.list.filter(x=>!have(x.id)&&(!cDiff||x.com.diff===cDiff));
+el.innerHTML=L.length&&!cFavOnly?`<h2 class="csec">Community courses</h2>${L.map(card).join('')}`:''}
+// Save a copy on this phone. Resolves to the local course id.
+async function open(id){const x=S.courses.find(c=>c.lib===id);if(x)return x.id;const r=await read('lib_get',{p_id:id});if(!r){toast('That course is no longer shared');return null}
+const old=S.courses.find(c=>c.lib===r.id);if(old)return old.id;
+const c={id:uid(),name:String(r.name).slice(0,80),city:String(r.city||''),layout:String(r.layout||''),holes:Array.from({length:Math.min(72,+r.nholes||18)},()=>({})),src:'',...(r.lat!=null?{center:{lat:+r.lat,lon:+r.lon,z:17}}:{})};
+apply(c,r);c.lv='|';seen[c.id]=Date.now();S.courses.push(c);saveCourse(c);renderCourses();return c.id}
+async function tap(e){const b=e.target.closest('[data-lsave],[data-lplay]');if(!b)return;b.disabled=true;
+try{const id=await open(b.dataset.lsave||b.dataset.lplay);if(id&&b.dataset.lplay){roundSetup(id)}else if(id)toast('Saved to your courses')}
+catch(x){toast('Could not load that course. Check your signal and try again.')}b.disabled=false}
+// Nearby community courses in Start a round (its Nearby tab leaves a spot for them).
+let F={k:'',list:[]};
+async function fill(el,q){q=String(q||'').trim();const p=here(),k=q.length>1?'q:'+q.toLowerCase():p?`n:${p.lat.toFixed(2)},${p.lon.toFixed(2)}`:'';
+const show=()=>{const l=F.list.filter(x=>!have(x.id)).slice(0,8);if(el.isConnected)el.innerHTML=l.length?`<h3 style="margin:14px 2px 6px">Community courses</h3><div class="sfl" style="margin:0">${l.map(x=>{const mi=courseMiles(x);return`<button class="sfc" data-sfl="${esc(x.id)}"><b>${esc(x.name)}</b><span>${[x.city,mi!=null?(mi<10?mi.toFixed(1):Math.round(mi))+' mi':'',x.nholes+' holes',stars(x.com),mapTxt(x.com)].filter(Boolean).map(esc).join(' · ')}</span>${x.layout?`<span class="mute">${esc(x.layout)}</span>`:''}</button>`}).join('')}</div>`:''};
+if(k===F.k){show();return}F={k,list:[]};if(!k){show();return}
+await new Promise(r=>setTimeout(r,300));if(F.k!==k)return;
+try{const l=q.length>1?await find(q):await near(p.lat,p.lon);if(F.k===k){F.list=l;const e=$('sfLib');if(e){el=e;show()}}}catch(e){if(F.k===k)F.k=''}}
+
+/* sharing one of your courses. Nothing goes out until the person taps Share or picks a match. */
+const err=e=>/too_many/.test(e.message)?'You have shared a lot of courses today. Try again tomorrow.':/too_far/.test(e.message)?'Some marks are miles away from the rest of the course. Fix those holes on the map, then share it.':'Could not reach the course library. Check your signal and try again.';
+const own=c=>c.holes.map(h=>{const a=vals(c,h),m={};for(const k of ALL)if(!blank(k,a[k]))m[k]=a[k];return m});
+const filled=m=>m.flatMap((x,i)=>Object.keys(x).length?[i+1]:[]);
+function share(id,auto){const c=byId(id);if(!c||c.lib)return;if(playing(c)){if(!auto)toast('Finish your round first, then share the course');return}if(auto&&!Cloud.user)return;
+const go=async()=>{const p=cPoint(c);let sim;try{sim=tidy(await Cloud.rpc('lib_similar',{p_name:c.name,p_city:c.city||'',p_lat:p?.lat??null,p_lon:p?.lon??null})).filter(x=>!have(x.id))}catch(e){if(!auto)toast(err(e));return}
+const any=filled(own(c)).length;if(auto&&!any&&!sim.length)return;
+if(sim.length)same(id,sim,any);else if(!any)toast('Map a hole or fill in the pars first, then share it');else ask(id)};
+auto?go():Cloud.need('Sharing a course needs an account.',go)}
+function same(id,sim,any){const c=byId(id);openOv(`<div class="row" style="justify-content:space-between"><h2>Is it one of these?</h2><button class="b s" id="lbX">Cancel</button></div>
+<p class="mute" style="margin:4px 0 8px">These are already in the shared list. Pick yours to join it, and your marks count toward its map.</p>
+<div class="sfl">${sim.map(x=>{const ok=x.nholes===c.holes.length;return`<button class="sfc" data-ls="${esc(x.id)}" ${ok?'':'disabled'}><b>${esc(x.name)}</b><span>${[x.layout,x.city,x.nholes+' holes',mapTxt(x.com)].filter(Boolean).map(esc).join(' · ')}</span>${ok?'':`<span class="mute">Yours has ${c.holes.length} holes, so it can't be joined</span>`}</button>`}).join('')}</div>
+${any?'<button class="b" id="lbN" style="width:100%;margin-top:12px">None of these, share mine</button>':''}`);
+$('lbX').onclick=closeOv;if($('lbN'))$('lbN').onclick=()=>ask(id);
+$('ovc').querySelectorAll('[data-ls]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await read('lib_get',{p_id:b.dataset.ls}),k=byId(id);if(!r||!k)throw new Error('gone');
+k.lib=r.id;k.lb=r.holes.map(h=>({...h,...norm(h)}));
+// Marks that match the library already are a copy of it, not another opinion.
+k.lm=own(k).map((m,i)=>{for(const a in m)if(js(m[a])===js(k.lb[i][a]))delete m[a];return m});k.ld=filled(k.lm);delete k.lv;apply(k,r);
+store(k);closeOv();renderCourses();toast('Joined. Your marks now count toward the shared map.');soon(0)}catch(e){b.disabled=false;toast(err(e))}})}
+function ask(id){const c=byId(id),n=c.holes.filter(h=>h.tee&&h.basket).length;openOv(`<h2>Share ${esc(c.name)} with everyone?</h2>
+<p style="margin:6px 0">Every DG Caddy player will be able to find and play it. It will say “Mapped by the community”, never your name.</p>
+<p class="mute" style="margin:6px 0"><b>Shared:</b> name, city, layout, ${n?`${n} mapped hole${n>1?'s':''} with OB and mandos, `:''}pars and distances, your star rating and difficulty vote. Rounds you finish there count toward its difficulty and totals, except ones marked Only me. Players see averages, never whose they are.<br><b>Stays yours:</b> your review, hole notes, photo, throws and scorecards.</p>
+<p class="mute" style="margin:6px 0 12px">Keep it private if it is on someone's own land, like a backyard course.</p>
+<div class="row"><button class="b p" id="lbG">Share it</button><button class="b" id="lbX">Keep it private</button></div>`);
+$('lbX').onclick=closeOv;$('lbG').onclick=async()=>{const b=$('lbG');b.disabled=true;const p=cPoint(c),m=own(c);
+try{const v=vote(c),r=await Cloud.rpc('lib_new',{p_name:c.name,p_city:c.city||'',p_layout:c.layout||'',p_n:c.holes.length,p_lat:p?.lat??null,p_lon:p?.lon??null,p_holes:filled(m).map(h=>({h,d:m[h-1]})),p_stars:+c.rate||null,p_diff:c.diff||null});
+const k=byId(id);if(k){k.lib=r.id;k.lb=r.holes.map(h=>({...h,...norm(h)}));k.lm=m;k.ld=[];k.lv=v;k.com=com(r);store(k)}closeOv();renderCourses();toast(c.name+' is shared. Thank you!');soon()}
+catch(e){b.disabled=false;toast(err(e))}}}
+
+/* one shared course: what the community says, your vote, and a way to report a problem */
+function sheet(id){const c=byId(id);if(!c?.lib)return;const m=c.com||{},pins=(c.lb||[]).flatMap((h,i)=>h.pins?[i+1]:[]),three=(c.lb||[]).filter(h=>h.n>=3).length;
+openOv(`<div class="row" style="justify-content:space-between"><h2>${esc(c.name)}</h2><button class="b s" id="lbX">Done</button></div>
+<p class="mute" style="margin:2px 0 0">Mapped by the community · ${mapTxt(m)}</p>
+<div class="kpis"><div class="kpi"><b>${m.stars?'★ '+m.stars.toFixed(1):'–'}</b><span>${m.starsN?m.starsN+' rating'+(m.starsN>1?'s':''):'No ratings yet'}</span></div><div class="kpi"><b style="font-size:17px;line-height:28px">${esc(m.diff||'–')}</b><span>${m.fromScores?'From scores':m.diff?'From votes':'Difficulty'}</span></div><div class="kpi"><b>${m.rounds||0}</b><span>Round${m.rounds===1?'':'s'} played</span></div></div>
+<h3 style="margin:12px 0 4px">Your rating</h3><div class="lstars" id="lbS">${[1,2,3,4,5].map(i=>`<button data-s="${i}" aria-label="${i} star${i>1?'s':''}" aria-pressed="${(+c.rate||0)>=i}">★</button>`).join('')}</div>
+<h3 style="margin:12px 0 4px">How hard is it?</h3><div class="ldiff" id="lbD">${DIFF.map(d=>`<button class="cchip" data-d="${d}" aria-pressed="${c.diff===d}">${d}</button>`).join('')}</div>
+<p class="mute" style="margin:12px 0 0;font-size:13.5px">${m.fromScores?'Difficulty follows the scores people shoot here, compared with what they shoot elsewhere. It counts in round ratings.':'Difficulty comes from votes for now. Once three players with rounds elsewhere have played here, it follows their scores and counts in round ratings.'} ${three?`${three} hole${three>1?'s use':' uses'} the middle of everyone's marks.`:'Each hole uses its first map until three players have mapped it, then the middle of everyone’s marks.'}</p>
+${pins.length?`<p class="mute" style="margin:8px 0 0;font-size:13.5px">Hole${pins.length>1?'s':''} ${pins.join(', ')} may have a second basket spot: someone marked it over 100 ft away.</p>`:''}
+<div class="row" style="margin-top:14px"><button class="b s" id="lbF">Report a problem</button></div>
+${m.admin?`<div class="row" style="margin-top:10px"><button class="b s danger" id="lbH">Hide for everyone</button><button class="b s" id="lbM">Merge a duplicate</button></div><div id="lbL"></div>`:''}`);
+$('lbX').onclick=closeOv;$('lbF').onclick=()=>{closeOv();openFeedback('Shared course: '+c.name)};
+const set=(k,v)=>{const x=byId(id);if(!x)return;x[k]=x[k]===v?'':v;saveCourse(x);soon(600);renderCourses();sheet(id)};
+$('lbS').onclick=e=>{const b=e.target.closest('[data-s]');if(b)set('rate',+b.dataset.s)};$('lbD').onclick=e=>{const b=e.target.closest('[data-d]');if(b)set('diff',b.dataset.d)};
+if(m.admin){$('lbH').onclick=async e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to hide';return}try{await Cloud.rpc('lib_admin',{p_id:c.lib,p_do:'hide'});closeOv();toast('Hidden. Players keep the copies they saved.')}catch(x){toast(err(x))}};
+$('lbM').onclick=async()=>{try{const p=cPoint(c),l=tidy(await Cloud.rpc('lib_similar',{p_name:c.name,p_city:c.city||'',p_lat:p?.lat??null,p_lon:p?.lon??null})).filter(x=>x.id!==c.lib&&x.nholes===c.holes.length);
+$('lbL').innerHTML=l.length?`<p class="mute">Which one is the same course? Its marks and ratings move here, and it leaves the list. This can't be undone.</p>${l.map(x=>`<button class="b s" data-m="${esc(x.id)}" style="margin:4px 4px 0 0">${esc(x.name)}${x.layout?' · '+esc(x.layout):''} (${x.mapped} mapped)</button>`).join('')}`:'<p class="mute">No similar course with the same number of holes nearby.</p>';
+$('lbL').onclick=async e=>{const b=e.target.closest('[data-m]');if(!b)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to merge';return}try{await Cloud.rpc('lib_admin',{p_id:b.dataset.m,p_do:'merge',p_into:c.lib});closeOv();toast('Merged');R.k='';look();delete seen[id];fresh(id)}catch(x){toast(err(x))}}}catch(x){toast(err(x))}}}}
+// After a finished round, ask once: rate a shared course, or share one you mapped yourself.
+function played(c){if(!c||c.asked||(c.lib?c.rate:!Cloud.user||!c.holes.some(h=>h.tee&&h.basket)))return;c.asked=1;saveCourse(c);const id=c.id;setTimeout(()=>{if($('ov').hidden&&!S.round.active)c.lib?sheet(id):share(id,true)},1200)}
+
+const btn=c=>!on?'':c.lib?`<button class="b s" data-lcom="${esc(c.id)}">Community</button>`:`<button class="b s" data-lshare="${esc(c.id)}">Share</button>`;
+const on=Cloud.on;
+function start(){if(!on)return;rawPut=put;const _p=put;put=(id,o)=>{const r=_p(id,o);if(id.startsWith('course-')&&o.lib)soon();return r};
+const box=document.createElement('div');box.id='cLib';$('cNear').before(box);box.onclick=tap;
+const _r=renderCourses;renderCourses=()=>{_r();draw();clearTimeout(typing);typing=setTimeout(look,400)};
+$('courses').addEventListener('click',e=>{const s=e.target.dataset.lshare,m=e.target.dataset.lcom;if(s)share(s);if(m)sheet(m)});
+const _s=roundSetup;roundSetup=(id,edit,opt)=>{if(!edit&&id)fresh(id);return _s(id,edit,opt)};
+const _f=courseForm;courseForm=c=>{_f(c);if(c)return;const had=new Set(S.courses.map(x=>x.id)),b=$('cSave'),go=b.onclick;b.onclick=()=>{go();const x=S.courses.find(y=>!had.has(y.id));if(x)share(x.id,true)}};
+const _a=archiveRound;archiveRound=d=>{const c=course();_a(d);if(d&&S.plays.some(r=>r.id===S.round.rid&&!r.noStats))played(c)};
+const _t=tab;tab=t=>{_t(t);if(t==='courses'){look();linked().forEach(c=>fresh(c.id))}};
+addEventListener('online',()=>soon(1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)soon(1500)});soon(4000)}
+return{on,start,near,find,open,share,sheet,fill,btn,flush,fresh}})();
+function sfLibFill(el,q){if(Lib.on)Lib.fill(el,q)}
 
 /* ---------- Jarvis says (header quips) ---------- */
 const Quip=(()=>{let last='',timer=0,hold=0;const el=$('quip'),sp=el.querySelector('span');
@@ -2757,7 +2932,7 @@ $('impGo').onclick=()=>{try{const d=JSON.parse($('impT').value);if(!Array.isArra
 const merge=(cur,inc)=>{const m=new Map(cur.map(x=>[x.id,x]));inc.forEach(x=>{const y={...x};delete y.kind;m.set(y.id,y)});return[...m.values()]};
 S.discs=merge(S.discs,d.discs);S.courses=merge(S.courses,d.courses);if(d.bags?.list?.length)S.bags=d.bags;if(d.profile){const p={...d.profile};delete p.kind;S.profile={...S.profile,...p}}
 lsSave();renderAll();$('impT').value='';$('impT').hidden=$('impGo').hidden=true;toast(`Loaded ${d.discs.length} discs and ${d.courses.length} courses`)}catch(e){toast('That backup text could not be read')}};
-updResume();Live.start();Pal.start();Cloud.start();
+updResume();Live.start();Pal.start();Cloud.start();Lib.start();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
