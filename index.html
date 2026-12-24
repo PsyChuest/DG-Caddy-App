@@ -2039,9 +2039,9 @@ const gBtn=(or='or use your email')=>`<div class="ggl" ${gOn?'':'hidden'}><butto
 async function askGoogle(){try{const r=await fetch(SB.url+'/auth/v1/settings',{headers:{apikey:SB.key}});if(!r.ok)return;const was=gOn;gOn=!!(await r.json()).external?.google;jset('dgc-ggl',gOn?1:0);if(gOn===was)return;document.querySelectorAll('.ggl').forEach(b=>b.hidden=!gOn);if($('wSkip'))welcome(!$('welc').hidden)}catch(e){}}
 async function google(b){b.disabled=true;setTimeout(()=>b.disabled=false,6000);
 try{try{await load()}catch(e){if(!sb)throw e}ok(await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:here(),queryParams:{prompt:'select_account'}}}))}catch(e){b.disabled=false;toast(authMsg(e))}}
-async function fromGoogle(code){welcome(true,'Signing you in…');
+async function fromGoogle(code,err){welcome(true,'Signing you in…');
 const fail=t=>{if(Y&&!Y.out)welcome(false);else welcome(true);toast(t)};
-if(!code){fail('Google sign-in was cancelled.');return}
+if(!code){fail(err==='access_denied'?'Google sign-in was cancelled.':'Google sign-in is not working right now. Try again later, or sign in with email.');return}
 let u;try{await load();u=ok(await sb.auth.exchangeCodeForSession(code)).user}
 catch(e){fail(/verifier|flow.?state|pkce/i.test((e.name||'')+(e.code||'')+(e.message||''))?'Google sign-in did not finish. Try it again from DG Caddy.':authMsg(e));return}
 const go=async()=>{try{if(chan){sb.removeChannel(chan);chan=null}acct=home=null;const m=u.user_metadata||{};await adopt(u,m.full_name||m.name||'');
@@ -2171,7 +2171,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.gb');if(b)googl
 // Google can finish in a second window of the app. Pick up the account it signed in to.
 addEventListener('storage',e=>{if(e.key==='dgc-sync'&&(!Y||Y.out)&&jget('dgc-sync',null)?.uid&&!jget('dgc-sync',null).out)location.reload()});
 const q=new URLSearchParams(location.search),f=q.get('friend'),k=q.get('p'),code=q.get('code'),back=code||q.get('error');if(f||k||back)history.replaceState(null,'',here());
-drawAcct();askGoogle();if(back){fromGoogle(code);return}
+drawAcct();askGoogle();if(back){fromGoogle(code,q.get('error'));return}
 if(Y&&!Y.out)load().then(async()=>{if(!user){drawAcct();return}await sync();await account();loadHome()}).catch(()=>{note='No signal. Changes are kept on this phone and will save when you are back online.';drawAcct();dirty(60000)});
 if(f||k){if(!Y||Y.out)jset('dgc-link',{f,k,at:Date.now()});follow({f,k})}else askWelcome()}
 return{on,start,need,invBtn,goFriends,friendTap,openFind,invites:()=>user?invites(home):'',share,here,frErr,sync,openFriends,loadHome,open,pending,rpc:async(n,a)=>{await load();if(!user)throw new Error('sign_in');return ok(await sb.rpc(n,a))},get sb(){return sb},get acct(){return acct},get user(){return user},get home(){return home}}})();
