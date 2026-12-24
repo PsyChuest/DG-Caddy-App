@@ -345,7 +345,7 @@ html.navc nav{background:color-mix(in srgb,var(--nav) 55%,transparent)}
 .rfoot .qty .b:disabled{opacity:.35}.rfoot .qty output{color:#fff;font:700 24px var(--fh);min-width:44px;text-align:center}
 .radd{gap:8px;flex-wrap:nowrap}.radd input{flex:1;min-width:0;min-height:36px;padding:4px 10px}.radd [hidden]{display:none}
 .rtabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;border-top:1px solid rgb(255 255 255/.15);padding-top:6px;margin:0 -6px}.rtabs::-webkit-scrollbar{display:none}
-.rtabs button{flex:none;min-width:46px;padding:8px 6px 10px;background:none;border:0;color:#c9d8ce;font:700 18px var(--fh);border-bottom:3px solid transparent;cursor:pointer}
+.rtabs button{flex:none;min-width:56px;min-height:52px;padding:10px 8px 12px;font-size:21px!important;background:none;border:0;color:#c9d8ce;font:700 18px var(--fh);border-bottom:3px solid transparent;cursor:pointer}
 .rtabs button.done{color:#fff}.rtabs button[aria-current=true]{color:#fff;border-bottom-color:var(--acc)}
 .jsheet{position:fixed;left:0;right:0;bottom:0;z-index:60;max-height:85dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);border-radius:24px 24px 0 0;box-shadow:0 -10px 40px #0008;padding:12px 14px calc(12px + env(safe-area-inset-bottom));animation:scup .3s cubic-bezier(.2,.9,.25,1.1)}
 .jsheet[hidden]{display:none}.jhead{justify-content:space-between;flex-wrap:nowrap;margin-bottom:8px}.jhead b{font:700 22px var(--fh)}
@@ -383,6 +383,9 @@ html:has(#mapv:not([hidden])),body:has(#mapv:not([hidden])){background:#1b2a22}
 body.pastmode #rThrow,body.pastmode #rUndoT,body.pastmode #rAsk,body.pastmode #rLie,body.pastmode #rLive,body.pastmode #mJarvis,body.pastmode #rFollow,body.pastmode #mMe,body.pastmode #mmOff{display:none!important}
 
 .rvst{display:grid;gap:2px;margin-bottom:8px}.rvrow{display:grid;grid-template-columns:1.6em 1fr auto 3em;gap:8px;align-items:center;padding:6px 2px;border-top:1px solid var(--line)}.rvpos{font-weight:800;color:var(--mute)}.rvc{cursor:pointer}.rvmiss{background:color-mix(in srgb,#f59e0b 30%,transparent)}.rvwarn{margin:8px 2px;color:#b45309;font-weight:600}#rSave[hidden]{display:none}
+
+.rtabs .rvtab{min-width:auto;padding:10px 14px 12px;margin:4px 4px 6px;border:1px solid rgb(255 255 255/.35)!important;border-radius:99px;font-size:15px!important;color:#fff}
+.rtabs{gap:6px}
 #ov{z-index:80}#toast{z-index:90}
 .acct{display:flex;gap:12px;align-items:center;justify-content:space-between}
 .acct p{margin:2px 0 0}
@@ -1816,13 +1819,13 @@ $('rFollow').hidden=!mapped;$('rFollow').setAttribute('aria-pressed',headUp);
 $('rRows').innerHTML=players().map(pl=>{const n=getSc(pl.id),T=totals(pl.id);
 return`<div class="scr"><div><div class="nm">${esc(pl.name)}</div><div class="tot">${T.k?`${T.t} thru ${T.k} · <span class="${T.vp<0?'sc-u':T.vp>0?'sc-o':''}">${vpTxt(T.vp)}</span>`:'E (0)'}</div></div><span></span>
 <div class="row qty" style="gap:6px;flex-wrap:nowrap"><button class="b" data-sc="${esc(pl.id)}" data-d="-1" aria-label="${n?'One fewer':'Birdie'} for ${esc(pl.name)}">−</button><output>${n||'–'}</output><button class="b" data-sc="${esc(pl.id)}" data-d="1" aria-label="One more for ${esc(pl.name)}">+</button></div></div>`}).join('');
-const n=c.holes.length;$('rTabs').innerHTML=Array.from({length:n},(_,k)=>`<button data-h="${k+1}" class="${getSc('me',k+1)?'done':''}" aria-current="${k+1===i}">${k+1}</button>`).join('');
+const n=c.holes.length;$('rTabs').innerHTML=Array.from({length:n},(_,k)=>`<button data-h="${k+1}" class="${getSc('me',k+1)?'done':''}" aria-current="${k+1===i}" aria-label="Hole ${k+1}">${k+1}</button>${n>=18&&k===8?'<button class="rvtab" data-rv="half">Review</button>':''}`).join('')+'<button class="rvtab" data-rv="final">Review</button>';
 $('rTabs').querySelector('[aria-current=true]')?.scrollIntoView({inline:'center',block:'nearest'});drawRoundDist();drawShots()}
 function drawRoundDist(){const h=curHole();$('rDist').hidden=!(h.tee&&h.basket);if($('rDist').hidden)return;
 let t=`Tee to basket ${h.dist} ft`;if(me&&distFt(me,h.basket)<1500){t+=` · You ${Math.round(distFt(me,h.basket))} ft`}$('rDist').textContent=t}
 $('rRows').addEventListener('click',e=>{const b=e.target.closest('button[data-sc]');if(!b)return;const pid=b.dataset.sc,cur=getSc(pid),d=+b.dataset.d,par=parOf(S.round.hole);
 stepSc(pid,d);drawRound();if(pid==='me')drawStrokes()});
-$('rTabs').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const to=+b.dataset.h,from=S.round.hole;if(to===from)return;if(to===from+1)holeQuip(getSc('me',from),parOf(from));goHole(to)});
+$('rTabs').addEventListener('click',e=>{const v=e.target.closest('[data-rv]');if(v){roundReview(v.dataset.rv==='final');return}const b=e.target.closest('[data-h]');if(!b)return;const to=+b.dataset.h,from=S.round.hole;if(to===from)return;if(to===from+1)holeQuip(getSc('me',from),parOf(from));goHole(to)});
 $('rAddB').onclick=()=>{$('rAddB').hidden=true;$('rName').hidden=$('rAddGo').hidden=false;$('rName').focus()};
 const addMate=()=>{const v=$('rName').value.trim();if(v){S.round.players=[...(S.round.players||[]),{id:uid(),name:v}];saveRound()}$('rName').value='';$('rName').hidden=$('rAddGo').hidden=true;$('rAddB').hidden=false;drawRound()};
 $('rAddGo').onclick=addMate;$('rName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addMate()}});
