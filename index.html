@@ -109,7 +109,7 @@ button:disabled{opacity:.55;cursor:default}
 .scgrid td.cur{background:color-mix(in srgb,var(--acc) 18%,transparent);font-weight:700}
 .scgrid .b2{color:#1f8a4c;font-weight:700}.scgrid .bo{color:#c2410c}
 .ov[hidden]{display:none}
-.rsh{margin:14px 2px 6px;font-size:15px}.rsrow{display:flex;align-items:center;gap:8px;padding:8px 2px;border-top:1px solid var(--line)}.rsrow>span:first-child{flex:1}.rsteam{display:flex;gap:4px}.rsteam button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:none;color:inherit;font-weight:700}.rsteam button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}#rsI input{width:22px;height:22px}
+#rsF[hidden],#rsG[hidden]{display:none!important}.rsh{margin:14px 2px 6px;font-size:15px}.rsrow{display:flex;align-items:center;gap:8px;padding:8px 2px;border-top:1px solid var(--line)}.rsrow>span:first-child{flex:1}.rsteam{display:flex;gap:4px}.rsteam button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:none;color:inherit;font-weight:700}.rsteam button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}#rsI input{width:22px;height:22px}
 .prg{display:grid;grid-template-columns:3em 1fr 1fr;gap:6px 8px;align-items:center;margin-top:10px}.prg b{font-size:13px;color:var(--mute)}.prg span{font-weight:700;text-align:center}.prg input{width:100%;box-sizing:border-box;text-align:center}
 .fbl{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}#ovc textarea,#fbC{width:100%;box-sizing:border-box}#fbTy,#fbIm{display:flex;flex-wrap:wrap}#fbTy button,#fbIm button{flex:1 1 auto}
 #hGame{grid-template-columns:repeat(2,1fr)}.rtg{font-weight:800;font-size:20px;color:var(--ink)}.rtgb{border:1px solid var(--tag);color:var(--tag);border-radius:99px;padding:2px 10px;font-weight:700;font-size:14px;white-space:nowrap}
@@ -1372,13 +1372,14 @@ const solo=teamOn?A.filter(p=>!T.some(t=>t.length>1&&t.includes(p.id))):[];$('rs
 openOv(`<div class="row" style="justify-content:space-between"><h2>${edit?'Players and teams':'Start a round'}</h2><button class="b s" id="rsX">${edit?'Done':'Cancel'}</button></div>
 <p class="mute" style="margin:2px 0 8px">${esc(c.name)}${c.layout?' · '+esc(c.layout):''}</p>
 <h3 class="rsh">Players</h3><div id="rsP"></div>
-<form class="row" id="rsF" style="gap:8px;margin-top:8px;flex-wrap:nowrap"><input id="rsN" placeholder="Add a player by name" autocomplete="off" style="flex:1"><button class="b s">Add</button></form>
+<button class="b s" id="rsG" type="button" style="width:100%;margin-top:8px">＋ Create guest</button><form class="row" id="rsF" style="gap:8px;margin-top:8px;flex-wrap:nowrap" hidden><input id="rsN" placeholder="Guest's name" autocomplete="off" style="flex:1"><button class="b s">Add</button></form>
 ${canInv?`<h3 class="rsh">Invite friends</h3><p class="mute" style="margin:0 0 6px;font-size:13px">They get the round in their app and keep their own score. Invites go out when you start.</p><div id="rsI">${fr.map(f=>`<label class="rsrow"><span>${esc(f.name||f.username||'Friend')}</span><input type="checkbox" data-inv="${esc(f.id)}"></label>`).join('')}</div>`:''}
 <h3 class="rsh">Format</h3><div class="pseg two" id="rsM"><button data-m="solo" aria-pressed="${!teamOn}">Everyone for themselves</button><button data-m="team" aria-pressed="${teamOn}">Teams</button></div><p class="mute" id="rsTN" style="font-size:13px;margin:6px 2px"></p>
 ${edit?'':'<button class="b" id="rsGo" style="width:100%;margin-top:10px">Start round</button>'}`);
 draw();
 const apply=()=>{S.round.players=P;if(S.round.mates)for(const k of Object.keys(S.round.mates))if(!P.some(p=>p.id===k))delete S.round.mates[k];return teamOn?T.filter(t=>t.length>1):[]};
-$('rsF').onsubmit=e=>{e.preventDefault();const n=$('rsN').value.trim();if(!n)return;const p={id:uid(),name:n.slice(0,30)};P.push(p);if(teamOn){const i=T.findIndex(t=>t.length<2);if(i>=0)T[i].push(p.id);else T.push([p.id])}$('rsN').value='';draw()};
+$('rsG').onclick=()=>{$('rsG').hidden=true;$('rsF').hidden=false;$('rsN').focus()};
+$('rsF').onsubmit=e=>{e.preventDefault();const n=$('rsN').value.trim();if(!n){$('rsN').focus();return}$('rsF').hidden=true;$('rsG').hidden=false;const p={id:uid(),name:n.slice(0,30)};P.push(p);if(teamOn){const i=T.findIndex(t=>t.length<2);if(i>=0)T[i].push(p.id);else T.push([p.id])}$('rsN').value='';draw()};
 $('rsP').onclick=e=>{const rm=e.target.closest('[data-rmp]'),tm=e.target.closest('[data-tm]');
 if(rm){const id=rm.dataset.rmp;P=P.filter(x=>x.id!==id);T=T.map(t=>t.filter(x=>x!==id));draw();if(edit){S.round.teams=apply();saveRound();refreshRound()}}
 if(tm){const id=tm.dataset.pid,i=+tm.dataset.tm;T=T.map(t=>t.filter(x=>x!==id));while(T.length<=i)T.push([]);T[i].push(id);draw();if(edit){S.round.teams=apply();saveRound();refreshRound()}}};
