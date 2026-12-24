@@ -1525,15 +1525,17 @@ el.innerHTML=L.length?L.map(c=>ccard(c)).join(''):S.courses.length?'<p class="mu
 drawNear()}
 function drawNear(){const N=S.nearby,el=$('cNear');if(!N?.list?.length){el.innerHTML=N?.msg?`<p class="mute">${esc(N.msg)}</p>`:'';return}
 const have=new Set(S.courses.map(c=>c.name.toLowerCase()));const L=N.list.map((c,i)=>({c,i})).filter(x=>!have.has(String(x.c.name).toLowerCase())&&(!cDiff||x.c.diff===cDiff));
-el.innerHTML=`<h2 class="csec">${esc(N.title||'Nearby')}</h2>${L.length?L.map(x=>ccard(x.c,{near:true,i:x.i})).join(''):'<p class="mute">You have saved all of these.</p>'}<p class="mute" style="font-size:12.5px">Found with a web search${N.at?' on '+new Date(N.at).toLocaleDateString():''}. Ratings and details come from public course listings and can be off.</p>`}
+el.innerHTML=`<h2 class="csec">${esc(N.title||'Nearby')}</h2>${L.length?L.map(x=>ccard(x.c,{near:true,i:x.i})).join(''):'<p class="mute">You have saved all of these.</p>'}<p class="mute" style="font-size:12.5px">${N.src==='osm'?'Course data © OpenStreetMap contributors.':`Found with a web search${N.at?' on '+new Date(N.at).toLocaleDateString():''}. Ratings and details come from public course listings and can be off.`}</p>`}
 async function findCourses(q){let where=S.profile.city||'',ll=null;
 if(!q){try{if(typeof gpsOnce==='function'){const w=await gpsOnce().catch(()=>null);if(w&&w.lat){ll=w;where=`${w.lat.toFixed(3)}, ${w.lon.toFixed(3)}`;try{localStorage.setItem('dgc-loc',JSON.stringify({lat:w.lat,lon:w.lon}))}catch(e){}}}}catch(e){}
 if(!where){toast('Add your city in Profile, Settings, or allow location');return}}
 S.nearby={title:q?`Results for “${q}”`:'Courses near you',list:[],msg:'Searching…'};drawNear();
+/* Edgar (Dec 24): search OpenStreetMap first (plain lookup, no AI, no key); AI web search only as a backup */
+let osmErr='';if(typeof osmCourses==='function'){try{const list=await osmCourses(q,ll);if(list.length){S.nearby={title:q?`Results for “${q}”`:'Courses near you',list,at:Date.now(),where,q:q||'',src:'osm',msg:''};lsSave();drawNear();return}}catch(e){osmErr=e.message||'map search failed'}}
 try{const r=await aiJSON(`${q?`Find disc golf courses matching "${q}" (a course name or a place).`:`List up to 10 disc golf courses closest to ${where}.`} Search the web (UDisc course pages, DG Course Review, park and city websites). Return only JSON {"courses":[{"name":string,"city":"City, ST","holes":number,"lat":number,"lon":number,"miles":number distance from ${where||'the searcher'} or null,"rating":number 0-5 average player rating if listed or null,"difficulty":"Easy"|"Moderate"|"Hard"|"Expert"|null,"tags":["up to 3 short tags like Beginner friendly, Wooded, Scenic, Long, Hilly"],"about":"one short sentence about terrain and what it is known for"}]}${q?'':' sorted by distance'}.`,true);
 const list=(r.courses||[]).filter(c=>c&&c.name).map(c=>({name:String(c.name),city:c.city||'',nholes:+c.holes||0,center:isFinite(+c.lat)&&isFinite(+c.lon)&&+c.lat?{lat:+c.lat,lon:+c.lon,z:17}:null,miles:c.miles,webRate:+c.rating||0,diff:['Easy','Moderate','Hard','Expert'].includes(c.difficulty)?c.difficulty:'',tags:(c.tags||[]).slice(0,3).map(String),about:c.about||''}));
 S.nearby={title:q?`Results for “${q}”`:'Courses near you',list,at:Date.now(),where,q:q||'',msg:list.length?'':'No courses found. Try another search.'};lsSave()}
-catch(x){S.nearby={list:[],msg:'Search failed. '+(x.message||'')}}drawNear()}
+catch(x){S.nearby={list:[],q:q||'',msg:typeof osmCourses==='function'?(osmErr?'Course search is busy right now. Try again in a minute.':'No courses found on OpenStreetMap. Try a city name, or add the course with Custom.'):'Search failed. '+(x.message||'')}}drawNear()}
 function addNear(i,play){const c=S.nearby.list[i];if(!c)return;const k=Math.max(1,Math.min(36,c.nholes||18));
 const co={id:uid(),name:c.name,city:c.city,layout:'',holes:Array.from({length:k},()=>({})),src:'',about:c.about,center:c.center,diff:c.diff,tags:c.tags,webRate:c.webRate};S.courses.push(co);saveCourse(co);renderCourses();
 if(play)roundSetup(co.id);else toast(c.name+' saved. Tap Edit, then Look up holes, to fill in the holes.')}
@@ -1604,7 +1606,7 @@ const wrow=({c,i})=>`<button class="sfc" data-sfn="${i}"><b>${esc(c.name)}</b><s
 $('sfL').innerHTML=`<form class="sfsearch" id="sfS"><input id="sfQ" type="search" placeholder="Search a course or city" value="${esc(N.q||'')}" enterkeyhint="search"><button class="b s" type="submit">Search</button><button class="b s" type="button" id="sfMe" aria-label="Courses near me">📍 Near me</button></form>`
 +(L.length?`<h3 class="rsh">Your courses</h3>`+L.map(row).join(''):'')
 +'<div id="sfLib"></div>'+(N.msg&&!W.length?`<p class="mute">${esc(N.msg)}</p>`:'')
-+(W.length?`<h3 class="rsh">${esc(N.title||'Courses near you')}</h3>`+W.map(wrow).join('')+`<p class="mute" style="font-size:12.5px">Found with a web search. Details come from public listings and can be off.</p>`:'')
++(W.length?`<h3 class="rsh">${esc(N.title||'Courses near you')}</h3>`+W.map(wrow).join('')+`<p class="mute" style="font-size:12.5px">${N.src==='osm'?'Course data © OpenStreetMap contributors.':'Found with a web search. Details come from public listings and can be off.'}</p>`:'')
 +(!L.length&&!W.length&&!N.msg?'<p class="mute">Search for a course, or tap Near me.</p>':'');
 const go=q=>{findCourses(q).then(()=>{if($('sfL'))draw()});draw()};
 $('sfS').onsubmit=e=>{e.preventDefault();go($('sfQ').value.trim())};$('sfMe').onclick=()=>{$('sfQ').value='';go('')};
@@ -2220,6 +2222,22 @@ function openJarvis(){if(jMoved)return;const ids=['chat','sugg','chF','aiNote'];
 ids.forEach(id=>$('jBody').append($(id)));$('jTitle').textContent=caddyName();$('jSheet').hidden=false;drawChat();$('chat').lastElementChild?.scrollIntoView({block:'end'})}
 function closeJarvis(){if(!jMoved)return;jMoved.forEach(([el,par,nx])=>par.insertBefore(el,nx&&nx.parentNode===par?nx:null));jMoved=null;$('jSheet').hidden=true}
 $('mJarvis').onclick=openJarvis;$('jClose').onclick=closeJarvis;$('jWx').onclick=()=>liveWx(true);
+
+/* Course search without AI (Edgar, Dec 24): OpenStreetMap's free data via Overpass (leisure=disc_golf_course),
+   Nominatim to turn a typed city into a spot. Only runs when the person searches. Credit: © OpenStreetMap contributors. */
+const OVP=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter'];
+async function ovp(qs){let last;for(const u of OVP){try{const r=await fetch(u,{method:'POST',body:new URLSearchParams({data:qs})});if(r.ok)return await r.json();last=new Error('HTTP '+r.status)}catch(e){last=e}}throw last||new Error('map search failed')}
+async function geoPlace(q){const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=us&q='+encodeURIComponent(q));if(!r.ok)return null;const j=await r.json();return j[0]?{lat:+j[0].lat,lon:+j[0].lon}:null}
+function osmMap(els,from){const seen=new Set();return(els||[]).map(e=>{const g=e.tags||{},lat=e.lat??e.center?.lat,lon=e.lon??e.center?.lon;if(lat==null)return null;
+const name=g.name||g['name:en']||'Disc golf course',city=[g['addr:city'],g['addr:state']].filter(Boolean).join(', '),k=name.toLowerCase()+Math.round(lat*200)+Math.round(lon*200);if(seen.has(k))return null;seen.add(k);
+const mi=from?distFt(from,{lat,lon})/5280:null;return{name,city,nholes:+(g.holes||g['disc_golf:holes'])||0,center:{lat,lon,z:17},miles:mi!=null?Math.round(mi*10)/10:null,webRate:0,diff:'',tags:[],about:g.description||'',osm:e.type+'/'+e.id}}).filter(Boolean).sort((a,b)=>(a.miles??1e9)-(b.miles??1e9)).slice(0,25)}
+async function osmCourses(q,ll){let at=ll&&ll.lat?ll:null;if(!at)try{at=JSON.parse(localStorage.getItem('dgc-loc')||'null')}catch(e){}
+if(!at&&S.profile.city)at=await geoPlace(S.profile.city).catch(()=>null);
+const T='["leisure"="disc_golf_course"]',head='[out:json][timeout:25];';
+if(!q){if(!at)throw new Error('no location');return osmMap((await ovp(`${head}nwr${T}(around:50000,${at.lat},${at.lon});out center tags 60;`)).elements,at)}
+const rx=q.replace(/[^\p{L}\p{N} '&-]/gu,' ').replace(/\s+/g,' ').trim();if(!rx)return[];
+if(at){const L=osmMap((await ovp(`${head}nwr${T}["name"~"${rx}",i](around:150000,${at.lat},${at.lon});out center tags 25;`)).elements,at);if(L.length)return L}
+const pl=await geoPlace(q).catch(()=>null);if(!pl)return[];return osmMap((await ovp(`${head}nwr${T}(around:30000,${pl.lat},${pl.lon});out center tags 40;`)).elements,at||pl)}
 
 /* ---------- accounts: saved data, friends and live scorecards (Supabase) ----------
    The phone stays the source of truth, so everything works signed out or with no signal.
