@@ -2396,6 +2396,7 @@ const sw=x=>x===p.id?id:x;S.round.teams=(S.round.teams||[]).map(t=>t.map(sw));S.
 // Note what changed on this phone since the server last heard from us.
 function diff(){const out=[];if(!bound())return out;const now=Date.now();
 S.round.players=(S.round.players||[]).map(p=>{if(UUID.test(p.id))return p;return reid(p)});
+L.pl=scorers().map(p=>p.id==='me'?L.me:p.id);L.all=S.round.players.map(p=>p.id);// who is on each row of the saved card
 const ids=[L.me,...S.round.players.map(p=>p.id)];
 for(const p of ids)for(let h=1;h<=Math.min(L.n,holes());h++){const v=getSc(loc(p),h),k=key(p,h);if(v!==(L.s[k]||0)){L.t[k]=L.t[k]||now;if(L.o[k]!==v){L.o[k]=v;L.t[k]=now}out.push({p,h,s:v,at:L.t[k]})}else{delete L.t[k];delete L.o[k]}}
 return out}
@@ -2403,7 +2404,7 @@ const wire=a=>a.map(x=>({p:x.p,h:x.h,s:x.s,age:Math.max(0,Date.now()-x.at)}));
 function changed(){if(!L)return;if(!okRound()){drop();return}diff();save();flush()}
 // The round on this phone ended, was thrown away, or was replaced.
 function drop(){if(!L)return;const gone=S.round.rid!==L.rid&&!S.plays.some(r=>r.id===L.rid);if(gone){past.push({id:L.id,leave:1,until:Date.now()+864e5});end()}else finish()}
-function finish(){if(!L)return flushPast();const out=diff();past.push({id:L.id,rid:L.rid,me:L.me,out,done:1,until:Date.now()+6*36e5});end();return flushPast()}
+function finish(){if(!L)return flushPast();const out=diff();past.push({id:L.id,rid:L.rid,me:L.me,pl:L.pl,all:L.all,out,done:1,until:Date.now()+6*36e5});end();return flushPast()}
 function end(){L=null;clearInterval(tm);if(chan){Cloud.sb?.removeChannel(chan);chan=null;sub=''}save();draw();if(past.length)arm()}
 async function flush(){if(!L)return;if(busy){again=true;return}busy=true;const id=L.id;
 try{const mine=new Set(L.p),nowP=(S.round.players||[]).map(p=>p.id);
@@ -2432,8 +2433,9 @@ try{if(x.leave){await Cloud.rpc('live_leave',{p_round:x.id});past=past.filter(y=
 const st=x.out.length?await Cloud.rpc('live_score',{p_round:x.id,p_scores:wire(x.out)}):await Cloud.rpc('live_state',{p_round:x.id});x.out=[];if(x.done){await Cloud.rpc('live_done',{p_round:x.id});x.done=0}
 const r=S.plays.find(y=>y.id===x.rid);if(!r||r.edited){past=past.filter(y=>y!==x);continue}
 const n=r.pars.length,sc={};for(const[p,h,s]of st.scores)if(h<=n)(sc[p]=sc[p]||Array(n).fill(0))[h-1]=+s||0;const mine=st.players.find(p=>p.id===st.me);
-const ps=[{name:r.players.find(p=>p.me)?.name||mine?.name||'You',me:true,scores:sc[st.me]||Array(n).fill(0)},...st.players.filter(p=>p.id!==st.me).map(p=>({name:String(p.name),me:false,scores:sc[p.id]||Array(n).fill(0)}))];
-if(JSON.stringify(ps)!==JSON.stringify(r.players)){r.players=ps;r.updated=Date.now();put('play-'+r.id,{kind:'play',...r});renderPlays()}}
+// Late scores go onto the rows already on the card, so team names, throws and players with scores off stay as they were. New people get a row.
+const ps=x.pl?.length===r.players.length?[...r.players.map((p,i)=>sc[x.pl[i]]?{...p,scores:sc[x.pl[i]]}:p),...st.players.filter(p=>p.id!==st.me&&!x.all.includes(p.id)).map(p=>({name:String(p.name),me:false,scores:sc[p.id]||Array(n).fill(0)}))]:[{name:r.players.find(p=>p.me)?.name||mine?.name||'You',me:true,scores:sc[st.me]||Array(n).fill(0)},...st.players.filter(p=>p.id!==st.me).map(p=>({name:String(p.name),me:false,scores:sc[p.id]||Array(n).fill(0)}))];
+if(JSON.stringify(ps)!==JSON.stringify(r.players)){if(x.pl){for(const p of st.players)if(p.id!==st.me&&!x.all.includes(p.id)){x.all.push(p.id);x.pl.push(p.id)}}r.players=ps;r.updated=Date.now();put('play-'+r.id,{kind:'play',...r});renderPlays()}}
 catch(e){if(/not_in_round/.test(e.message))past=past.filter(y=>y!==x)}}save()})().finally(()=>pastBusy=null);return pastBusy}
 function listen(){if(!L||!Cloud.sb||sub===L.id)return;if(chan)Cloud.sb.removeChannel(chan);const id=sub=L.id;
 chan=Cloud.sb.channel('round:'+id,{config:{private:true}}).on('broadcast',{event:'poke'},()=>{clearTimeout(pk);pk=setTimeout(flush,120)});
