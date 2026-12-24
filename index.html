@@ -722,7 +722,7 @@ nav button,.ptog button{position:relative}.ptog.three{grid-template-columns:repe
 <div class="rlie" id="rLie" hidden></div>
 <div class="rshots" id="rShots" hidden></div>
 <div id="rRows"></div>
-<div class="rstat" id="rStat"><span class="mute">This hole:</span><button class="chip" data-st="fh" aria-pressed="false">Fairway hit</button><button class="chip" data-st="c1" aria-pressed="false">C1 in reg</button><button class="chip" data-st="ob" aria-pressed="false">OB</button></div>
+<div class="rstat" id="rStat"><button class="chip" id="rOB">OB · add 1 penalty</button><button class="chip" id="rOBu" hidden>Undo OB</button><span class="mute" id="rOBn"></span></div>
 <div class="row radd"><button class="b s" id="rAddB">+ Add player</button><input id="rName" maxlength="20" placeholder="Name" hidden><button class="b s" id="rAddGo" hidden>Add</button><button class="b s" id="rCard">Full card</button><button class="b s" id="rLive" hidden>Go live</button></div>
 <button class="b" id="rSave" hidden style="width:100%">✓ All holes scored · Save round</button>
 <div class="rtabs" id="rTabs"></div>
@@ -876,7 +876,7 @@ base.forEach(b=>{if(!used.has(b.id))out.push(b)});return out.sort((a,b)=>(b.id==
 function getSc(pid,h=S.round.hole){return pid==='me'?(S.round.strokes||{})[sKey(h)]||0:((S.round.mates||{})[pid]||{})[sKey(h)]||0}
 function setSc(pid,v,h=S.round.hole){v=Math.max(0,v);if(pid==='me'){S.round.strokes=S.round.strokes||{};S.round.strokes[sKey(h)]=v}else{S.round.mates=S.round.mates||{};(S.round.mates[pid]=S.round.mates[pid]||{})[sKey(h)]=v}saveRound()}
 /* +/-: first + sets par, first − sets birdie, on every hole for every player (par 3 if the hole has no par) */
-function stepSc(pid,d,h=S.round.hole){const cur=getSc(pid,h),p=parOf(h)||3;setSc(pid,cur===0?(d>0?p:Math.max(1,p-1)):Math.max(0,cur+d),h)}
+function stepSc(pid,d,h=S.round.hole){const cur=getSc(pid,h),p=parOf(h)||3,pen=pid==='me'?(+(((S.round.st||{})[sKey(h)]||{}).ob)||0):0;setSc(pid,cur===0?(d>0?p:Math.max(1,p-1))+pen:Math.max(0,cur+d),h)}
 function parOf(i){const c=course();if(c)return+c.holes[i-1]?.par||0;return i===S.round.hole?+(S.round.quick?.par||0):0}
 function totals(pid){const c=course(),n=c?c.holes.length:1;let t=0,vp=0,k=0;for(let i=1;i<=n;i++){const x=getSc(pid,i);if(x){t+=x;k++;const p=parOf(i);if(p)vp+=x-p}}return{t,vp,k}}
 const vpTxt=v=>v>0?'+'+v:v===0?'E':String(v);
@@ -1838,7 +1838,7 @@ function shotsOf(i=S.round.hole){return((S.round.shots||{})[sKey(i)])||[]}
 function drawShots(){const sh=shotsOf(),h=curHole();$('rUndoT').hidden=!sh.length;$('rShots').hidden=!sh.length;
 const last=sh.at(-1),lz=last&&h.basket?lieOf(distFt(last,h.basket)):null;$('rLie').hidden=!lz;if(lz){$('rLie').className='rlie '+lz.k;$('rLie').innerHTML=lz.html}
 if(sh.length){const P=[h.tee,...sh];$('rShots').innerHTML=sh.map((p,i)=>{const a=P[i];return`<span>${i+1}: <b>${a?Math.round(distFt(a,p)):'–'}</b> ft</span>`}).join('')}
-const st=((S.round.st||{})[sKey()])||{};document.querySelectorAll('#rStat [data-st]').forEach(b=>b.setAttribute('aria-pressed',!!st[b.dataset.st]))}
+const st=((S.round.st||{})[sKey()])||{},ob=+st.ob||0;$('rOBu').hidden=!ob;$('rOBn').textContent=ob?`${ob} OB on this hole · +${ob} in your score`:''}
 function markLie(){if(!me)return null;
 S.round.shots=S.round.shots||{};const k=sKey(),sh=[...shotsOf(),{lat:me.lat,lon:me.lon}];S.round.shots[k]=sh;
 const h=curHole(),prev=sh.length>1?sh.at(-2):h.tee;if(getSc('me')<sh.length)setSc('me',sh.length);else saveRound();
@@ -1857,7 +1857,9 @@ else{const m=markLie();if(m){const info=`[Live GPS from my round, hole ${S.round
 return _ask0(q+'\n\n'+info,show||q)}}}
 return _ask0(q,show)};
 $('rUndoT').onclick=()=>{const k=sKey(),sh=shotsOf().slice(0,-1);S.round.shots[k]=sh;if(getSc('me')>sh.length&&getSc('me')===sh.length+1)setSc('me',sh.length);else saveRound();featKey='';drawRound();drawMap();drawStrokes()};
-$('rStat').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;S.round.st=S.round.st||{};const k=sKey(),o={...(S.round.st[k]||{})};o[b.dataset.st]=!o[b.dataset.st];S.round.st[k]=o;saveRound();drawShots()});
+/* OB (Edgar, Dec 24): each tap adds a 1-throw penalty to your score on this hole; if no score yet, it's added when you first tap + or − */
+const obSet=d=>{S.round.st=S.round.st||{};const k=sKey(),o={...(S.round.st[k]||{})},ob=Math.max(0,(+o.ob||0)+d);if(ob===(+o.ob||0))return;o.ob=ob;S.round.st[k]=o;const cur=getSc('me');if(cur>0)setSc('me',Math.max(1,cur+d));else saveRound();drawRound();drawStrokes();if(d>0)toast(cur>0?'OB: 1 penalty throw added':'OB noted. The penalty is added when you enter your score')};
+$('rOB').onclick=()=>obSet(1);$('rOBu').onclick=()=>obSet(-1);
 $('rAsk').onclick=()=>{const h=curHole();let q=`What should I throw on hole ${S.round.hole}?`;if(me&&h.basket){const sh=shotsOf();q=sh.length?`I'm ${Math.round(distFt(me,h.basket))} ft from the basket on hole ${S.round.hole}. What should I throw?`:q}
 openJarvis();$('chIn').value=q;$('chF').requestSubmit()};
 /* ⋯ round menu */
