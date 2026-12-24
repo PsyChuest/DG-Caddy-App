@@ -109,6 +109,7 @@ button:disabled{opacity:.55;cursor:default}
 .scgrid td.cur{background:color-mix(in srgb,var(--acc) 18%,transparent);font-weight:700}
 .scgrid .b2{color:#1f8a4c;font-weight:700}.scgrid .bo{color:#c2410c}
 .ov[hidden]{display:none}
+.fbl{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}#ovc textarea,#fbC{width:100%;box-sizing:border-box}#fbTy,#fbIm{display:flex;flex-wrap:wrap}#fbTy button,#fbIm button{flex:1 1 auto}
 #hGame{grid-template-columns:repeat(2,1fr)}.rtg{font-weight:800;font-size:20px;color:var(--ink)}.rtgb{border:1px solid var(--tag);color:var(--tag);border-radius:99px;padding:2px 10px;font-weight:700;font-size:14px;white-space:nowrap}
 .stabrow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}.stabrow output{min-width:40px;text-align:center;font-weight:700;font-size:18px}
 .stab{display:inline-block;margin-left:6px;padding:0 7px;border-radius:99px;font-size:12px;font-weight:700;vertical-align:1px}.stab.os{background:#fde2d2;color:#9a3412}.stab.us{background:#dbeafe;color:#1e40af}
@@ -631,6 +632,7 @@ html:has(#mapv:not([hidden])),body:has(#mapv:not([hidden])){background:#1b2a22}
 <button role="menuitem" id="mmCourse">All holes<span>Course map with every hole</span></button>
 <button role="menuitem" id="mmMap">Map this hole<span id="mmMapS">This hole is not mapped yet</span></button>
 <button role="menuitem" id="mmOff">Save map for offline<span id="mmOffS">Keep this course's satellite photos on your phone</span></button>
+<button role="menuitem" id="mFb">Send feedback<span>Something broken or confusing? Tell the developer</span></button>
 <button role="menuitem" class="end" id="mEnd">End<span>Saves this round to Previous rounds</span></button>
 <button role="menuitem" class="end" id="mDiscard">End without saving<span>Leaving early? Nothing goes to Previous rounds</span></button>
 </div>
@@ -1021,6 +1023,31 @@ if(ed!=null){const g=G[+ed];discForm(g[0],false,g)}
 if(inc!=null){const g=G[+inc],c={...g[g.length-1],id:uid()};if(view!=='all')setB(c,true,view);S.discs.push(c);saveDisc(c);renderBag()}
 if(dec!=null){const g=G[+dec];if(g.length<2)return;const r=[...g].reverse().find(x=>!inB(x))||g[g.length-1];S.discs=S.discs.filter(x=>x.id!==r.id);del('disc-'+r.id);renderBag()}});
 $('addDisc').onclick=()=>addPicker();
+/* ---------- Tester feedback -> Edgar's Google Form (no server; answers land in his Sheet) ----------
+   FBK.url = the form's formResponse URL, FBK.e = entry ids in form order:
+   0 What happened, 1 What were you trying to do, 2 How much did it affect you, 3 Details (phone, course & hole), 4 Contact. */
+const FBK={url:'https://docs.google.com/forms/d/e/1FAIpQLSewOKB1jlUkjht2hCR711vIcZM46QmxAPbY2CTl3Ody5smPmA/formResponse',e:['2098719049','1546331638','310147853','1297758134','1235272566']};const APP_VER='2026.12.24';
+function fbScreen(){const v=[...document.querySelectorAll('section[id^=v-]')].find(x=>!x.hidden)?.id?.slice(2)||'';const NM={me:'profile',caddy:'Jarvis chat'};const mv=document.getElementById('mapv');return mv&&!mv.hidden?'round map':NM[v]||v}
+function fbAuto(scr){const c=S.round?.active&&S.courses.find(x=>x.id===S.round.courseId);const ua=navigator.userAgent,ph=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)?'iPad':/Android/.test(ua)?'Android':/Mac/.test(ua)?'Mac':/Windows/.test(ua)?'Windows':'Other';
+const ios=(ua.match(/OS (\d+[_\d]*) like Mac/)||[])[1];return[`Screen: ${scr||'?'}`,`App: ${typeof getKey!=='undefined'?'phone':'website'} ${APP_VER}`,`Device: ${ph}${ios?' iOS '+ios.replace(/_/g,'.'):''} · ${innerWidth}×${innerHeight}`,c?`Course: ${c.name}${c.layout?' ('+c.layout+')':''}, hole ${S.round.hole+1}`:'Course: none'].join('\n')}
+function openFeedback(scr){scr=scr||fbScreen();let ty='Bug',im='';
+openOv(`<div class="row" style="justify-content:space-between"><h2>Send feedback</h2><button class="b s" id="fbX">Cancel</button></div>
+<p class="mute" style="margin:4px 0 10px">Thanks for testing DG Caddy! This goes straight to the developer.</p>
+<label class="fbl">What is it?</label><div class="pseg" id="fbTy">${['Bug','Confusing','Idea','I like this'].map(t=>`<button data-v="${t}" aria-pressed="${t===ty}">${t}</button>`).join('')}</div>
+<label class="fbl" for="fbA">What happened, or what would you like?</label><textarea id="fbA" rows="3"></textarea>
+<label class="fbl" for="fbB">What were you trying to do? What did you expect?</label><textarea id="fbB" rows="2"></textarea>
+<label class="fbl">How much did it affect you?</label><div class="pseg" id="fbIm">${["Couldn't keep playing",'Annoying','Minor'].map(t=>`<button data-v="${t}" aria-pressed="false">${t}</button>`).join('')}</div>
+<label class="fbl" for="fbC">Name and number (optional, only if you're OK being contacted)</label><input id="fbC" autocomplete="off">
+<details style="margin-top:10px"><summary class="mute">Also sent automatically</summary><pre class="mute" style="white-space:pre-wrap;font-size:12px;margin:6px 0 0">${esc(fbAuto(scr))}</pre><p class="mute" style="font-size:12px;margin:4px 0 0">Which screen you were on, the app version, your phone type and, during a round, the course and hole. Never your rounds, discs or API key.</p></details>
+<button class="b" id="fbGo" style="width:100%;margin-top:12px">Send</button>`);
+const seg=(id,set)=>$(id).onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;$(id).querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));set(b.dataset.v)};
+seg('fbTy',v=>ty=v);seg('fbIm',v=>im=v);$('fbX').onclick=closeOv;
+$('fbGo').onclick=async()=>{const a=$('fbA').value.trim(),b=$('fbB').value.trim();if(!a&&!b){toast('Tell us what happened first');$('fbA').focus();return}
+const ct=$('fbC').value.trim(),vals=[`[${ty}] ${a}`,b,im==="Couldn't keep playing"?"Couldn't keep playing.":im,fbAuto(scr)+(ct?'\nContact: '+ct:''),ct];
+if(!FBK.url){toast('Feedback isn\'t set up yet');return}
+const fd=new URLSearchParams();FBK.e.forEach((id,i)=>{if(vals[i])fd.append('entry.'+id,vals[i])});$('fbGo').disabled=true;$('fbGo').textContent='Sending…';
+try{await fetch(FBK.url,{method:'POST',mode:'no-cors',body:fd});closeOv();toast('Thanks! Feedback sent 🙌')}
+catch(e){const q=FBK.e.map((id,i)=>vals[i]?'entry.'+id+'='+encodeURIComponent(vals[i]):'').filter(Boolean).join('&');window.open(FBK.url.replace('formResponse','viewform')+'?usp=pp_url&'+q,'_blank');closeOv();toast('Opening the form so you can send it')}}}
 function openOv(html){$('ovc').innerHTML=html;$('ov').hidden=false;$('ovc').querySelector('input,select,button')?.focus()}
 function closeOv(){$('ov').hidden=true}
 $('ov').addEventListener('click',e=>{if(e.target.id==='ov')closeOv()});
@@ -1136,8 +1163,8 @@ function profNav(k){const sub=!!PNAMES[k];$('pBack').hidden=!sub;document.queryS
 document.querySelectorAll('.ptog:not(.sm) [data-pv]').forEach(b=>b.setAttribute('aria-selected',b.dataset.pv===k))}
 document.querySelector('.ptog:not(.sm)').onclick=e=>{const b=e.target.closest('[data-pv]');if(b)document.querySelector(`.seg [data-pt=${b.dataset.pv}]`).click()};
 $('pBackB').onclick=()=>{document.querySelector('.seg [data-pt=prog]').click();scrollTo(0,0)};
-$('pMenuB').onclick=()=>{openOv(`<div class="row" style="justify-content:space-between"><h2>Profile</h2><button class="b s" id="pmX">Done</button></div><div class="pmlist">${[['throw','Throwing','Hand, style, max distance, throw measurer'],['set','Settings','City, weather source, API key, backups'],['cust','Customize','Caddy name, colors, fonts, looks'],['priv','Privacy','What is stored, clear or delete data']].map(([k,t,d])=>`<button data-pm="${k}"><strong>${t}</strong><span class="mute">${d}</span><span class="chev">›</span></button>`).join('')}</div>`);
-$('pmX').onclick=closeOv;$('ovc').querySelector('.pmlist').onclick=e=>{const b=e.target.closest('[data-pm]');if(!b)return;closeOv();document.querySelector(`.seg [data-pt=${b.dataset.pm}]`).click();scrollTo(0,0)}};
+$('pMenuB').onclick=()=>{openOv(`<div class="row" style="justify-content:space-between"><h2>Profile</h2><button class="b s" id="pmX">Done</button></div><div class="pmlist">${[['throw','Throwing','Hand, style, max distance, throw measurer'],['set','Settings','City, weather source, API key, backups'],['cust','Customize','Caddy name, colors, fonts, looks'],['priv','Privacy','What is stored, clear or delete data'],['fb','Send feedback','Report a bug or share an idea']].map(([k,t,d])=>`<button data-pm="${k}"><strong>${t}</strong><span class="mute">${d}</span><span class="chev">›</span></button>`).join('')}</div>`);
+$('pmX').onclick=closeOv;$('ovc').querySelector('.pmlist').onclick=e=>{const b=e.target.closest('[data-pm]');if(!b)return;closeOv();if(b.dataset.pm==='fb'){openFeedback();return}document.querySelector(`.seg [data-pt=${b.dataset.pm}]`).click();scrollTo(0,0)}};
 /* ---------- DG Caddy rating: 1.0 to 10.0 (an estimate, not PDGA or UDisc) ----------
    Edgar's anchors: 10 = an excellent touring-pro round, 5 = even par on an average course, 1 = never thrown before.
    Each hole gets the score a touring pro would average there (from its distance, or its par), nudged by course difficulty.
@@ -1731,6 +1758,7 @@ $('mBack').onclick=()=>{draft=[];tool=null;openMapView('round')};
 $('resumeBar').onclick=()=>{$('resumeBar').hidden=true;openMapView('round')};
 $('mEnd').onclick=e=>{e.stopPropagation();const b=$('mEnd');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.firstChild.textContent='Tap again to end';return}
 closeMenu();const T=totals('me');archiveRound(true);S.round.active=false;saveRound();minimizeRound();$('mClose').hidden=false;toast(T.k?`Round ended: ${T.t} through ${T.k} (${vpTxt(T.vp)}). Your card is saved.`:'Round ended.');if(T.k)Quip?.say?.(T.vp<0?`Great round! ${vpTxt(T.vp)}.`:`Round in the books. ${vpTxt(T.vp)}.`)};
+$('mFb').onclick=e=>{e.stopPropagation();closeMenu();openFeedback('round')};
 $('mDiscard').onclick=e=>{e.stopPropagation();const b=$('mDiscard');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.firstChild.textContent='Tap again to throw this round away';return}
 closeMenu();clearTimeout(rt);const id=S.round.rid;if(id){S.plays=S.plays.filter(x=>x.id!==id);del('play-'+id)}
 S.round.active=false;S.round.strokes={};S.round.mates={};S.round.shots={};S.round.st={};S.round.walk=0;S.round.rid='';put('round',{kind:'round',round:S.round,weather:S.weather});
