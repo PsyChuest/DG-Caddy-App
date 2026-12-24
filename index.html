@@ -290,7 +290,7 @@ html.navc nav{background:color-mix(in srgb,var(--nav) 55%,transparent)}
 .gps .b{flex:1 1 120px}
 #mapv{position:fixed;inset:0;z-index:20;background:#000;overflow:hidden}
 #mapv[hidden]{display:none}
-#mapwrap{position:absolute;left:50%;top:50%;z-index:0;isolation:isolate;transition:transform .25s linear}
+#mapwrap{position:absolute;left:50%;top:50%;z-index:0;isolation:isolate;touch-action:none}
 #mapv .mbar,#mapv .mfoot,#mapv .mfab{z-index:1000}
 #mapv .leaflet-container{background:#1b2a22}
 #map{width:100%;height:100%;background:#1b2a22}
@@ -1476,6 +1476,16 @@ const DROP_SVG='<svg viewBox="0 0 30 30" width="30" height="30"><rect x="3" y="3
 const MANDO_SVG='<svg viewBox="0 0 28 28" width="28" height="28"><circle cx="14" cy="14" r="12" fill="#f5c400" stroke="#fff" stroke-width="2.5"/><text x="14" y="19" text-anchor="middle" font-size="13" font-weight="700" fill="#1a1a1a" font-family="Barlow,sans-serif">M</text></svg>';
 const meSvg=()=>`<svg viewBox="0 0 64 64" width="64" height="64">${heading!=null?`<path d="M32 32L19 3A32 32 0 0 1 45 3Z" fill="rgb(47 139 255/.4)" transform="rotate(${Math.round(heading)} 32 32)"/>`:''}<circle cx="32" cy="32" r="8" fill="#2f8bff" stroke="#fff" stroke-width="3"/></svg>`;
 /* rotation: hole view puts the tee at the bottom and the basket at the top, like a scorecard */
+/* Leaflet can't drag a CSS-rotated map (the finger and the map move in different directions),
+   so when the hole view is rotated we turn Leaflet's drag off and pan the map ourselves, un-rotating the finger movement. */
+let rd=null,rdMoved=false;const rdPts=new Map();
+function syncDrag(){if(!map)return;if(headUp||rotDeg())map.dragging.disable();else map.dragging.enable()}
+function initRotDrag(){const el=$('mapwrap');
+el.addEventListener('pointerdown',e=>{rdPts.set(e.pointerId,1);if(headUp||!rotDeg()||rdPts.size>1){rd=null;return}rd={x:e.clientX,y:e.clientY,id:e.pointerId};rdMoved=false});
+el.addEventListener('pointermove',e=>{if(!rd||e.pointerId!==rd.id||rdPts.size>1)return;const dx=e.clientX-rd.x,dy=e.clientY-rd.y;if(!rdMoved&&Math.hypot(dx,dy)<6)return;rdMoved=true;rd.x=e.clientX;rd.y=e.clientY;
+const t=rotDeg()*Math.PI/180,mx=dx*Math.cos(t)-dy*Math.sin(t),my=dx*Math.sin(t)+dy*Math.cos(t);map.panBy([-mx,-my],{animate:false});e.preventDefault()},{passive:false});
+const end=e=>{rdPts.delete(e.pointerId);if(rd&&e.pointerId===rd.id)rd=null};['pointerup','pointercancel','pointerleave'].forEach(k=>el.addEventListener(k,end));
+el.addEventListener('click',e=>{if(rdMoved){rdMoved=false;e.stopPropagation();e.preventDefault()}},true)}
 function rotDeg(){const h=curHole();if(headUp&&heading!=null)return heading;if(mode==='hole'&&(panel==='hole'||panel==='round')&&h.tee&&h.basket)return brg(h.tee,h.basket);return 0}
 const vw=()=>$('mapv').clientWidth||innerWidth,vh=()=>$('mapv').clientHeight||innerHeight;
 function sizeWrap(){const w=$('mapwrap'),W=vw(),H=vh(),d=Math.ceil(Math.hypot(W,H)),rot=rotDeg()!==0||headUp;
@@ -1581,7 +1591,7 @@ const keep=(k,p,mk)=>{if(!p){lay[k]?.remove();delete lay[k];return}if(lay[k])lay
 const showMe=me;keep('acc',showMe&&[me.lat,me.lon],p=>Lf.circle(p,{radius:me.acc,color:'#2f8bff',weight:1,fillOpacity:.12,interactive:false}));if(lay.acc&&me)lay.acc.setRadius(me.acc);
 keep('me',showMe&&[me.lat,me.lon],p=>Lf.marker(p,{icon:pin(meSvg(),64),interactive:false,zIndexOffset:1000}));const el=lay.me?.getElement();if(el)el.innerHTML=meSvg();
 const toB=mode==='hole'&&(panel==='hole'||panel==='round')&&me&&h.basket&&distFt(me,h.basket)<1500;if(toB){const L=[[me.lat,me.lon],ll(h.basket)];if(lay.m2b)lay.m2b.setLatLngs(L);else lay.m2b=Lf.polyline(L,{color:'#ff6b1a',weight:3,opacity:.9,interactive:false}).addTo(map)}else{lay.m2b?.remove();delete lay.m2b}
-$('mapwrap').style.transform=rotDeg()?`rotate(${-rotDeg()}deg)`:'';drawFinder()}
+$('mapwrap').style.transform=rotDeg()?`rotate(${-rotDeg()}deg)`:'';syncDrag();drawFinder()}
 function drawFinder(){if(panel==='round'){drawRoundDist();return}if(panel!=='hole')return;const h=curHole(),c=course(),t=h.basket,par=c?.holes[S.round.hole-1]?.par;let msg='';
 $('mDist').innerHTML=`${h.dist||'—'} ft${par?` <small style="font-size:20px;opacity:.8">Par ${par}</small>`:''}`;
 if(!me)msg='Tee to basket. Finding you…';else{const d=Math.round(distFt(me,t)),b=brg(me,t),rel=b-(heading??rotDeg()),n=((rel%360)+540)%360-180;$('arrow').style.transform=`rotate(${rel}deg)`;
@@ -1610,6 +1620,7 @@ async function openMapView(m){const rd=m==='round';{const c=course();if(rd&&c&&!
 try{Lf=await loadLeaflet()}catch(e){toast('The map could not load. Check your connection.');return}
 if(!map){map=Lf.map('map',{zoomControl:false,maxZoom:21,zoomSnap:0,attributionControl:true});
 addImagery(0);
+initRotDrag();
 map.on('click',e=>{const p={lat:+e.latlng.lat.toFixed(7),lon:+e.latlng.lng.toFixed(7)};
 if(panel==='setup'&&tapPlace){setMark(step==='tee'?'tee':'basket',p);toast((step==='tee'?'Tee':'Basket')+' placed');tapPlace=false;afterMark();return}
 if(panel==='draw'&&tool)drawTap(p)})}
