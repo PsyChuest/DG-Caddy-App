@@ -301,6 +301,7 @@ html.navc nav{background:color-mix(in srgb,var(--nav) 55%,transparent)}
 input.sw{appearance:none!important;-webkit-appearance:none!important;box-sizing:border-box!important;display:block;flex:none!important;width:51px!important;height:31px!important;min-width:51px!important;min-height:0!important;max-width:none!important;padding:0!important;margin:0!important;border:0!important;border-radius:16px!important;font-size:0!important;line-height:0;background:light-dark(#d9d9de,rgb(120 120 128/.36));position:relative;cursor:pointer;transition:background .2s;outline-offset:3px}
 input.sw::before{content:'';position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgb(0 0 0/.25);transition:transform .2s cubic-bezier(.3,.7,.4,1)}
 input.sw:checked{background:var(--acc)}input.sw:checked::before{transform:translateX(20px)}
+.epgrid input.epn{width:38px;min-width:38px;min-height:34px;padding:4px 2px;text-align:center;font-size:16px;border-radius:8px}.epgrid td{padding:2px}.epname{display:flex;gap:4px;align-items:center;min-width:120px}.epname input{width:96px;min-height:34px;font-size:16px;padding:4px 6px}.epname .x{min-height:30px;padding:2px 8px}
 .gps{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
 .gps .b{flex:1 1 120px}
 #mapv{position:fixed;inset:0;z-index:20;background:#000;overflow:hidden}
@@ -726,7 +727,7 @@ nav button,.ptog button{position:relative}.ptog.three{grid-template-columns:repe
 <div class="ov" id="playSheet" hidden><div class="card">
 <div class="row" style="justify-content:space-between"><div><h2 id="plTitle">Round</h2><span class="mute" id="plSub"></span></div><button class="b s p" data-close>Done</button></div>
 <div id="plGrid"></div>
-<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="b s" id="plShare">Share card</button><button class="b s" id="plDel">Delete this round</button></div>
+<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="b s" id="plEdit">Edit round</button><button class="b s" id="plShare">Share card</button><button class="b s" id="plDel">Delete this round</button></div>
 </div></div>
 <div class="toast" id="toast" hidden></div>
 
@@ -904,7 +905,34 @@ else el.innerHTML=L.map(card).join('')}
 $('rnYr').onclick=e=>{const b=e.target.closest('[data-y]');if(b){rnY=b.dataset.y;renderPlays()}};
 $('rnBy').onclick=e=>{const b=e.target.closest('[data-b]');if(b){rnB=b.dataset.b;renderPlays()}};
 let plOpen=null;
-function openPlay(id){const r=S.plays.find(x=>x.id===id);if(!r)return;plOpen=id;$('plDel').hidden=$('plShare').hidden=!!FV;$('plTitle').textContent=r.course;$('plSub').textContent=[plDate(r.started),r.layout,(()=>{const v=roundRating(r);return v!=null?'Round rating ✦ '+rtx(v):''})()].filter(Boolean).join(' · ');
+/* edit a saved round: scores, par, players, date and time, include in stats (only this phone's own copy) */
+function editPlay(id){const r0=S.plays.find(x=>x.id===id);if(!r0)return;
+if(S.round.active&&S.round.rid===id){toast('This round is still going. Edit it on the round screen, or save it first.');return}
+const r=JSON.parse(JSON.stringify(r0)),n=r.pars.length;$('playSheet').hidden=true;
+const p2=x=>String(x).padStart(2,'0'),dl=ms=>{const d=new Date(ms);return`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`};
+const draw=()=>{let hd='<th></th>',pr='<td>Par</td>';for(let i=0;i<n;i++){hd+=`<th>${i+1}</th>`;pr+=`<td><input class="epn" inputmode="numeric" data-par="${i}" value="${r.pars[i]||''}" aria-label="Par hole ${i+1}"></td>`}
+const rows=r.players.map((pl,k)=>`<tr><td class="epname">${pl.me?`<b>${esc(pl.name)}</b>`:`<input data-nm="${k}" value="${esc(pl.name)}" aria-label="Player name"><button class="b s x" data-rm="${k}" aria-label="Remove ${esc(pl.name)}">×</button>`}</td>${pl.scores.map((x,i)=>`<td><input class="epn" inputmode="numeric" data-p="${k}" data-h="${i}" value="${x||''}" aria-label="${esc(pl.name)} hole ${i+1}"></td>`).join('')}</tr>`).join('');
+$('epG').innerHTML=`<table><thead><tr>${hd}</tr></thead><tbody><tr class="mute">${pr}</tr>${rows}</tbody></table>`};
+openOv(`<div class="row" style="justify-content:space-between"><h2>Edit round</h2><button class="b s" id="epX">Cancel</button></div>
+<p class="mute" style="margin:2px 0 8px">${esc(r.course)}${r.layout?' · '+esc(r.layout):''}</p>
+<label class="rsrow"><span>Date and time</span><input type="datetime-local" id="epD" value="${dl(r.started)}" max="${dl(Date.now()+6e4)}"></label>
+<label class="rsrow"><span>Include in my stats</span><input type="checkbox" class="sw" id="epS" ${r.noStats||r.teams?'':'checked'} ${r.teams?'disabled':''}></label>
+${r.teams?'<p class="mute" style="font-size:13px">Team rounds never count toward your stats.</p>':''}
+<h3 class="rsh">Scores</h3><p class="mute" style="font-size:13px;margin:0 0 6px">Tap a box to change it. Leave it empty for a hole that wasn't played.</p>
+<div class="scgrid epgrid" id="epG"></div>
+<form class="row" id="epF" style="gap:8px;margin-top:10px;flex-wrap:nowrap"><input id="epN" placeholder="Add a player" autocomplete="off" style="flex:1"><button class="b s">Add</button></form>
+<button class="b" id="epGo" style="width:100%;margin-top:12px">Save changes</button>`);draw();
+$('epG').addEventListener('input',e=>{const x=e.target,v=Math.max(0,Math.min(20,parseInt(x.value,10)||0));if(x.dataset.par!=null)r.pars[+x.dataset.par]=v;else if(x.dataset.p!=null)r.players[+x.dataset.p].scores[+x.dataset.h]=v||null;else if(x.dataset.nm!=null)r.players[+x.dataset.nm].name=x.value.slice(0,30)});
+$('epG').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const k=+b.dataset.rm;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Remove?';return}r.players.splice(k,1);draw()});
+$('epF').onsubmit=e=>{e.preventDefault();const v=$('epN').value.trim();if(!v)return;r.players.push({name:v.slice(0,30),me:false,scores:Array(n).fill(null)});$('epN').value='';draw()};
+$('epX').onclick=()=>{closeOv();openPlay(id)};
+$('epGo').onclick=()=>{const d=new Date($('epD').value).getTime();if(d&&d>Date.now()+6e4){toast("The date can't be in the future");return}
+if(!r.players.some(p=>p.scores.some(Boolean))){toast('Enter at least one score, or delete the round instead');return}
+r.players.forEach(p=>{if(!p.me&&!p.name.trim())p.name='Player'});
+if(d&&d!==r.started)r.started=d;r.updated=r.past?r.started:Date.now();
+if(!r.teams){if($('epS').checked)delete r.noStats;else r.noStats=true}r.edited=Date.now();
+S.plays=S.plays.map(x=>x.id===id?r:x).sort((a,b)=>b.started-a.started);put('play-'+id,{kind:'play',...r});closeOv();renderPlays();openPlay(id);toast('Round updated')}}
+function openPlay(id){const r=S.plays.find(x=>x.id===id);if(!r)return;plOpen=id;$('plDel').hidden=$('plShare').hidden=!!FV;$('plTitle').textContent=r.course;$('plEdit').onclick=()=>editPlay(id);$('plSub').textContent=[plDate(r.started),r.layout,(()=>{const v=roundRating(r);return v!=null?'Round rating ✦ '+rtx(v):''})()].filter(Boolean).join(' · ');
 const n=r.pars.length;let hd='<th></th>',pr='<td>Par</td>';for(let i=0;i<n;i++){hd+=`<th>${i+1}</th>`;pr+=`<td>${r.pars[i]||'–'}</td>`}hd+='<th>Tot</th><th>±</th>';pr+=`<td>${r.pars.reduce((a,x)=>a+x,0)||'–'}</td><td></td>`;
 const rows=r.players.map(pl=>{let c=`<td>${esc(pl.name)}</td>`;pl.scores.forEach((x,i)=>{const p=r.pars[i];c+=`<td class="${x&&p?(x<p?'b2':x>p?'bo':''):''}">${x||''}</td>`});const T=plTot(pl,r.pars);return`<tr>${c}<td><b>${T.t||''}</b></td><td>${T.k?vpTxt(T.vp):''}</td></tr>`}).join('');
 $('plGrid').innerHTML=`<div class="scgrid"><table><thead><tr>${hd}</tr></thead><tbody><tr class="mute">${pr}</tr>${rows}</tbody></table></div>`;$('plDel').textContent='Delete this round';$('plDel').dataset.sure='';$('playSheet').hidden=false}
@@ -2402,7 +2430,7 @@ let pastBusy=null;
 function flushPast(){if(pastBusy)return pastBusy;pastBusy=(async()=>{for(const x of [...past]){if(x.until<Date.now()){past=past.filter(y=>y!==x);continue}
 try{if(x.leave){await Cloud.rpc('live_leave',{p_round:x.id});past=past.filter(y=>y!==x);continue}
 const st=x.out.length?await Cloud.rpc('live_score',{p_round:x.id,p_scores:wire(x.out)}):await Cloud.rpc('live_state',{p_round:x.id});x.out=[];if(x.done){await Cloud.rpc('live_done',{p_round:x.id});x.done=0}
-const r=S.plays.find(y=>y.id===x.rid);if(!r){past=past.filter(y=>y!==x);continue}
+const r=S.plays.find(y=>y.id===x.rid);if(!r||r.edited){past=past.filter(y=>y!==x);continue}
 const n=r.pars.length,sc={};for(const[p,h,s]of st.scores)if(h<=n)(sc[p]=sc[p]||Array(n).fill(0))[h-1]=+s||0;const mine=st.players.find(p=>p.id===st.me);
 const ps=[{name:r.players.find(p=>p.me)?.name||mine?.name||'You',me:true,scores:sc[st.me]||Array(n).fill(0)},...st.players.filter(p=>p.id!==st.me).map(p=>({name:String(p.name),me:false,scores:sc[p.id]||Array(n).fill(0)}))];
 if(JSON.stringify(ps)!==JSON.stringify(r.players)){r.players=ps;r.updated=Date.now();put('play-'+r.id,{kind:'play',...r});renderPlays()}}
