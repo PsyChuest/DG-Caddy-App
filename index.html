@@ -395,6 +395,12 @@ body.pastmode #rThrow,body.pastmode #rUndoT,body.pastmode #rAsk,body.pastmode #r
 .oblbl-ic{background:none;border:0}.oblbl{position:absolute;left:0;top:0;transform:translate(-50%,-50%) rotate(var(--rot,0deg));white-space:nowrap;background:#ff3b30;color:#fff;font:700 11px Barlow,sans-serif;padding:2px 7px;border-radius:7px;border:1.5px solid #fff;box-shadow:0 1px 4px rgb(0 0 0/.35)}
 .obin{display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:10px 12px;border-radius:10px;border:1px solid rgb(255 255 255/.25);background:rgb(0 0 0/.25);color:inherit;font-size:16px}.obin[hidden]{display:none}
 .mbar #mMe{position:static;flex:none;width:40px;height:36px;border-radius:10px;top:auto;right:auto;background:rgb(255 255 255/.16);border-color:rgb(255 255 255/.3)}
+
+.rwx{display:inline-flex;align-items:center;gap:5px;align-self:center;margin-left:6px;padding:3px 10px;border-radius:99px;border:1.5px solid rgb(255 255 255/.35);background:rgb(255 255 255/.1);color:#fff;font:600 14px Barlow,sans-serif;cursor:pointer}.rwx[hidden]{display:none}.rwx b{font-weight:800}.rwa{width:14px;height:14px;color:#7fd3ff}
+#rCard{display:none!important}.radd #rOB,.radd #rOBu,.radd #rLive{flex:1 1 0}.radd #rOBu[hidden]{display:none}.radd #rOBn{align-self:center;font-size:13px}.radd #rOBn:empty{display:none}
+.rhole{flex-wrap:nowrap;gap:8px}.rhole .rpar,.rhole .rwx{flex:none;white-space:nowrap}.rwx{margin-left:0;font-size:13px;padding:3px 8px;gap:4px}.rtools #rFollow{padding:4px 10px;min-height:32px}
+.radd .b{white-space:nowrap}.robn{font-size:13px;margin-top:-2px}.robn:empty{display:none}
+.rhole{flex-wrap:wrap;row-gap:4px}.rh,.rft{white-space:nowrap;flex:none}
 #ov{z-index:80}#toast{z-index:90}
 .acct{display:flex;gap:12px;align-items:center;justify-content:space-between}
 .acct p{margin:2px 0 0}
@@ -722,15 +728,15 @@ nav button,.ptog button{position:relative}.ptog.three{grid-template-columns:repe
 </div>
 
 <div class="mfoot alt rfoot" id="mFootRound" hidden>
-<div class="rhole"><span class="rh">Hole <b id="rNum">1</b></span><span class="rft"><b id="rFt">—</b> ft</span><span class="rpar" id="rPar">Par —</span><span class="rtools"><button class="b s" id="rFollow" aria-pressed="false">Follow</button></span></div>
+<div class="rhole"><span class="rh">Hole <b id="rNum">1</b></span><span class="rft"><b id="rFt">—</b> ft</span><span class="rpar" id="rPar">Par —</span><button class="rwx" id="rWx" hidden aria-label="Live weather, tap to refresh"></button><span class="rtools"><button class="b s" id="rFollow" aria-pressed="false">Follow</button></span></div>
 <div class="rnote" id="rNote" hidden></div>
 <div class="rdist" id="rDist"></div>
 <div class="row rthrow"><button class="b pp" id="rThrow">My disc is here</button><button class="b s" id="rUndoT" hidden>Undo</button><button class="b s" id="rAsk">What to throw?</button></div>
 <div class="rlie" id="rLie" hidden></div>
 <div class="rshots" id="rShots" hidden></div>
 <div id="rRows"></div>
-<div class="rstat" id="rStat"><button class="chip" id="rOB">OB · add 1 penalty</button><button class="chip" id="rOBu" hidden>Undo OB</button><span class="mute" id="rOBn"></span></div>
-<div class="row radd"><button class="b s" id="rAddB">+ Add player</button><input id="rName" maxlength="20" placeholder="Name" hidden><button class="b s" id="rAddGo" hidden>Add</button><button class="b s" id="rCard">Full card</button><button class="b s" id="rLive" hidden>Go live</button></div>
+<div class="row radd"><button class="b s" id="rOB">OB · +1 penalty</button><button class="b s" id="rOBu" hidden>Undo OB</button><button class="b s" id="rAddB">+ Add player</button><input id="rName" maxlength="20" placeholder="Name" hidden><button class="b s" id="rAddGo" hidden>Add</button><button class="b s" id="rCard">Full card</button><button class="b s" id="rLive" hidden>Go live</button></div>
+<div class="mute robn" id="rOBn"></div>
 <button class="b" id="rSave" hidden style="width:100%">✓ All holes scored · Save round</button>
 <div class="rtabs" id="rTabs"></div>
 </div>
@@ -1827,7 +1833,15 @@ function openCourseMap(id){if(S.round.courseId!==id){S.round.courseId=id;S.round
 
 /* ---------- round screen ---------- */
 const back=()=>S.round.active&&course()?'round':'hole';
-function drawRound(){checkTurn();$('rAsk').textContent='💬 '+caddyName();const c=course(),h=curHole(),i=S.round.hole,par=parOf(i),mapped=h.tee&&h.basket;
+/* live weather beside par: temp + wind with an arrow showing where it blows on this hole */
+let wxT=0;function drawRWx(){const el=$('rWx');if(!el)return;const w=S.weather||{},past=document.body.classList.contains('pastmode');
+if(!past&&navigator.onLine&&Date.now()-wxT>15*60e3){wxT=Date.now();const t0=toast;toast=()=>{};liveWx(false).finally(()=>{toast=t0;if(!$('mapv').hidden)drawRWx()})}
+const has=w.temp!==''&&w.temp!=null||+w.spd;el.hidden=past||!has;if(el.hidden)return;
+const h=curHole(),hb=h.bearDeg??deg(h.bear),f=deg(w.dir),s=+w.spd||0;
+const arr=s&&f!=null?`<svg class="rwa" viewBox="0 0 16 16" style="transform:rotate(${Math.round(f+180-(hb??0))}deg)"><path d="M8 1.5L13 9H9.6V14.5H6.4V9H3Z" fill="currentColor"/></svg>`:'';
+el.innerHTML=`${w.temp!==''&&w.temp!=null?`<b>${w.temp}°</b>`:''}${s?`${arr}<span>${s}${w.gust?'–'+w.gust:''} mph</span>`:'<span>Calm</span>'}`;
+const wi=windInfo();el.title=wi.text;el.setAttribute('aria-label',`${w.temp}°F, ${wi.text}. Tap to refresh.`)}
+function drawRound(){checkTurn();drawRWx();$('rAsk').textContent='💬 '+caddyName();const c=course(),h=curHole(),i=S.round.hole,par=parOf(i),mapped=h.tee&&h.basket;
 {const n=c?c.holes.length:0;let k=0;for(let x=1;x<=n;x++)if(getSc('me',x))k++;$('rSave').hidden=!(n&&k===n)}
 $('rNum').textContent=i;$('rFt').textContent=h.dist||'—';$('rPar').textContent='Par '+(par||'—');
 const OB=h.ob||[],lbs=[...new Set(OB.map(o=>o.label).filter(Boolean))],ob=OB.filter(o=>!o.label).length,M=h.mandos||[],notes=[h.notes,lbs.length?'OB: '+lbs.join(', '):'',ob?`${ob}${lbs.length?' more':''} OB ${ob>1?'zones':'zone'} drawn`:'',M.length?(M.length>1?M.map((m,j)=>`Mando ${j+1}: pass ${mSide(m)}`).join(' · '):`Mando: pass ${mSide(M[0])}`):''].filter(Boolean).join(' · ');$('rNote').hidden=!notes;$('rNote').textContent=notes?'⚠ '+notes:'';
@@ -1875,6 +1889,7 @@ $('rUndoT').onclick=()=>{const k=sKey(),sh=shotsOf().slice(0,-1);S.round.shots[k
 const obSet=d=>{S.round.st=S.round.st||{};const k=sKey(),o={...(S.round.st[k]||{})},ob=Math.max(0,(+o.ob||0)+d);if(ob===(+o.ob||0))return;o.ob=ob;S.round.st[k]=o;const cur=getSc('me');if(cur>0)setSc('me',Math.max(1,cur+d));else saveRound();drawRound();drawStrokes();if(d>0)toast(cur>0?'OB: 1 penalty throw added':'OB noted. The penalty is added when you enter your score')};
 $('rOB').onclick=()=>obSet(1);$('rOBu').onclick=()=>obSet(-1);
 $('rAsk').onclick=()=>openJarvis();
+$('rWx').onclick=()=>{wxT=Date.now();toast('Updating weather…');liveWx(false).then(()=>{drawRWx();toast(windInfo().text)})};
 /* ⋯ round menu */
 function closeMenu(){$('mMenu').hidden=true;$('mMore').setAttribute('aria-expanded','false');const b=$('mEnd');b.dataset.sure='';b.firstChild.textContent='Save round';const x=$('mDiscard');x.dataset.sure='';x.firstChild.textContent='Discard round'}
 $('mMore').onclick=e=>{e.stopPropagation();if(!$('mMenu').hidden){closeMenu();return}const h=curHole(),m=h.tee&&h.basket;
