@@ -2363,7 +2363,7 @@ async function share(title,text,url){try{if(navigator.share){await navigator.sha
 try{await navigator.clipboard.writeText(text+' '+url);toast('Copied. Paste it in a text.')}catch(e){toast('Could not share from this view')}}
 
 function start(){if(!on){$('acB').hidden=$('hJoin').hidden=$('hFrB').hidden=$('hQrs').hidden=true;return}
-const _put=put,_del=del;put=async(id,o)=>{if(Y)delete Y.del[id];const r=_put(id,o);if(id==='round')Live.changed();else dirty();await r};
+const _put=put,_del=del;put=async(id,o)=>{if(Y)delete Y.del[id];if(id.startsWith('play-'))Live.tag(id.slice(5),o);const r=_put(id,o);if(id==='round')Live.changed();else dirty();await r};
 del=async id=>{if(Y&&id!=='round'){Y.del[id]=1;delete Y.h[id];saveY();dirty()}await _del(id)};
 const _rh=renderHome;renderHome=()=>{_rh();drawHome()};
 $('acB').onclick=$('hAcB').onclick=()=>open();$('hAcX').onclick=()=>{jset('dgc-noacct',1);drawAcct()};$('hFrB').onclick=goFriends;$('hQr').onclick=()=>QR.mine();$('hScan').onclick=()=>QR.scan();$('pt-friends').addEventListener('click',friendTap);document.querySelector('.seg').addEventListener('click',e=>{if(e.target.closest('[data-pt=friends]'))showFriends()});const _tab=tab;tab=t=>{_tab(t);if(frOpen())showFriends()};
@@ -2403,6 +2403,8 @@ return out}
 const wire=a=>a.map(x=>({p:x.p,h:x.h,s:x.s,age:Math.max(0,Date.now()-x.at)}));
 function changed(){if(!L)return;if(!okRound()){drop();return}diff();save();flush()}
 // The round on this phone ended, was thrown away, or was replaced.
+// A saved card remembers the live round it came from, so card mates can still see it when it is marked only me.
+function tag(rid,o){const id=L?.rid===rid?L.id:past.find(x=>x.rid===rid)?.id;if(!id)return;o.live=id;const r=S.plays.find(x=>x.id===rid);if(r)r.live=id}
 function drop(){if(!L)return;const gone=S.round.rid!==L.rid&&!S.plays.some(r=>r.id===L.rid);if(gone){past.push({id:L.id,leave:1,until:Date.now()+864e5});end()}else finish()}
 function finish(){if(!L)return flushPast();const out=diff();past.push({id:L.id,rid:L.rid,me:L.me,pl:L.pl,all:L.all,out,done:1,until:Date.now()+6*36e5});end();return flushPast()}
 function end(){L=null;clearInterval(tm);if(chan){Cloud.sb?.removeChannel(chan);chan=null;sub=''}save();draw();if(past.length)arm()}
@@ -2501,7 +2503,7 @@ function draw(){const b=$('rLive');if(!b)return;b.hidden=!Cloud.on;b.dataset.on=
 if($('lvE'))$('lvE').textContent=L?.err==='in'?'Sign in again to keep sharing scores.':L?.err?'No signal. Scores you enter are kept and will send when you are back online.':''}
 function start(){if(!Cloud.on)return;const _pc=playCourse;playCourse=p=>{if(L)finish();_pc(p)};$('rLive').onclick=openLive;$('hJoin').onclick=()=>openJoin();
 const _dr=drawRound;drawRound=()=>{_dr();draw()};if(L&&!okRound())drop();draw();if(L){arm();flush()}else if(past.length){arm();flushPast()}}
-return{start,changed,finish,wake,openJoin,openLive,flush,invite,invited,msg,get l(){return L},get past(){return past}}})();
+return{start,changed,tag,finish,wake,openJoin,openLive,flush,invite,invited,msg,get l(){return L},get past(){return past}}})();
 
 /* ---------- player QR codes ----------
    Your code opens your player page on the phone that scans it, never the round itself. It changes every 15 minutes. */
