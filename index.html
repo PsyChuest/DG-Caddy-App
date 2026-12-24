@@ -399,6 +399,7 @@ nav button,.ptog button{position:relative}.ptog.three{grid-template-columns:repe
 .fro{flex:1;min-width:0;display:flex;gap:10px;align-items:center;text-align:left;background:none;border:0;padding:0;min-height:44px;color:inherit;font:inherit;cursor:pointer}.fro>span:last-child{min-width:0;overflow-wrap:anywhere}.frow>span.chev:last-child{flex:none;color:var(--mute);font-size:22px}
 .frow .live,#plP p .live{color:var(--acc);font:700 13px var(--fb)}.fro{line-height:1.35}.card>h2+.frow{border-top:0}
 .frask{border-color:var(--acc)}
+#v-friend .pname h2{margin:0;overflow-wrap:anywhere}#v-friend .pname p{margin:4px 0 0;overflow-wrap:anywhere}#v-friend .pname .live{display:block;color:var(--acc);font:700 13px var(--fb);margin-top:4px}#v-friend .av{cursor:default;display:grid;place-items:center}#v-friend [data-id=pgCourses]{margin-bottom:12px}
 
 .gps .row{flex-wrap:wrap}
 .keyrow{display:flex;gap:8px;flex-wrap:nowrap}
@@ -622,7 +623,7 @@ nav button,.ptog button{position:relative}.ptog.three{grid-template-columns:repe
 <li><b>With an account</b>, they are also saved to it, along with your email. Only you can open them. Your Claude API key never leaves this phone except to reach Anthropic.</li>
 <li><b>People who find you by username, or have a friend request open with you,</b> see your photo, name, bio and rating.</li>
 <li><b>People who scan your QR code</b> see the same, and can join the live round you are playing. Each code works for up to 15 minutes. The camera picture stays on the phone that scans.</li>
-<li><b>Friends you accept</b> also see your username, the course, date and your scores for rounds you finish, and when you are playing a live round. Nothing else.</li>
+<li><b>Friends you accept</b> also see your username, how many discs you have, the course, date and your scores for rounds you finish, the stats and rating worked out from them, and when you are playing a live round. Not your card mates, throws, steps, discs, chats or location.</li>
 <li><b>In a live round</b>, everyone in it sees the course and map, player names and scores, and can enter scores. Those scores stay on their cards.</li>
 <li><b>Questions you ask <span data-cn>Jarvis</span></b> and disc photos you snap go to Anthropic with your own API key.</li>
 <li><b>Your location</b> is used on this phone for distances and maps. It is sent to the weather service when you check the weather and, when you look for courses near you, to Anthropic.</li>
@@ -716,7 +717,7 @@ nav button,.ptog button{position:relative}.ptog.three{grid-template-columns:repe
 <button class="resume" id="resumeBar" hidden><span class="rdot"></span><span id="resumeT">Resume round</span></button>
 <script>
 {
-const $=i=>document.getElementById(i);
+let FV=null;const $=i=>FV&&FV.querySelector(`[data-id="${i}"]`)||document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
 const DIRS=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
@@ -786,7 +787,7 @@ S.plays=[rec,...S.plays.filter(x=>x.id!==rec.id)];put('play-'+rec.id,{kind:'play
 const plTot=(pl,pars)=>{let t=0,vp=0,k=0;pl.scores.forEach((x,i)=>{if(x){t+=x;k++;if(pars[i])vp+=x-pars[i]}});return{t,vp,k}};
 const plDate=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
 let rnY='all',rnB='date';
-function renderPlays(){renderStats();renderHome();const el=$('plays');if(!el)return;const yr=new Date().getFullYear();$('rnYrB').textContent=yr;
+function renderPlays(){if(!FV){renderStats();renderHome()}const el=$('plays');if(!el)return;const yr=new Date().getFullYear();$('rnYrB').textContent=yr;
 const all=[...S.plays].sort((a,b)=>a.started-b.started);const meOf=r=>r.players.find(x=>x.me)||r.players[0];
 const notes={};const bestC={},cntC={};all.forEach((r,k)=>{const T=plTot(meOf(r),r.pars),full=T.k===r.pars.length;cntC[r.courseId]=(cntC[r.courseId]||0)+1;
 const n=k+1;let t='';if([5,10,25,50,100,150,200,250,500].includes(n))t=`🏅 That was your ${n}th round with DG Caddy!`;
@@ -807,7 +808,7 @@ else el.innerHTML=L.map(card).join('')}
 $('rnYr').onclick=e=>{const b=e.target.closest('[data-y]');if(b){rnY=b.dataset.y;renderPlays()}};
 $('rnBy').onclick=e=>{const b=e.target.closest('[data-b]');if(b){rnB=b.dataset.b;renderPlays()}};
 let plOpen=null;
-function openPlay(id){const r=S.plays.find(x=>x.id===id);if(!r)return;plOpen=id;$('plTitle').textContent=r.course;$('plSub').textContent=[plDate(r.started),r.layout,(()=>{const v=roundRating(r);return v!=null?'Round rating ✦ '+rtx(v):''})()].filter(Boolean).join(' · ');
+function openPlay(id){const r=S.plays.find(x=>x.id===id);if(!r)return;plOpen=id;$('plDel').hidden=$('plShare').hidden=!!FV;$('plTitle').textContent=r.course;$('plSub').textContent=[plDate(r.started),r.layout,(()=>{const v=roundRating(r);return v!=null?'Round rating ✦ '+rtx(v):''})()].filter(Boolean).join(' · ');
 const n=r.pars.length;let hd='<th></th>',pr='<td>Par</td>';for(let i=0;i<n;i++){hd+=`<th>${i+1}</th>`;pr+=`<td>${r.pars[i]||'–'}</td>`}hd+='<th>Tot</th><th>±</th>';pr+=`<td>${r.pars.reduce((a,x)=>a+x,0)||'–'}</td><td></td>`;
 const rows=r.players.map(pl=>{let c=`<td>${esc(pl.name)}</td>`;pl.scores.forEach((x,i)=>{const p=r.pars[i];c+=`<td class="${x&&p?(x<p?'b2':x>p?'bo':''):''}">${x||''}</td>`});const T=plTot(pl,r.pars);return`<tr>${c}<td><b>${T.t||''}</b></td><td>${T.k?vpTxt(T.vp):''}</td></tr>`}).join('');
 $('plGrid').innerHTML=`<div class="scgrid"><table><thead><tr>${hd}</tr></thead><tbody><tr class="mute">${pr}</tr>${rows}</tbody></table></div>`;$('plDel').textContent='Delete this round';$('plDel').dataset.sure='';$('playSheet').hidden=false}
@@ -1979,25 +1980,20 @@ el.innerHTML=invites(h)+(h.asks.length?`<div class="card frask"><h2>Friend reque
 ${h.friends.length||h.sent.length?'':'<p class="mute" style="margin:6px 0 0">No friends added yet. If you are together, scan their code. If not, find them by username.</p>'}</div>`
 +(F.length?`<div class="card"><h2>What they've played</h2>${feedHtml(F)}</div>`:'')}
 const invBtn=id=>{const d=Live.invited(id);return`<button class="b s ${d?'':'p'}" data-fi="${esc(id)}" ${d?'disabled':''}>${d?'Invited':'Invite'}</button>`};
-// The part of a player's page that only friends get.
-function friendPart(id){const f=home?.friends.find(x=>x.id===id);if(!f)return'';const L=feed(id),live=S.round.active&&course(),on=(home.live||[]).includes(id);
-return`${on?'<p style="text-align:center;margin:-8px 0 12px"><span class="live">Playing now</span></p>':''}<div style="margin:12px 0">${live?`<p class="mute" style="margin:0 0 8px">You're playing ${esc(course().name)}. Invite them to score it with you.</p>${invBtn(id)}`:'<p class="mute" style="margin:0">Start a round and you can invite them to score it live with you.</p>'}</div>
-<h3 style="margin:14px 0 4px">Latest rounds</h3>${L.map(x=>`<div class="frow"><span style="flex:1;min-width:0"><strong>${esc(x.r.course||'A course')}</strong>${x.r.layout?' · '+esc(x.r.layout):''}<br><span class="mute">${when(x)}</span></span><span style="flex:none">${score(x)}</span></div>`).join('')||'<p class="mute">Nothing yet. Rounds show up here once they finish one.</p>'}
-<button class="b s" data-frm="${esc(id)}" style="margin-top:16px">Remove friend</button>`}
 // Every friend button, wherever it is drawn.
 async function friendTap(e){const b=e.target.closest('button');if(!b)return;const{fa,fo,fi,fno,fyes,frm,jn,no}=b.dataset;
 if(fa==='scan')QR.scan();else if(fa==='qr')QR.mine();else if(fa==='code')openFind();else if(fa==='user')openUser();else if(fa==='acct')need('Friends need an account, so you can find each other.',()=>openFriends());
-else if(fo)QR.player({id:fo});else if(jn)Live.openJoin(jn);
+else if(fo){if(home?.friends.some(f=>f.id===fo))Pal.show(fo);else QR.player({id:fo})}else if(jn)Live.openJoin(jn);
 else if(no){b.disabled=true;try{ok(await sb.rpc('live_decline',{p_code:no}))}catch(x){}loadHome()}
 else if(fi){b.disabled=true;b.textContent='Inviting…';try{await Live.invite(fi);b.textContent='Invited';b.classList.remove('p');toast('Invited. It shows up in their app.');drawTab()}catch(x){b.disabled=false;b.textContent='Invite';toast(Live.msg(x))}}
 else if(fno||fyes||frm){if(frm&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to remove';return}b.disabled=true;
-try{ok(await sb.rpc('friend_answer',{p_friend:fyes||fno||frm,p_yes:!!fyes}));await loadHome();if(fyes){toast('You are friends now');QR.player({id:fyes})}else{if(b.closest('#ovc'))closeOv();if(frm)toast('Friend removed')}}catch(x){b.disabled=false;toast(frMsg(x))}}}
+try{ok(await sb.rpc('friend_answer',{p_friend:fyes||fno||frm,p_yes:!!fyes}));await loadHome();if(fyes){toast('You are friends now');if($('mapv').hidden)QR.player({id:fyes});else closeOv()}else{if(b.closest('#ovc'))closeOv();if(frm){toast('Friend removed');if(S.tab==='friend')goFriends()}}}catch(x){b.disabled=false;toast(frMsg(x))}}}
 const frMsg=e=>/slow_down/.test(e.message)?'That is a lot of searches. Wait an hour and try again.':/no_friend/.test(e.message)?'No one has that username. Check the spelling with your friend.':/thats_you/.test(e.message)?'That is you.':/too_many/.test(e.message)?'You have a lot of open requests. Wait for some answers first.':'Could not reach your account. Check your signal and try again.';
 function openFriends(pre=''){if(!user){need('Friends need an account, so you can find each other.',()=>openFriends(pre));return}closeOv();if(!$('mapv').hidden)minimizeRound();goFriends();if(pre)QR.player({name:pre})}
 async function openFind(){if(!acct)await account();const un=acct?.username;openOv(`<div class="row" style="justify-content:space-between"><h2>Find a friend</h2><button class="b s" id="cX">Done</button></div>
 <form class="cform" id="frF"><label>Their username<input id="frI" placeholder="Type it exactly" maxlength="21" autocapitalize="off" spellcheck="false" autocomplete="off"></label><button class="b p">Find player</button></form>
 <h3 style="margin:18px 0 0">Your username</h3>${un?`<div class="code" id="frC" style="font-size:22px;letter-spacing:0;overflow-wrap:anywhere">@${esc(un)}</div><div class="row"><button class="b" id="frS" style="flex:1">Send it</button><button class="b" id="frU" style="flex:1">Change it</button></div>`:acct?`<p class="mute" style="margin:4px 0 8px">Pick one so friends can find you by name.</p><button class="b" id="frU" style="width:100%">Pick a username</button>`:'<p class="mute">No signal.</p>'}
-<p class="mute" style="font-size:13px;margin:12px 0 0">Friends see the course, date and your scores for rounds you finish, and when you are playing a live round. They don't see your discs, chats, notes or location. Anyone else who finds you only sees your photo, name, bio and rating.</p>`);
+<p class="mute" style="font-size:13px;margin:12px 0 0">Friends see the rounds you finish with your scores and stats, how many discs you have, and when you are playing a live round. They don't see which discs, your card mates, chats, notes or location. Anyone else who finds you only sees your photo, name, bio and rating.</p>`);
 $('cX').onclick=()=>closeOv();if($('frU'))$('frU').onclick=()=>openUser(()=>openFind());if($('frS'))$('frS').onclick=()=>share('Add me on DG Caddy',`Add me on DG Caddy. My username is ${un}.`,here()+'?friend='+un);
 $('frF').onsubmit=e=>{e.preventDefault();const v=$('frI').value.trim();if(!v){$('frI').focus();return}QR.player({name:v})}}
 function drawAsks(){const el=$('qrA');if(el){el.innerHTML=home?askRows(home):'';el.onclick=friendTap}}
@@ -2016,7 +2012,7 @@ const wake=()=>{if(document.hidden)return;Live.wake();if(Y&&!Y.out){dirty(300);l
 addEventListener('online',wake);document.addEventListener('visibilitychange',()=>{if(document.hidden){if(Y&&!Y.out&&user&&pending())sync()}else wake()});
 drawAcct();if(Y&&!Y.out)load().then(async()=>{if(!user){drawAcct();return}await sync();await account();loadHome()}).catch(()=>{note='No signal. Changes are kept on this phone and will save when you are back online.';drawAcct();dirty(60000)});
 const q=new URLSearchParams(location.search),f=q.get('friend'),k=q.get('p');if(f||k){history.replaceState(null,'',here());if(k)QR.open(k);else openFriends(f)}}
-return{on,start,need,friendPart,friendTap,openFind,invites:()=>user?invites(home):'',share,here,frErr,sync,openFriends,loadHome,open,pending,rpc:async(n,a)=>{await load();if(!user)throw new Error('sign_in');return ok(await sb.rpc(n,a))},get sb(){return sb},get acct(){return acct},get user(){return user},get home(){return home}}})();
+return{on,start,need,invBtn,goFriends,friendTap,openFind,invites:()=>user?invites(home):'',share,here,frErr,sync,openFriends,loadHome,open,pending,rpc:async(n,a)=>{await load();if(!user)throw new Error('sign_in');return ok(await sb.rpc(n,a))},get sb(){return sb},get acct(){return acct},get user(){return user},get home(){return home}}})();
 
 /* ---------- live scorecards ----------
    L is the shared round this phone is in. L.s holds each score as the server last had it, so any difference is
@@ -2190,16 +2186,55 @@ try{r=scan1?await Cloud.rpc('qr_scan',{p_token:tok}):name?await Cloud.rpc('playe
 if(r.status==='friends'&&!Cloud.home?.friends.some(f=>f.id===r.id))await Cloud.loadHome()}
 catch(e){if($('plP')!==el)return;const f=id&&!/no_player/.test(e.message)&&Cloud.home?.friends.find(x=>x.id===id);
 if(f)r={name:f.name,id,status:'friends'};else{el.innerHTML=`<p class="cerr" style="margin:10px 0">${esc(/no_player/.test(e.message)?'That request is no longer open.':say(e))}</p>${id?'':`<button class="b" id="qrK">${scan1?'Scan again':'Try again'}</button>`}`;if(id)Cloud.loadHome();else $('qrK').onclick=()=>scan1?scan():Cloud.openFind();return}}
-if($('plP')!==el)return;const pic=safePic(r.photo),nm=String(r.name||'Player'),rt=Number.isFinite(+r.rating)&&r.rating!=null?+r.rating:null,rd=r.round,st=r.status;
+if($('plP')!==el)return;if(r.status==='friends'&&!r.round){Pal.show(r.id);return}const pic=safePic(r.photo),nm=String(r.name||'Player'),rt=Number.isFinite(+r.rating)&&r.rating!=null?+r.rating:null,rd=r.round,st=r.status;
 el.innerHTML=`<div class="plc">${pic?`<img src="${pic}" alt="">`:`<span class="fav">${esc(nm.slice(0,1).toUpperCase())}</span>`}<h3>${esc(nm)}</h3>${r.username?`<span class="mute">@${esc(r.username)}</span>`:''}${rt!=null?`<span class="rtgb">✦ ${esc(rtx(rt))}</span>`:''}${r.bio?`<p>${esc(String(r.bio).slice(0,140))}</p>`:''}</div>
 ${st==='you'?'<p class="mute" style="text-align:center">This is you. It is what others see before you are friends.</p>':st==='friends'?(rd?'<button class="b" id="plA" style="width:100%" disabled>Friends ✓</button>':''):st==='asks'?`<p style="text-align:center;margin:0 0 10px">${esc(nm)} wants to be friends.</p><div class="row" style="flex-wrap:nowrap"><button class="b" data-fno="${esc(r.id)}" style="flex:1">Decline</button><button class="b p" data-fyes="${esc(r.id)}" style="flex:1">Add friend</button></div>`:`<button class="b ${rd||st==='asked'?'':'p'}" id="plA" style="width:100%" ${st==='asked'?'disabled':''}>${st==='asked'?'Request sent':'Add friend'}</button>`}
 ${st==='you'||st==='friends'?'':'<p class="mute" style="font-size:13px;margin:10px 0 0;text-align:center">You will see each other\'s rounds once you are both friends.</p>'}
 ${rd&&st!=='you'?`<div class="plr"><span class="live">Live round</span><b>${esc(rd.course||'Course')}</b><span class="mute">${+rd.players} player${+rd.players===1?'':'s'}</span><button class="b p" id="plJ" style="width:100%;margin-top:8px">${rd.joined?'Open the round':'Join round'}</button>${st==='friends'?'':`<p class="mute" style="font-size:13px;margin:8px 0 0">You can join without adding ${esc(nm)} as a friend.</p>`}</div>`:''}
-${st==='friends'?Cloud.friendPart(r.id):''}
+${st==='friends'?`<button class="b" data-fo="${esc(r.id)}" style="width:100%;margin-top:10px">See profile</button>`:''}
 ${web&&scan1?'<p class="mute" style="font-size:13px;margin:12px 0 0">Have DG Caddy on your Home Screen? Open it there and tap Scan a player on Home, so this goes to the app you play with.</p>':''}`;
 const a=$('plA');if(a&&st==='none')a.onclick=async()=>{a.disabled=true;try{const x=scan1?await Cloud.rpc('friend_add_qr',{p_token:tok}):await Cloud.rpc('friend_ask',{p_name:name});if(x.status==='missing')throw new Error('no_friend');Cloud.loadHome();if(x.status==='friends')page(by);else{a.textContent='Request sent';a.classList.remove('p')}}catch(e){a.disabled=false;toast(say(e))}};
 if($('plJ'))$('plJ').onclick=()=>Live.openJoin(rd.code)}
-return{mine,scan,open,player,stop}})();
+return{mine,scan,open,player,stop,safePic}})();
+
+/* A friend's page: your own Profile layout, read only, drawn by the same code from the friend's rounds.
+   The database only sends finished rounds with that friend's own scores, and only to accepted friends. */
+const Pal=(()=>{let cur=null,root;const q=k=>root.querySelector(`[data-id="${k}"]`);
+const nums=a=>Array.isArray(a)?a.slice(0,72).map(x=>Number.isFinite(+x)?+x:0):[],txt=(v,n=80)=>typeof v==='string'?v.slice(0,n):'',lvl=v=>['Easy','Moderate','Hard','Expert'].includes(v)?v:'';
+const plays=(L,name)=>(L||[]).map(r=>({id:String(r.id),courseId:txt(r.courseId),course:txt(r.course)||'A course',layout:txt(r.layout),started:+r.started||0,updated:+r.updated||0,done:true,pars:nums(r.pars),dists:nums(r.dists),diff:lvl(r.diff),players:[{name,me:true,scores:nums(r.scores)}]})).filter(r=>r.players[0].scores.some(Boolean));
+// Runs the Profile code on the friend's rounds, inside the friend page, then puts yours back. Never waits in between.
+function as(fn){const own=[S.plays,S.courses,S.round],v=[pgF,pgSel,chartM,rnY,rnB];S.plays=cur.plays;S.courses=cur.courses;S.round={courseId:'',hole:1,quick:{}};[pgF,pgSel,chartM,rnY,rnB]=cur.v;FV=root;
+try{fn()}finally{cur.v=[pgF,pgSel,chartM,rnY,rnB];FV=null;[S.plays,S.courses,S.round]=own;[pgF,pgSel,chartM,rnY,rnB]=v}}
+const SAY=[['My stats','Stats'],['My rounds','Rounds'],['My activity','Activity'],['Your first round at','First round at'],['Your best round on this course! Excellent work.','Best round on this course.'],['Your highest rated','Highest rated'],['That was your','Their'],['is your DG Caddy rating','is their DG Caddy rating'],['is your handicap','is their handicap'],['Your rating','Their rating'],['Play a round to start your stats.','No finished rounds yet.'],['No rounds yet. Pick a course and tap Play.','No finished rounds yet.'],[/^Play two (.*) to see your history\.$/,'History shows up after two $1.'],['Your first one is coming.','None yet.']];
+function draw(){const on=cur.tab;q('pt-prog').hidden=on!=='prog';q('pt-rounds').hidden=on!=='rounds';root.querySelectorAll('[data-fv]').forEach(b=>b.setAttribute('aria-selected',b.dataset.fv===on));
+as(()=>on==='prog'?renderProg():renderPlays());
+// Not shared, so not shown: rated courses, measured throws, steps.
+root.querySelectorAll('[data-id=pgCourses] .pgrow,[data-id=pgStats] .pgtwo[style],[data-id=pgStats]>.aces+p.mute').forEach(x=>x.remove());
+const[f,,c,y,b]=cur.v;for(const[k,val]of[['f',f],['cm',c],['b',b]])root.querySelectorAll(`[data-${k}]`).forEach(x=>x.setAttribute('aria-pressed',x.dataset[k]===val));root.querySelectorAll('[data-y]').forEach(x=>x.setAttribute('aria-selected',x.dataset.y===y));
+const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);while(w.nextNode()){const n=w.currentNode;let t=n.data;for(const[a,z]of SAY)t=t.replace(a,z);if(t!==n.data)n.data=t}}
+function head(r){const nm=txt(r.name,40)||'Player',pic=QR.safePic(r.photo),n=+r.discs||0,id=cur.id,live=(Cloud.home?.live||[]).includes(id),can=S.round.active&&course();
+q('head').innerHTML=`${r.discs!=null?`<span class="medal" title="${n} disc${n===1?'':'s'}" aria-label="${n} disc${n===1?'':'s'}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><b>${n}</b></span>`:''}
+<span class="av">${pic?`<img src="${pic}" alt="">`:`<span>${esc(nm.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase())}</span>`}</span>
+<div class="pname"><h2>${esc(nm)}</h2>${r.username?`<span class="mute">@${esc(r.username)}</span>`:''}${r.bio?`<p>${esc(txt(r.bio,140))}</p>`:''}${live?'<span class="live">Playing now</span>':''}</div>`;
+q('act').innerHTML=can?`<div class="card hround"><div><strong>Score it together</strong><span class="mute">You're playing ${esc(course().name)}</span></div>${Cloud.invBtn(id)}</div>`:''}
+function fill(r){cur.plays=plays(r.rounds,txt(r.name,40)||'Player');cur.courses=(r.courses||[]).map(c=>({id:txt(c.id),name:'',diff:lvl(c.diff),holes:nums(c.dists).map(dist=>({dist}))}));head(r);q('body').hidden=false;q('note').hidden=true;draw()}
+async function show(id){const f=Cloud.home?.friends.find(x=>x.id===id),me=cur={id,tab:'prog',plays:[],courses:[],v:['4',-1,'rt','all','date']};closeOv();if($('mapv')&&!$('mapv').hidden)minimizeRound();
+tab('friend');q('body').hidden=true;q('note').hidden=false;q('note').textContent='Loading…';q('rm').dataset.frm=id;q('rm').textContent='Remove friend';delete q('rm').dataset.sure;q('rm').disabled=false;head({name:f?.name});
+try{const r=await Cloud.rpc('friend_profile',{p_id:id});if(cur===me&&S.tab==='friend')fill(r)}
+catch(e){if(cur!==me||S.tab!=='friend')return;if(/no_player/.test(e.message)){toast('You are not friends any more.');Cloud.goFriends();return}
+fill({name:f?.name,rounds:(Cloud.home?.rounds||[]).filter(x=>x.who===id)});q('note').hidden=false;q('note').textContent='No signal, so this only shows their latest rounds.'}}
+function start(){root=document.createElement('section');root.id='v-friend';root.hidden=true;
+root.innerHTML=`<div class="pback"><button class="cchip" data-back>‹ Friends</button></div><div class="card phead" data-id="head"></div><div data-id="act"></div><p class="mute" data-id="note" style="margin:14px 2px"></p>
+<div data-id="body" hidden><div class="ptog" role="tablist" aria-label="Friend's profile"><button role="tab" data-fv="prog">Progress</button><button role="tab" data-fv="rounds">Rounds</button></div></div>
+<button class="b s" data-id="rm" style="margin-top:18px">Remove friend</button>`;
+for(const k of['pt-prog','pt-rounds']){const c=$(k).cloneNode(true);for(const x of[c,...c.querySelectorAll('[id]')]){x.dataset.id=x.id;x.removeAttribute('id')}q('body').append(c)}
+$('v-me').after(root);
+root.addEventListener('click',e=>{const t=e.target.closest('button,[data-ci]');if(!t)return;const d=t.dataset;
+if('back'in d)Cloud.goFriends();else if(d.fv){cur.tab=d.fv;draw()}
+else if(d.pl)as(()=>openPlay(d.pl));else if(d.ci){cur.v[1]=+d.ci;draw()}else if(d.f){cur.v[0]=d.f;draw()}else if(d.cm){cur.v[2]=d.cm;cur.v[1]=-1;draw()}else if(d.y){cur.v[3]=d.y;draw()}else if(d.b){cur.v[4]=d.b;draw()}
+else{Cloud.friendTap(e);return}e.stopPropagation()},true);
+const _t=tab;tab=t=>{const f=t==='friend';_t(f?'me':t);root.hidden=!f;if(f){$('v-me').hidden=true;S.tab='friend';scrollTo(0,0)}}}
+return{start,show}})();
 
 /* ---------- Jarvis says (header quips) ---------- */
 const Quip=(()=>{let last='',timer=0,hold=0;const el=$('quip'),sp=el.querySelector('span');
@@ -2243,7 +2278,7 @@ $('impGo').onclick=()=>{try{const d=JSON.parse($('impT').value);if(!Array.isArra
 const merge=(cur,inc)=>{const m=new Map(cur.map(x=>[x.id,x]));inc.forEach(x=>{const y={...x};delete y.kind;m.set(y.id,y)});return[...m.values()]};
 S.discs=merge(S.discs,d.discs);S.courses=merge(S.courses,d.courses);if(d.bags?.list?.length)S.bags=d.bags;if(d.profile){const p={...d.profile};delete p.kind;S.profile={...S.profile,...p}}
 lsSave();renderAll();$('impT').value='';$('impT').hidden=$('impGo').hidden=true;toast(`Loaded ${d.discs.length} discs and ${d.courses.length} courses`)}catch(e){toast('That backup text could not be read')}};
-updResume();Live.start();Cloud.start();
+updResume();Live.start();Pal.start();Cloud.start();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
