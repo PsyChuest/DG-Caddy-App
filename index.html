@@ -1195,13 +1195,13 @@ $('pmX').onclick=closeOv;$('ovc').querySelector('.pmlist').onclick=e=>{const b=e
    On an average course pros average about 12 under par per 18. Where par is softer than that (short course, generous par),
    even par rates under 5; where par is tougher it rates over 5. Calibrated on Edgar's two courses:
    Harmony Hill Main (par 57, 4752 ft, UDisc par rating 163) even par = 4.6; Pecan Acres Park (par 56, 6230 ft, UDisc 182) even par = 5.0.
-   Above 5 the climb gets steeper (Edgar, Dec 24: make pro level harder to reach): 5 + 0.1237·x^1.306 for x strokes per 18 better than the 5.0 line.
-   Lands near UDisc 216 = 6.2, UDisc 248 (14 under at Harmony Hill) = 7.5, UDisc ~285 (excellent pro round) = 10.
+   Above 5 the climb gets steeper (Edgar, Dec 24: make pro level harder to reach): 5 + 0.1163·x^1.25 for x strokes per 18 better than the 5.0 line.
+   Lands near UDisc 216 = 6.0, UDisc 248 (14 under at Harmony Hill) = 7.1, UDisc ~305 (top pro round; UDisc goes past 300) = 10.
    Over the 5.0 line each stroke per 18 costs 4/36 (a first-timer is ~36 worse). */
 const DADJ={Easy:-.05,Moderate:0,Hard:.1,Expert:.2},RT_AVG=12;
 function holeExp(r,i){const c=S.courses.find(x=>x.id===r.courseId),d=+(r.dists?.[i]||c?.holes?.[i]?.dist||0),par=+(r.pars[i]||3);
 const base=d>0?Math.min(1.75+d/500,par+.2):par-RT_AVG/18;return base+(DADJ[r.diff||c?.diff]||0)}
-function rate10(d){const v=d<=0?5+.1237*Math.pow(-d,1.306):5-d*4/36;return Math.round(Math.max(1,Math.min(10,v))*10)/10}
+function rate10(d){const v=d<=0?5+.1163*Math.pow(-d,1.25):5-d*4/36;return Math.round(Math.max(1,Math.min(10,v))*10)/10}
 function roundRating(r,pl){pl=pl||r.players.find(x=>x.me)||r.players[0];if(!pl)return null;let k=0,sc=0,ex=0;pl.scores.forEach((v,i)=>{if(v){k++;sc+=v;ex+=holeExp(r,i)}});
 if(k<9)return null;return rate10((sc-ex)*18/k-RT_AVG)}
 const rtx=v=>(+v).toFixed(1);
