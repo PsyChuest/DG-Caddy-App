@@ -355,7 +355,7 @@ input.sw:checked{background:var(--acc)}input.sw:checked::before{transform:transl
 .rfoot{left:0;right:0;bottom:0;border-radius:24px 24px 0 0;padding:12px 14px calc(8px + env(safe-area-inset-bottom));max-height:62vh;max-height:62dvh;overflow:auto;overscroll-behavior:contain;gap:8px}
 .rhole{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.rh{font:600 16px var(--fb);color:#d6e4da}.rh b{font:700 30px var(--fh);color:#fff;margin-left:4px}
 .rft{color:#d6e4da}.rft b{font:700 30px var(--fh);color:#fff}
-.rpar{border:1.5px solid #ffb27f;color:#ffb27f;border-radius:99px;padding:2px 10px;font-weight:700;align-self:center}
+.rpar{font:inherit;background:none;cursor:pointer;min-height:36px;border:1.5px solid #ffb27f;color:#ffb27f;border-radius:99px;padding:2px 10px;font-weight:700;align-self:center}
 .rtools{margin-left:auto;display:flex;gap:6px;align-self:center}
 .rnote{background:rgb(255 59 48/.18);border:1px solid rgb(255 59 48/.45);border-radius:12px;padding:8px 10px;font-size:14px}.rnote[hidden]{display:none}
 .rdist{font-size:15px;color:#fff;font-weight:600;text-align:center}
@@ -806,13 +806,13 @@ nav button,.ptog button{position:relative}.ptog.three{grid-template-columns:repe
 <div class="big2" id="sHead">Mark the tee pad</div>
 <div class="mmsg" id="sMsg">Stand on the tee pad and tap Use my spot. Or tap Place on map, then tap the tee in the satellite photo.</div>
 <div class="row"><button class="b pp" id="sGps">Use my spot</button><button class="b" id="sTap" aria-pressed="false">Place on map</button></div>
-<div class="row"><button class="b lite" id="sBack" hidden>Back</button><button class="b lite" id="sSkip" hidden>Keep the old one</button></div>
+<div class="row"><button class="b lite" id="sBack" hidden>Back</button><button class="b lite" id="sSkip" hidden>Keep the old one</button><button class="b" data-parb>Set par</button></div>
 </div>
 
 <div class="mfoot" id="mFootNav" hidden>
 <svg id="arrow" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="rgb(255 255 255/.12)" stroke="rgb(255 255 255/.5)" stroke-width="2"/><path d="M50 8L72 62L50 52L28 62Z" fill="#ff6b1a"/></svg>
 <div><div class="big" id="mDist">— ft</div><div class="mmsg" id="mMsg"></div>
-<div class="row"><button class="b pp" id="mScore">Score</button><button class="b" id="mHead" aria-pressed="false">Follow me</button><button class="b" id="mDraw">Draw OB &amp; bends</button><button class="b lite" id="mRemark">Re-mark tee &amp; basket</button></div></div>
+<div class="row"><button class="b pp" id="mScore">Score</button><button class="b" id="mHead" aria-pressed="false">Follow me</button><button class="b" data-parb>Set par</button><button class="b" id="mDraw">Draw OB &amp; bends</button><button class="b lite" id="mRemark">Re-mark tee &amp; basket</button></div></div>
 </div>
 
 <div class="mfoot alt" id="mFootDraw" hidden>
@@ -823,7 +823,7 @@ nav button,.ptog button{position:relative}.ptog.three{grid-template-columns:repe
 </div>
 
 <div class="mfoot alt rfoot" id="mFootRound" hidden>
-<div class="rhole"><span class="rh">Hole <b id="rNum">1</b></span><span class="rft"><b id="rFt">—</b> ft</span><span class="rpar" id="rPar">Par —</span><button class="rwx" id="rWx" hidden aria-label="Live weather, tap to refresh"></button><span class="rtools"><button class="b s" id="rFollow" aria-pressed="false">Follow</button></span></div>
+<div class="rhole"><span class="rh">Hole <b id="rNum">1</b></span><span class="rft"><b id="rFt">—</b> ft</span><button class="rpar" id="rPar">Set par</button><button class="rwx" id="rWx" hidden aria-label="Live weather, tap to refresh"></button><span class="rtools"><button class="b s" id="rFollow" aria-pressed="false">Follow</button></span></div>
 <div class="rnote" id="rNote" hidden></div>
 <div class="rdist" id="rDist"></div>
 <button class="b s rmapit" id="rMapIt" hidden>📍 This hole isn't mapped yet · Map it now</button>
@@ -1402,6 +1402,7 @@ $('pmX').onclick=closeOv;$('ovc').querySelector('.pmlist').onclick=e=>{const b=e
    On an average course pros average about 12 under par per 18. Where par is softer than that (short course, generous par),
    even par rates under 5; where par is tougher it rates over 5. Calibrated on Edgar's two courses:
    Harmony Hill Main (par 57, 4752 ft, UDisc par rating 163) even par = 4.6; Pecan Acres Park (par 56, 6230 ft, UDisc 182) even par = 5.0.
+   Shared courses (Edgar, Dec 24): the course's average score is its 5.0 line, once enough players have played it (com.adj).
    Above 5 the climb gets steeper (Edgar, Dec 24: make pro level harder to reach): 5 + 0.1163·x^1.25 for x strokes per 18 better than the 5.0 line.
    Lands near UDisc 216 = 6.0, UDisc 248 (14 under at Harmony Hill) = 7.1, UDisc ~305 (top pro round; UDisc goes past 300) = 10.
    Over the 5.0 line each stroke per 18 costs 4/36 (a first-timer is ~36 worse). */
@@ -1433,7 +1434,7 @@ drawChart(R,H);drawProgStats(R)}
 let chartM='rt';
 function drawChart(R0,H0){const rt=chartM==='rt';document.querySelectorAll('#pgCM [data-cm]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.cm==='rt')===rt));
 $('pgCT').textContent=rt?'Rating history':'Handicap history';
-$('pgCN').textContent=rt?'Each dot is one round\'s rating (rounds of 9 or more holes). The line is your DG Caddy rating after that round, out of 10. 5 is even par on an average course, 10 is touring pro level.':'Each dot is one round\'s score versus par, scaled to 18 holes. The line is your handicap after that round. Lower is better.';
+$('pgCN').textContent=rt?'Each dot is one round\'s rating (rounds of 9 or more holes). The line is your DG Caddy rating after that round, out of 10. 5 is even par on an average course, or the average score on a shared course enough people have played. 10 is touring pro level.':'Each dot is one round\'s score versus par, scaled to 18 holes. The line is your handicap after that round. Lower is better.';
 const idx=R0.map((x,i)=>i).filter(i=>!rt||R0[i].rt!=null),R=idx.map(i=>R0[i]),D=rt?R.map(x=>x.rt):R.map(x=>x.diff),H=rt?idx.map(i=>ratingAt(R0,i)):idx.map(i=>H0[i]);
 const el=$('pgChart');if(R.length<2){el.innerHTML=`<p class="mute">Play two ${rt?'rounds of 9 or more holes':'rounds'} to see your history.</p>`;$('pgPick').innerHTML='';return}
 const W=340,Ht=180,pl=38,pr=10,pt=10,pb=24,vals=[...D,...H],pad=rt?.5:1,lo=rt?Math.max(1,Math.floor(Math.min(...vals)-pad)):Math.floor(Math.min(...vals)-pad),hi=rt?Math.min(10,Math.ceil(Math.max(...vals)+pad)):Math.ceil(Math.max(...vals)+pad);
@@ -1938,7 +1939,7 @@ $('mBack').hidden=!(inR&&p!=='round');if(inR&&p!=='round')$('mMin').hidden=true;
 if(inR){$('mCourse').hidden=true;$('mPrev').hidden=$('mNext').hidden=p==='round';if(p==='round'){$('mTitle').textContent=c.name;$('mSub').textContent=c.layout||c.city||''}}
 if(p==='round')drawRound();
 if(p==='setup')drawSetup();sizeWrap();featKey='';fitView();drawMap();requestAnimationFrame(()=>{sizeWrap();fitView();drawMap()});setTimeout(()=>{sizeWrap();fitView()},400)}
-function drawSetup(){const h=curHole(),isTee=step==='tee';
+function drawSetup(){drawPar();const h=curHole(),isTee=step==='tee';
 $('sStep').textContent=`Step ${isTee?1:2} of 2`;$('sHead').textContent=isTee?'Mark the tee pad':'Mark the basket';
 $('sMsg').textContent=tapPlace?`Now tap the ${isTee?'tee pad':'basket'} on the satellite photo. Pinch to zoom in close first.`:isTee?'Stand on the tee pad and tap Use my spot. Or tap Place on map and tap the tee in the satellite photo.':'Walk to the basket and tap Use my spot. Or tap Place on map and tap the basket in the photo.';
 $('sGps').textContent='Use my spot';$('sBack').hidden=isTee;$('sSkip').hidden=!(isTee?h.tee:h.basket)}
@@ -2011,8 +2012,8 @@ const showMe=me;keep('acc',showMe&&[me.lat,me.lon],p=>Lf.circle(p,{radius:me.acc
 keep('me',showMe&&[me.lat,me.lon],p=>Lf.marker(p,{icon:pin(meSvg(),64),interactive:false,zIndexOffset:1000}));const el=lay.me?.getElement();if(el)el.innerHTML=meSvg();
 const toB=mode==='hole'&&(panel==='hole'||panel==='round')&&me&&h.basket&&distFt(me,h.basket)<1500;if(toB){const L=[[me.lat,me.lon],ll(h.basket)];if(lay.m2b)lay.m2b.setLatLngs(L);else lay.m2b=Lf.polyline(L,{color:'#ff6b1a',weight:3,opacity:.9,interactive:false}).addTo(map)}else{lay.m2b?.remove();delete lay.m2b}
 $('mapwrap').style.transform=rotDeg()?`rotate(${-rotDeg()}deg)`:'';$('mapwrap').style.setProperty('--rot',rotDeg()+'deg');syncDrag();drawFinder()}
-function drawFinder(){if(panel==='round'){drawRoundDist();return}if(panel!=='hole')return;const h=curHole(),c=course(),t=h.basket,par=c?.holes[S.round.hole-1]?.par;let msg='';
-$('mDist').innerHTML=`${h.dist||'—'} ft${par?` <small style="font-size:20px;opacity:.8">Par ${par}</small>`:''}`;
+function drawFinder(){if(panel==='round'){drawRoundDist();return}if(panel!=='hole')return;drawPar();const h=curHole(),c=course(),t=h.basket,par=c?.holes[S.round.hole-1]?.par;let msg='';
+$('mDist').innerHTML=`${h.dist||'—'} ft`;
 if(!me)msg='Tee to basket. Finding you…';else{const d=Math.round(distFt(me,t)),b=brg(me,t),rel=b-(heading??rotDeg()),n=((rel%360)+540)%360-180;$('arrow').style.transform=`rotate(${rel}deg)`;
 msg=`You're ${d} ft from the basket. `+(heading==null?'':Math.abs(n)<12?'It is straight ahead.':`It is ${Math.round(Math.abs(n))}° to your ${n>0?'right':'left'}.`)+` GPS ±${ft(me.acc)} ft.`}
 $('mMsg').textContent=msg}
@@ -2064,7 +2065,7 @@ el.innerHTML=`${w.temp!==''&&w.temp!=null?`<b>${w.temp}°</b>`:''}${s?`${arr}<sp
 const wi=windInfo();el.title=wi.text;el.setAttribute('aria-label',`${w.temp}°F, ${wi.text}. Tap to refresh.`)}
 function drawRound(){checkTurn();drawTrk();drawRWx();$('rAsk').textContent='💬 '+caddyName();const c=course(),h=curHole(),i=S.round.hole,par=parOf(i),mapped=h.tee&&h.basket;
 {const n=c?c.holes.length:0;let k=0;const sp=scorers()[0]?.id||'me';for(let x=1;x<=n;x++)if(getSc(sp,x))k++;$('rSave').hidden=!(n&&k===n)}
-$('rNum').textContent=i;$('rFt').textContent=h.dist||'—';$('rPar').textContent='Par '+(par||'—');
+$('rNum').textContent=i;$('rFt').textContent=h.dist||'—';drawPar();
 const OB=h.ob||[],lbs=[...new Set(OB.map(o=>o.label).filter(Boolean))],ob=OB.filter(o=>!o.label).length,M=h.mandos||[],notes=[h.notes,lbs.length?'OB: '+lbs.join(', '):'',ob?`${ob}${lbs.length?' more':''} OB ${ob>1?'zones':'zone'} drawn`:'',M.length?(M.length>1?M.map((m,j)=>`Mando ${j+1}: pass ${mSide(m)}`).join(' · '):`Mando: pass ${mSide(M[0])}`):''].filter(Boolean).join(' · ');$('rNote').hidden=!notes;$('rNote').textContent=notes?'⚠ '+notes:'';
 $('rFollow').hidden=!mapped;$('rFollow').setAttribute('aria-pressed',headUp);
 const OFF=S.round.off||[];let RP=players().filter(p=>!OFF.includes(p.id));if(S.round.opt?.tee){const nh=course()?.holes.length||18,st=S.round.start||1,prev=[];for(let x=i,g=0;g<nh;g++){if(x===st)break;x=x>1?x-1:nh;prev.push(x)}RP=RP.map((p,k)=>({p,k})).sort((a,b)=>{for(const x of prev){const A=getSc(a.p.id,x),B=getSc(b.p.id,x);if(A&&B&&A!==B)return A-B}return a.k-b.k}).map(o=>o.p)}
@@ -2079,6 +2080,12 @@ let t=`Tee to basket ${h.dist} ft`;if(me&&distFt(me,h.basket)<1500){t+=` · You 
 $('rRows').addEventListener('click',e=>{const b=e.target.closest('button[data-sc]');if(!b)return;const pid=b.dataset.sc,cur=getSc(pid),d=+b.dataset.d,par=parOf(S.round.hole);
 stepSc(pid,d);drawRound();if(pid==='me')drawStrokes()});
 $('rTabs').addEventListener('click',e=>{const v=e.target.closest('[data-rv]');if(v){roundReview(v.dataset.rv==='final');return}const b=e.target.closest('[data-h]');if(!b)return;const to=+b.dataset.h,from=S.round.hole;if(to===from)return;if(to===from+1)holeQuip(getSc('me',from),parOf(from));goHole(to)});
+// Tap the par badge to fix a hole's par mid-round (Edgar, Dec 24). It is saved on the course, and scores stay as they are.
+function drawPar(){const par=parOf(S.round.hole);document.querySelectorAll('#rPar,[data-parb]').forEach(b=>{b.textContent=par?`Par ${par} ✎`:'Set par';b.setAttribute('aria-label',par?`Par ${par}, tap to change`:'Set par')})}
+function pickPar(){const i=S.round.hole,cur=parOf(i);openOv(`<h2>Par for hole ${i}</h2><p class="mute">Saved on this course. Your scores don't change, only how they count against par.</p>
+<div class="row" id="pkP" style="gap:8px;flex-wrap:nowrap">${[2,3,4,5,6].map(p=>`<button class="b${p===cur?' p':''}" data-pk="${p}" aria-pressed="${p===cur}" style="flex:1;font-size:20px;min-height:52px;padding:0">${p}</button>`).join('')}</div><div class="row" style="margin-top:12px"><button class="b" id="pkX">Cancel</button></div>`);
+$('pkX').onclick=closeOv;$('pkP').onclick=e=>{const b=e.target.closest('[data-pk]');if(!b)return;setHoleField('par',+b.dataset.pk);saveRound();closeOv();if(course())drawRound();drawPar();drawFinder();toast(`Hole ${i} is now par ${b.dataset.pk}`)}}
+document.querySelectorAll('#rPar,[data-parb]').forEach(b=>b.onclick=pickPar);
 $('rAddB').onclick=()=>{$('rAddB').hidden=true;$('rName').hidden=$('rAddGo').hidden=false;$('rName').focus()};
 const addMate=()=>{const v=$('rName').value.trim();if(v){S.round.players=[...(S.round.players||[]),{id:uid(),name:v}];saveRound()}$('rName').value='';$('rName').hidden=$('rAddGo').hidden=true;$('rAddB').hidden=false;drawRound()};
 $('rAddGo').onclick=addMate;$('rName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addMate()}});
@@ -2715,7 +2722,7 @@ q('head').innerHTML=`${r.discs!=null?`<span class="medal" title="${n} disc${n===
 <span class="av">${pic?`<img src="${pic}" alt="">`:`<span>${esc(nm.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase())}</span>`}</span>
 <div class="pname"><h2>${esc(nm)}</h2>${r.username?`<span class="mute">@${esc(r.username)}</span>`:''}${r.bio?`<p>${esc(txt(r.bio,140))}</p>`:''}${live?'<span class="live">Playing now</span>':''}</div>`;
 q('act').innerHTML=can?`<div class="card hround"><div><strong>Score it together</strong><span class="mute">You're playing ${esc(course().name)}</span></div>${Cloud.invBtn(id)}</div>`:''}
-function fill(r){cur.plays=plays(r.rounds,txt(r.name,40)||'Player');cur.courses=(r.courses||[]).map(c=>({id:txt(c.id),name:'',diff:lvl(c.diff),...(Number.isFinite(c.adj)?{com:{adj:Math.max(-.15,Math.min(.3,c.adj))}}:{}),holes:nums(c.dists).map(dist=>({dist}))}));head(r);q('body').hidden=false;q('note').hidden=true;draw()}
+function fill(r){cur.plays=plays(r.rounds,txt(r.name,40)||'Player');cur.courses=(r.courses||[]).map(c=>({id:txt(c.id),name:'',diff:lvl(c.diff),...(Number.isFinite(c.adj)?{com:{adj:Math.max(-.7,Math.min(1.5,c.adj))}}:{}),holes:nums(c.dists).map(dist=>({dist}))}));head(r);q('body').hidden=false;q('note').hidden=true;draw()}
 async function show(id){const f=Cloud.home?.friends.find(x=>x.id===id),me=cur={id,tab:'prog',plays:[],courses:[],v:['4',-1,'rt','all','date']};closeOv();if($('mapv')&&!$('mapv').hidden)minimizeRound();
 tab('friend');q('body').hidden=true;q('note').hidden=false;q('note').textContent='Loading…';q('rm').dataset.frm=id;q('rm').textContent='Remove friend';delete q('rm').dataset.sure;q('rm').disabled=false;head({name:f?.name});
 try{const r=await Cloud.rpc('friend_profile',{p_id:id});if(cur===me&&S.tab==='friend')fill(r)}
@@ -2755,6 +2762,8 @@ const vals=(c,h)=>{const a=norm(h);if(/^https?:/.test(c.src||'')&&!(h?.tee&&h?.b
 const blank=(k,v)=>MANY.includes(k)?!v?.length:v==null;
 // What this phone shows for a hole: your own marks, until three players have mapped it.
 const shown=(c,i)=>{const b=c.lb?.[i]||{},m=(+b.n||0)>=3?{}:c.lm?.[i]||{};return{...norm(b),...m}};
+// What an average round here does for your rating.
+const avgTxt=m=>{const a=m.avg==null?'':vpTxt(Math.round(m.avg*10)/10);return m.adj==null?'Once three players have finished rounds here, the average score starts to set what rates a 5.0.':m.players>=10?`An average round here${a?` (${a})`:''} rates about 5.0. Beat the average to rate higher.`:`Average score so far${a?': '+a:''}. Ratings here are moving toward making the average a 5.0, and get all the way there at 10 players (${m.players} so far).`};
 const byId=id=>S.courses.find(c=>c.id===id),linked=()=>S.courses.filter(c=>c.lib);
 const playing=c=>S.round.active&&S.round.courseId===c.id;
 const vote=c=>(+c.rate||'')+'|'+(c.diff||'');
@@ -2778,7 +2787,7 @@ if(s.elevFt!=null)h.elev=s.elevFt<=-25?'Steep downhill':s.elevFt<=-8?'Downhill':
 return js(c)!==was}
 const DIFF=['Easy','Moderate','Hard','Expert'];
 const com=r=>{const s=r.stats||{},o={mapped:+r.mapped||0,n:+r.nholes||0,rounds:+s.rounds||0,players:+s.players||0};if(+s.stars){o.stars=+s.stars;o.starsN=+s.starsN||1}
-if(DIFF.includes(s.diff))o.diff=s.diff;if(Number.isFinite(s.adj)){o.adj=Math.max(-.15,Math.min(.3,s.adj));o.fromScores=true}if(r.isNew)o.isNew=true;return o};
+if(DIFF.includes(s.diff))o.diff=s.diff;if(s.fromScores)o.fromScores=true;if(Number.isFinite(s.adj))o.adj=Math.max(-.7,Math.min(1.5,s.adj));if(Number.isFinite(s.avg))o.avg=s.avg;if(r.isNew)o.isNew=true;return o};
 
 /* talking to the library: looking up works signed out, adding needs an account */
 async function read(fn,a){if(Cloud.user)return Cloud.rpc(fn,a);
@@ -2871,9 +2880,10 @@ function sheet(id){const c=byId(id);if(!c?.lib)return;const m=c.com||{},pins=(c.
 openOv(`<div class="row" style="justify-content:space-between"><h2>${esc(c.name)}</h2><button class="b s" id="lbX">Done</button></div>
 <p class="mute" style="margin:2px 0 0">Mapped by the community · ${mapTxt(m)}</p>
 <div class="kpis"><div class="kpi"><b>${m.stars?'★ '+m.stars.toFixed(1):'–'}</b><span>${m.starsN?m.starsN+' rating'+(m.starsN>1?'s':''):'No ratings yet'}</span></div><div class="kpi"><b style="font-size:17px;line-height:28px">${esc(m.diff||'–')}</b><span>${m.fromScores?'From scores':m.diff?'From votes':'Difficulty'}</span></div><div class="kpi"><b>${m.rounds||0}</b><span>Round${m.rounds===1?'':'s'} played</span></div></div>
-<h3 style="margin:12px 0 4px">Your rating</h3><div class="lstars" id="lbS">${[1,2,3,4,5].map(i=>`<button data-s="${i}" aria-label="${i} star${i>1?'s':''}" aria-pressed="${(+c.rate||0)>=i}">★</button>`).join('')}</div>
+<p style="margin:8px 0 0;font-size:14.5px">${esc(avgTxt(m))}</p>
+<h3 style="margin:12px 0 4px">Your stars</h3><div class="lstars" id="lbS">${[1,2,3,4,5].map(i=>`<button data-s="${i}" aria-label="${i} star${i>1?'s':''}" aria-pressed="${(+c.rate||0)>=i}">★</button>`).join('')}</div>
 <h3 style="margin:12px 0 4px">How hard is it?</h3><div class="ldiff" id="lbD">${DIFF.map(d=>`<button class="cchip" data-d="${d}" aria-pressed="${c.diff===d}">${d}</button>`).join('')}</div>
-<p class="mute" style="margin:12px 0 0;font-size:13.5px">${m.fromScores?'Difficulty follows the scores people shoot here, compared with what they shoot elsewhere. It counts in round ratings.':'Difficulty comes from votes for now. Once three players with rounds elsewhere have played here, it follows their scores and counts in round ratings.'} ${three?`${three} hole${three>1?'s use':' uses'} the middle of everyone's marks.`:'Each hole uses its first map until three players have mapped it, then the middle of everyone’s marks.'}</p>
+<p class="mute" style="margin:12px 0 0;font-size:13.5px">${m.fromScores?'Difficulty compares scores here with what the same players shoot elsewhere.':'Difficulty comes from votes until three players with rounds elsewhere have played here.'} ${three?`${three} hole${three>1?'s use':' uses'} the middle of everyone's marks.`:'Each hole uses its first map until three players have mapped it, then the middle of everyone’s marks.'}</p>
 ${pins.length?`<p class="mute" style="margin:8px 0 0;font-size:13.5px">Hole${pins.length>1?'s':''} ${pins.join(', ')} may have a second basket spot: someone marked it over 100 ft away.</p>`:''}
 <div class="row" style="margin-top:14px"><button class="b s" id="lbF">Report a problem</button></div>
 ${m.admin?`<div class="row" style="margin-top:10px"><button class="b s danger" id="lbH">Hide for everyone</button><button class="b s" id="lbM">Merge a duplicate</button></div><div id="lbL"></div>`:''}`);
