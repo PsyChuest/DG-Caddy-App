@@ -388,6 +388,8 @@ body.pastmode #rThrow,body.pastmode #rUndoT,body.pastmode #rAsk,body.pastmode #r
 .rtabs{gap:6px}
 
 #rAddB,#rName,#rAddGo,#cardSheet .scadd{display:none!important}
+
+#mJarvis{display:none!important}
 #ov{z-index:80}#toast{z-index:90}
 .acct{display:flex;gap:12px;align-items:center;justify-content:space-between}
 .acct p{margin:2px 0 0}
@@ -1813,7 +1815,7 @@ function openCourseMap(id){if(S.round.courseId!==id){S.round.courseId=id;S.round
 
 /* ---------- round screen ---------- */
 const back=()=>S.round.active&&course()?'round':'hole';
-function drawRound(){checkTurn();const c=course(),h=curHole(),i=S.round.hole,par=parOf(i),mapped=h.tee&&h.basket;
+function drawRound(){checkTurn();$('rAsk').textContent='💬 '+caddyName();const c=course(),h=curHole(),i=S.round.hole,par=parOf(i),mapped=h.tee&&h.basket;
 {const n=c?c.holes.length:0;let k=0;for(let x=1;x<=n;x++)if(getSc('me',x))k++;$('rSave').hidden=!(n&&k===n)}
 $('rNum').textContent=i;$('rFt').textContent=h.dist||'—';$('rPar').textContent='Par '+(par||'—');
 const ob=(h.ob||[]).length,notes=[h.notes,ob?`${ob} OB ${ob>1?'zones':'zone'} drawn`:''].filter(Boolean).join(' · ');$('rNote').hidden=!notes;$('rNote').textContent=notes?'⚠ '+notes:'';
@@ -1860,8 +1862,7 @@ $('rUndoT').onclick=()=>{const k=sKey(),sh=shotsOf().slice(0,-1);S.round.shots[k
 /* OB (Edgar, Dec 24): each tap adds a 1-throw penalty to your score on this hole; if no score yet, it's added when you first tap + or − */
 const obSet=d=>{S.round.st=S.round.st||{};const k=sKey(),o={...(S.round.st[k]||{})},ob=Math.max(0,(+o.ob||0)+d);if(ob===(+o.ob||0))return;o.ob=ob;S.round.st[k]=o;const cur=getSc('me');if(cur>0)setSc('me',Math.max(1,cur+d));else saveRound();drawRound();drawStrokes();if(d>0)toast(cur>0?'OB: 1 penalty throw added':'OB noted. The penalty is added when you enter your score')};
 $('rOB').onclick=()=>obSet(1);$('rOBu').onclick=()=>obSet(-1);
-$('rAsk').onclick=()=>{const h=curHole();let q=`What should I throw on hole ${S.round.hole}?`;if(me&&h.basket){const sh=shotsOf();q=sh.length?`I'm ${Math.round(distFt(me,h.basket))} ft from the basket on hole ${S.round.hole}. What should I throw?`:q}
-openJarvis();$('chIn').value=q;$('chF').requestSubmit()};
+$('rAsk').onclick=()=>openJarvis();
 /* ⋯ round menu */
 function closeMenu(){$('mMenu').hidden=true;$('mMore').setAttribute('aria-expanded','false');const b=$('mEnd');b.dataset.sure='';b.firstChild.textContent='Save round';const x=$('mDiscard');x.dataset.sure='';x.firstChild.textContent='Discard round'}
 $('mMore').onclick=e=>{e.stopPropagation();if(!$('mMenu').hidden){closeMenu();return}const h=curHole(),m=h.tee&&h.basket;
