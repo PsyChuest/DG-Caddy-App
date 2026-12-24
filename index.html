@@ -376,6 +376,17 @@ body:has(#v-home:not([hidden])) #resumeBar{display:none}
 .rlie.c1{background:#1f8a4c}.rlie.c2{background:#2f6fd6}.rlie b{font-size:17px}
 #mapv{bottom:auto;height:100vh;height:100lvh;min-height:100%}
 html:has(#mapv:not([hidden])),body:has(#mapv:not([hidden])){background:#1b2a22}
+#ov{z-index:80}#toast{z-index:90}
+.acct{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.acct p{margin:2px 0 0}
+.code{font:700 30px/1.1 ui-monospace,Menlo,monospace;letter-spacing:.14em;text-align:center;padding:14px 8px;border-radius:14px;border:1px dashed var(--line);background:var(--bg);margin:10px 0;user-select:all;-webkit-user-select:all}
+.cform{display:grid;gap:10px;margin-top:10px}
+.cerr{color:#c2410c;margin:0;font-size:14.5px}:root[data-theme=dark] .cerr{color:#ff8a65}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .cerr{color:#ff8a65}}
+.frow{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.frow>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
+.frow .b{flex:none}
+#rLive[data-on="1"]{background:#c2410c;border-color:#c2410c;color:#fff}
+.radd{flex-wrap:wrap!important}
 
 .gps .row{flex-wrap:wrap}
 .keyrow{display:flex;gap:8px;flex-wrap:nowrap}
@@ -393,11 +404,13 @@ html:has(#mapv:not([hidden])),body:has(#mapv:not([hidden])){background:#1b2a22}
 <form class="jbox" id="jbF"><span class="jav" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></span><input id="jbIn" placeholder="Ask Jarvis anything…" autocomplete="off" aria-label="Ask your caddy"><button class="b p" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form>
 <div class="jq"><button class="cchip" data-jq="throw">What should I throw?</button><button class="cchip" data-jq="wx">Check weather</button><button class="cchip" data-jq="open">Open full chat</button></div>
 <div class="card hround" id="hRound" hidden><div><span class="live">Round in progress</span><strong id="hrT"></strong><span class="mute" id="hrS"></span></div><button class="b p" id="hrGo">Resume</button></div>
+<div id="hInv"></div>
+<div class="card" id="hAcct" hidden><h2>Keep your discs and rounds safe</h2><p class="mute" style="margin:4px 0 10px">Right now they are only on this phone. A free account backs them up and lets you share live scorecards.</p><div class="row"><button class="b p" id="hAcB">Create account or sign in</button><button class="b" id="hAcX">Not now</button></div></div>
 <div class="card" id="hProgC" hidden><div class="row" style="justify-content:space-between"><h2 id="hProgT">Your progress</h2><button class="b s" id="hProgAll">Show all</button></div><div class="prog" id="hProg"></div><div class="pdots" id="hProgD"><i class="on"></i><i></i></div></div>
 <div class="card"><div class="row" style="justify-content:space-between"><h2>Recent rounds</h2><button class="b s" id="hAll" hidden>See all</button></div><div class="hscroll" id="hRecent"></div></div>
-<div class="card"><h2>Quick play</h2><div id="hCourses"></div></div>
+<div class="card"><div class="row" style="justify-content:space-between"><h2>Quick play</h2><button class="b s" id="hJoin">Join a live round</button></div><div id="hCourses"></div></div>
 <div class="card" id="hGameC" hidden><div class="row" style="justify-content:space-between"><h2>Your game</h2><button class="b s" id="hStats">All stats</button></div><div class="kpis" id="hGame"></div></div>
-<div class="card"><h2>Friends</h2><div id="hFriends"></div></div>
+<div class="card"><div class="row" style="justify-content:space-between"><h2>Friends</h2><button class="b s" id="hFrB">Friends</button></div><div id="hFriends"></div></div>
 </section>
 <!-- CADDY -->
 <section id="v-caddy" hidden>
@@ -547,6 +560,7 @@ html:has(#mapv:not([hidden])),body:has(#mapv:not([hidden])){background:#1b2a22}
 <div class="card">
 <h2>Your data</h2>
 <p class="mute" id="saveNote"></p>
+<button class="b p" id="acB">Create account or sign in</button>
 <button class="b" id="exp">Copy my data</button>
 <textarea id="expT" hidden readonly style="margin-top:10px"></textarea>
 <p class="mute" style="margin:12px 0 6px">Moving from the Claude version? There, tap Copy my data in Settings, then paste it here.</p>
@@ -591,16 +605,19 @@ html:has(#mapv:not([hidden])),body:has(#mapv:not([hidden])){background:#1b2a22}
 <div class="card">
 <h2>Privacy</h2>
 <ul class="plist">
-<li><b>Your bag, courses, throws and photo</b> are saved privately to your Claude account. Nobody else who opens DG Caddy can see them.</li>
-<li><b>Questions you ask <span data-cn>Jarvis</span></b> and disc photos you snap are sent to Claude under your own account to get an answer. Your past chats are saved privately so you can reopen them.</li>
-<li><b>Weather and disc lookups</b> send only a city name or disc name to a web search. DG Caddy never reads your location.</li>
+<li><b>Without an account</b>, your bag, courses, rounds, chats and photo stay on this phone.</li>
+<li><b>With an account</b>, they are also saved to it, along with your email. Only you can open them. Your Claude API key never leaves this phone except to reach Anthropic.</li>
+<li><b>Friends you accept</b> see the course, date and your scores for rounds you finish. Nothing else.</li>
+<li><b>In a live round</b>, everyone in it sees the course and map, player names and scores, and can enter scores. Those scores stay on their cards.</li>
+<li><b>Questions you ask <span data-cn>Jarvis</span></b> and disc photos you snap go to Anthropic with your own API key.</li>
+<li><b>Your location</b> is used on this phone for distances and maps. It is sent to the weather service when you check the weather and, when you look for courses near you, to Anthropic.</li>
 </ul>
 </div>
 <div class="card">
 <h2>Clear things out</h2>
 <div class="row"><button class="b" id="clrChat">Delete chat history</button><button class="b" id="clrThrows">Clear throw log</button></div>
 <div class="row" style="margin-top:10px"><button class="b danger" id="delAll">Delete all my data</button></div>
-<p class="mute" id="delNote" style="margin-bottom:0">Deletes your bags, discs, courses, throws, photo and settings from your account and this device.</p>
+<p class="mute" id="delNote" style="margin-bottom:0">Deletes your bags, discs, courses, rounds, throws, photo and settings from this phone and from your account if you are signed in.</p>
 </div>
 </div>
 </section>
@@ -668,7 +685,7 @@ html:has(#mapv:not([hidden])),body:has(#mapv:not([hidden])){background:#1b2a22}
 <div class="rshots" id="rShots" hidden></div>
 <div id="rRows"></div>
 <div class="rstat" id="rStat"><span class="mute">This hole:</span><button class="chip" data-st="fh" aria-pressed="false">Fairway hit</button><button class="chip" data-st="c1" aria-pressed="false">C1 in reg</button><button class="chip" data-st="ob" aria-pressed="false">OB</button></div>
-<div class="row radd"><button class="b s" id="rAddB">+ Add player</button><input id="rName" maxlength="20" placeholder="Name" hidden><button class="b s" id="rAddGo" hidden>Add</button><button class="b s" id="rCard">Full card</button></div>
+<div class="row radd"><button class="b s" id="rAddB">+ Add player</button><input id="rName" maxlength="20" placeholder="Name" hidden><button class="b s" id="rAddGo" hidden>Add</button><button class="b s" id="rCard">Full card</button><button class="b s" id="rLive" hidden>Go live</button></div>
 <div class="rtabs" id="rTabs"></div>
 </div>
 <div class="mfoot alt" id="mFootCourse" hidden>
@@ -729,7 +746,7 @@ let S={convos:[],throws:[],bags:{list:[{id:'main',name:'Bag 1'}],active:'main'},
 let db=null,uidKey=null,sample=null,busy=false;
 
 function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
-function lsSave(){try{localStorage.setItem('dgc1',JSON.stringify({theme:T,convos:S.convos.slice(-30),throws:S.throws,bags:S.bags,discs:S.discs,courses:S.courses,plays:S.plays,nearby:S.nearby,profile:S.profile,round:S.round,weather:S.weather}))}catch(e){}}
+function lsSave(){try{localStorage.setItem('dgc1',JSON.stringify({theme:T,convos:S.convos.slice(-30),throws:S.throws,bags:S.bags,discs:S.discs,courses:S.courses,plays:S.plays,nearby:S.nearby,profile:S.profile,round:S.round,weather:S.weather}));lsSave.full=false}catch(e){lsSave.full=true}}
 function lsLoad(){try{const d=JSON.parse(localStorage.getItem('dgc1')||'null');if(d){if(d.theme){S._theme=d.theme;delete d.theme}Object.assign(S,d)}}catch(e){}}
 const col=()=>db.collection('data/users/'+uidKey);
 async function put(id,obj){lsSave();if(!db)return;try{await col().doc(id).set(JSON.parse(JSON.stringify(obj)))}catch(e){toast('Could not save to your account, kept on this device')}}
@@ -1163,8 +1180,8 @@ function profNav(k){const sub=!!PNAMES[k];$('pBack').hidden=!sub;document.queryS
 document.querySelectorAll('.ptog:not(.sm) [data-pv]').forEach(b=>b.setAttribute('aria-selected',b.dataset.pv===k))}
 document.querySelector('.ptog:not(.sm)').onclick=e=>{const b=e.target.closest('[data-pv]');if(b)document.querySelector(`.seg [data-pt=${b.dataset.pv}]`).click()};
 $('pBackB').onclick=()=>{document.querySelector('.seg [data-pt=prog]').click();scrollTo(0,0)};
-$('pMenuB').onclick=()=>{openOv(`<div class="row" style="justify-content:space-between"><h2>Profile</h2><button class="b s" id="pmX">Done</button></div><div class="pmlist">${[['throw','Throwing','Hand, style, max distance, throw measurer'],['set','Settings','City, weather source, API key, backups'],['cust','Customize','Caddy name, colors, fonts, looks'],['priv','Privacy','What is stored, clear or delete data'],['fb','Send feedback','Report a bug or share an idea']].map(([k,t,d])=>`<button data-pm="${k}"><strong>${t}</strong><span class="mute">${d}</span><span class="chev">›</span></button>`).join('')}</div>`);
-$('pmX').onclick=closeOv;$('ovc').querySelector('.pmlist').onclick=e=>{const b=e.target.closest('[data-pm]');if(!b)return;closeOv();if(b.dataset.pm==='fb'){openFeedback();return}document.querySelector(`.seg [data-pt=${b.dataset.pm}]`).click();scrollTo(0,0)}};
+$('pMenuB').onclick=()=>{openOv(`<div class="row" style="justify-content:space-between"><h2>Profile</h2><button class="b s" id="pmX">Done</button></div><div class="pmlist">${[['acct','Account','Sign in, save your data, sign out'],['frnd','Friends','Your friend code, requests and friends'],['throw','Throwing','Hand, style, max distance, throw measurer'],['set','Settings','City, weather source, API key, backups'],['cust','Customize','Caddy name, colors, fonts, looks'],['priv','Privacy','What is stored, clear or delete data'],['fb','Send feedback','Report a bug or share an idea']].map(([k,t,d])=>`<button data-pm="${k}"><strong>${t}</strong><span class="mute">${d}</span><span class="chev">›</span></button>`).join('')}</div>`);
+$('pmX').onclick=closeOv;$('ovc').querySelector('.pmlist').onclick=e=>{const b=e.target.closest('[data-pm]');if(!b)return;closeOv();if(b.dataset.pm==='fb'){openFeedback();return}if(b.dataset.pm==='acct'){Cloud.open();return}if(b.dataset.pm==='frnd'){Cloud.openFriends();return}document.querySelector(`.seg [data-pt=${b.dataset.pm}]`).click();scrollTo(0,0)}};
 /* ---------- DG Caddy rating: 1.0 to 10.0 (an estimate, not PDGA or UDisc) ----------
    Edgar's anchors: 10 = an excellent touring-pro round, 5 = even par on an average course, 1 = never thrown before.
    Each hole gets the score a touring pro would average there (from its distance, or its par), nudged by course difficulty.
@@ -1257,7 +1274,7 @@ $('hProg').onscroll=()=>{const i=Math.round($('hProg').scrollLeft/$('hProg').cli
 const X=calcStats();$('hGameC').hidden=!X.rounds.length;if(X.rounds.length){const PRh=playerRating();$('hGame').innerHTML=`${PRh?`<div class="kpi"><b>✦ ${rtx(PRh.v)}</b><span>Rating</span></div>`:''}<div class="kpi"><b>${X.hcp==null?'–':sgn(Math.round(X.hcp*10)/10)}</b><span>Handicap</span></div><div class="kpi"><b>${X.rounds.length}</b><span>Rounds</span></div><div class="kpi"><b>${X.top?X.top.T.t+' ('+sgn(X.top.T.vp)+')':'–'}</b><span>Best round</span></div>`}
 const F={};L.forEach(r=>r.players.filter(x=>!x.me).forEach(pl=>{const T=plTot(pl,r.pars);if(!T.k)return;const k=pl.name.trim().toLowerCase();(F[k]=F[k]||{name:pl.name,items:[]}).items.push({r,T})}));
 const feed=Object.values(F).flatMap(f=>f.items.map(i=>({...i,name:f.name,n:f.items.length}))).sort((a,b)=>b.r.started-a.r.started).slice(0,6);
-$('hFriends').innerHTML=(feed.length?feed.map(i=>`<button class="fitem" data-pl="${esc(i.r.id)}"><span class="fav">${esc(i.name.slice(0,1).toUpperCase())}</span><span><strong>${esc(i.name)}</strong> shot <b>${i.T.t}</b> <span class="${i.T.vp<0?'sc-u':i.T.vp>0?'sc-o':''}">(${vpTxt(i.T.vp)})</span> at ${esc(i.r.course)}<br><span class="mute">${plDate(i.r.started)} · ${i.n} round${i.n>1?'s':''} with you</span></span></button>`).join(''):'<p class="mute" style="margin:4px 0">Add card mates to a round and their scores show up here.</p>')+'<p class="mute" style="font-size:12.5px;margin:8px 0 0">For now Friends shows rounds your card mates played with you. Seeing rounds they play on their own needs everyone signed in to a shared account system, which can come later.</p>'}
+$('hFriends').innerHTML=(feed.length?feed.map(i=>`<button class="fitem" data-pl="${esc(i.r.id)}"><span class="fav">${esc(i.name.slice(0,1).toUpperCase())}</span><span><strong>${esc(i.name)}</strong> shot <b>${i.T.t}</b> <span class="${i.T.vp<0?'sc-u':i.T.vp>0?'sc-o':''}">(${vpTxt(i.T.vp)})</span> at ${esc(i.r.course)}<br><span class="mute">${plDate(i.r.started)} · ${i.n} round${i.n>1?'s':''} with you</span></span></button>`).join(''):'<p class="mute" style="margin:4px 0">Add card mates to a round and their scores show up here.</p>')}
 const toChat=()=>{tab('caddy');setTimeout(()=>$('chat').lastElementChild?.scrollIntoView({block:'end'}),50)};
 $('jbF').onsubmit=e=>{e.preventDefault();const q=$('jbIn').value.trim();toChat();if(q){$('jbIn').value='';ask(q)}else $('chIn').focus()};
 document.querySelector('#v-home .jq').onclick=e=>{const b=e.target.closest('[data-jq]');if(!b)return;const k=b.dataset.jq;toChat();
@@ -1412,9 +1429,9 @@ $('mSave').onclick=()=>{const t={id:uid(),ft:measFt(),disc:$('mDisc').value,shot
 $('clrChat').onclick=()=>{S.convos.forEach(c=>del('convo-'+c.id));S.convos=[];S.chat=[];convoId=null;drawChat();lsSave();toast('Chat history deleted')};
 $('clrThrows').onclick=()=>{S.throws.forEach(t=>del('throw-'+t.id));S.throws=[];lsSave();renderMeasure();toast('Throw log cleared')};
 $('delAll').onclick=async()=>{const b=$('delAll');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete everything';setTimeout(()=>{b.dataset.sure='';b.textContent='Delete all my data'},5000);return}
-b.disabled=true;const ids=[...S.discs.map(d=>'disc-'+d.id),...S.courses.map(c=>'course-'+c.id),...S.throws.map(t=>'throw-'+t.id),...S.convos.map(c=>'convo-'+c.id),'profile','round','bags'];
+b.disabled=true;const ids=[...S.discs.map(d=>'disc-'+d.id),...S.courses.map(c=>'course-'+c.id),...S.throws.map(t=>'throw-'+t.id),...S.convos.map(c=>'convo-'+c.id),...S.plays.map(r=>'play-'+r.id),'profile','round','bags'];
 for(const id of ids)await del(id);try{localStorage.removeItem('dgc1')}catch(e){}
-S.discs=[];S.courses=[];S.throws=[];S.convos=[];S.chat=[];convoId=null;S.weather={};S.round={courseId:'',hole:1,quick:{}};S.bags={list:[{id:'main',name:'Bag 1'}],active:'main'};S.profile={hand:'Right',style:'Backhand',max:'',city:'',notes:''};
+S.discs=[];S.courses=[];S.plays=[];S.throws=[];S.convos=[];S.chat=[];convoId=null;S.weather={};S.round={courseId:'',hole:1,quick:{}};S.bags={list:[{id:'main',name:'Bag 1'}],active:'main'};S.profile={hand:'Right',style:'Backhand',max:'',city:'',notes:''};
 lsSave();renderAll();b.disabled=false;b.dataset.sure='';b.textContent='Delete all my data';toast('All your data was deleted')};
 let pt;PF.forEach(([i,k])=>$(i).addEventListener('input',e=>{S.profile[k]=e.target.value;if(k==='name')drawAvatar();if(k==='max'||k==='fhMax')drawPwr();clearTimeout(pt);pt=setTimeout(saveProfile,600)}));
 
@@ -1771,6 +1788,293 @@ ids.forEach(id=>$('jBody').append($(id)));$('jTitle').textContent=caddyName();$(
 function closeJarvis(){if(!jMoved)return;jMoved.forEach(([el,par,nx])=>par.insertBefore(el,nx&&nx.parentNode===par?nx:null));jMoved=null;$('jSheet').hidden=true}
 $('mJarvis').onclick=openJarvis;$('jClose').onclick=closeJarvis;$('jWx').onclick=()=>liveWx(true);
 
+/* ---------- accounts: saved data, friends and live scorecards (Supabase) ----------
+   The phone stays the source of truth, so everything works signed out or with no signal.
+   Cloud copies discs, courses, rounds and settings up and down. Live shares one round's scores. */
+const SB={"url": "https://qqkrbqublmdpyllltwrv.supabase.co", "key": "sb_publishable_WEdbz7BDvgXEXR_H2n-0mg_zYhLx4uK"};
+const jget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const UUID=/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+const newId=()=>crypto.randomUUID();
+
+const Cloud=(()=>{
+const on=!!(SB.url&&SB.key);
+// Y remembers the account this phone belongs to and a fingerprint of each item as the account last had it.
+let Y=jget('dgc-sync',null),sb=null,user=null,busy=null,again=false,tm,note='',lastOk=0,acct=null,home=null,chan=null,loading=null;
+const saveY=()=>jset('dgc-sync',Y);
+const canon=v=>Array.isArray(v)?'['+v.map(canon).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}':JSON.stringify(v);
+const hash=v=>{const s=canon(v);let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}
+a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)};
+const LIST={disc:'discs',course:'courses',play:'plays',throw:'throws',convo:'convos'};
+// Plain JSON, without the few characters the database can't store.
+const plain=o=>JSON.parse(JSON.stringify(o,(k,v)=>typeof v==='string'?(v.toWellFormed?v.toWellFormed():v).replaceAll('\u0000',''):v));
+function docs(){const m=new Map();for(const[k,l]of Object.entries(LIST))for(const x of S[l]||[])if(x?.id)m.set(k+'-'+x.id,plain({...x,kind:k}));
+m.set('profile',plain({...S.profile,kind:'profile'}));m.set('bags',plain({list:S.bags.list,active:S.bags.active,kind:'bags'}));m.set('theme',plain({...T,kind:'theme'}));return m}
+const strip=d=>{const x={...d};delete x.kind;return x};
+function setDoc(id,d){const x=strip(d);
+if(id==='profile')S.profile={...x};else if(id==='bags'){if(x.list?.length)S.bags={list:x.list,active:x.active}}
+else if(id==='theme'){T={colors:{},fh:'',fb:'',name:'',saved:[],...x};applyTheme()}
+else{const l=LIST[d.kind];if(!l||!x.id||id!==d.kind+'-'+x.id)return;const A=S[l],i=A.findIndex(y=>y.id===x.id);if(i<0)A.push(x);else A[i]=x}}
+function dropDoc(id){const i=id.indexOf('-'),l=LIST[id.slice(0,i)];if(l)S[l]=S[l].filter(x=>x.id!==id.slice(i+1))}
+// First time this phone meets an account that already has settings: combine them, and never drop a filled-in answer.
+function join2(id,loc,rem){const full=o=>Object.fromEntries(Object.entries(o).filter(([,v])=>v!==''&&v!=null));
+if(id==='bags'){const ids=new Set(rem.list.map(b=>b.id));return{...rem,list:[...rem.list,...loc.list.filter(b=>!ids.has(b.id))]}}
+if(id==='theme')return{...rem,saved:[...(rem.saved||[]),...(loc.saved||[]).filter(s=>!(rem.saved||[]).some(r=>r.name===s.name))]};
+return{...loc,...full(rem)}}
+function take(r,L){const loc=L.get(r.id),h0=Y.h[r.id];
+if(r.deleted){if(loc&&hash(loc)===h0){dropDoc(r.id);L.delete(r.id);delete Y.h[r.id];return true}delete Y.h[r.id];return false}
+if(Y.del[r.id])return false;
+const rh=hash(r.data);if(!loc){setDoc(r.id,r.data);Y.h[r.id]=rh;return true}
+const lh=hash(loc);if(lh===rh){Y.h[r.id]=rh;return false}
+let d=null;if(lh===h0)d=r.data;
+else if(!h0&&['profile','bags','theme'].includes(r.id))d=join2(r.id,loc,r.data);
+else if(r.data.kind==='play'&&(+r.data.updated||0)>(+loc.updated||0))d=r.data;
+Y.h[r.id]=rh;if(d)setDoc(r.id,d);return!!d}
+const pending=()=>{if(!Y)return 0;const L=docs();let n=Object.keys(Y.del).length;for(const[id,d]of L)if(Y.h[id]!==hash(d))n++;return n};
+const ok=({data,error})=>{if(error)throw error;return data};
+async function pull(){let any=false;for(;;){const rows=ok(await sb.from('docs').select('id,data,deleted,rev').gt('rev',Y.rev).order('rev').limit(100));
+if(!rows.length)break;const L=docs();for(const r of rows){any=take(r,L)||any;Y.rev=r.rev}if(rows.length<100)break}
+if(any){S.convos.sort((a,b)=>(a.at||0)-(b.at||0));S.throws.sort((a,b)=>(a.at||0)-(b.at||0))}
+// Only remember how far we got once the phone has really stored it.
+lsSave();if(lsSave.full)throw new Error('phone_full');saveY();if(any)redraw()}
+async function push(){const L=docs(),up=[],sent=[];
+for(const[id,d]of L){const h=hash(d);if(Y.h[id]!==h){up.push({id,data:d,deleted:false});sent.push([id,h])}}
+for(const id of Object.keys(Y.del)){if(L.has(id)){delete Y.del[id];continue}up.push({id,data:null,deleted:true});sent.push([id,null])}
+let i=0,bad=0;while(i<up.length){let j=i,sz=0;while(j<up.length&&j-i<50&&(j===i||sz+canon(up[j].data).length<4e5)){sz+=canon(up[j].data).length;j++}
+const send=rows=>sb.from('docs').upsert(rows.map(r=>({user_id:Y.uid,...r})),{onConflict:'user_id,id'});
+const mark=k=>{const[id,h]=sent[k];if(h)Y.h[id]=h;else{delete Y.del[id];delete Y.h[id]}};
+const r=await send(up.slice(i,j));
+if(!r.error)for(let k=i;k<j;k++)mark(k);
+else if(/^2[23]/.test(r.error.code||''))for(let k=i;k<j;k++){const o=await send([up[k]]);if(!o.error)mark(k);else if(/^2[23]/.test(o.error.code||''))bad++;else throw o.error}
+else throw r.error;
+saveY();i=j}
+return bad}
+function redraw(){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.closest('#v-me')){a.addEventListener('blur',()=>renderAll(),{once:true});return}renderAll();updResume()}
+async function sync(){if(!on||!Y||Y.out)return;if(busy){again=true;return busy}
+busy=(async()=>{try{await load();if(!user)return;await pull();const bad=await push();lastOk=Date.now();note=bad?`${bad} item${bad>1?'s are':' is'} too big to save to your account. ${bad>1?'They are':'It is'} still on this phone.`:''}
+catch(e){note=e.message==='phone_full'?'This phone is out of storage for DG Caddy, so not everything could be loaded.':navigator.onLine===false||/fetch|network|load failed/i.test(e.message||'')?'No signal. Changes are kept on this phone and will save when you are back online.':'Could not save to your account just now. Everything is still on this phone, and it will try again.';
+clearTimeout(tm);tm=setTimeout(sync,60000)}
+finally{busy=null;drawAcct();if(again){again=false;dirty(500)}}})();return busy}
+const dirty=(ms=4000)=>{if(!on||!Y||Y.out)return;clearTimeout(tm);tm=setTimeout(sync,ms)};
+
+/* sign-in */
+function lib(){return window.supabase?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='supabase.js';s.onload=res;s.onerror=()=>{s.remove();rej(new Error('network'))};document.head.append(s)})}
+function load(){if(sb&&user)return Promise.resolve();if(loading)return loading;
+loading=(async()=>{await lib();if(!sb){sb=window.supabase.createClient(SB.url,SB.key,{auth:{storageKey:'dgc-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT'){user=null;drawAcct()}else if(s&&Y&&s.user.id===Y.uid)user=s.user})}
+const{data,error}=await sb.auth.getSession();if(error)throw error;
+const u=data.session?.user||null;user=u&&Y&&!Y.out&&u.id===Y.uid?u:null;if(user)listen()})().finally(()=>loading=null);return loading}
+function listen(){if(chan)return;chan=sb.channel('user:'+user.id,{config:{private:true}}).on('broadcast',{event:'poke'},()=>loadHome());sb.realtime.setAuth().then(()=>chan?.subscribe()).catch(()=>{})}
+function blank(){S.discs=[];S.courses=[];S.plays=[];S.throws=[];S.convos=[];S.chat=[];convoId=null;S.weather={};S.nearby=null;S.round={courseId:'',hole:1,quick:{}};S.bags={list:[{id:'main',name:'Bag 1'}],active:'main'};
+S.profile={hand:'Right',style:'Backhand',max:'',city:'',notes:''};T={colors:{},fh:'',fb:'',name:'',saved:[]};applyTheme()}
+// One phone, two people: never mix their data. Unsaved changes of the first person wait on the phone for their return.
+async function adopt(u,name){if(Y&&Y.uid!==u.id){Live.finish();lsSave();const k='dgc-stash-';
+if(pending()&&!jset(k+Y.uid,{d:jget('dgc1',null),y:Y})){await sb.auth.signOut({scope:'local'});throw new Error('stash')}
+blank();Y=null;const st=jget(k+u.id,null);if(st?.d){if(st.d.theme)S._theme=st.d.theme;delete st.d.theme;Object.assign(S,st.d);Y=st.y;renderAll()}}
+Y=Y||{uid:u.id,rev:0,h:{},del:{}};Y.email=u.email;delete Y.out;user=u;lsSave();saveY();try{localStorage.removeItem('dgc-stash-'+u.id)}catch(e){}
+listen();if(name&&!S.profile.name){S.profile.name=name;saveProfile()}
+await sync();await account(name);renderAll();loadHome()}
+async function account(name){try{acct=ok(await sb.rpc('my_account',{p_name:(S.profile.name||name||'').trim()||null}));drawAcct()}catch(e){}}
+const authMsg=e=>{const m=(e.message||'')+' '+(e.code||'');return/stash/.test(m)?'This phone is too full to switch accounts safely. Sign back in to the first account and let it save.':/invalid.*credentials/i.test(m)?'That email and password don\'t match an account.':/already.*(registered|exists)/i.test(m)?'That email already has an account. Tap Sign in instead.':/weak_password|password should/i.test(m)?'Pick a longer password, at least 8 characters.':/not_confirmed|not confirmed/i.test(m)?'Open the email we sent you and confirm your address, then sign in.':/rate/i.test(m)?'Too many tries. Wait a few minutes and try again.':/validate email|invalid.*email|email.*invalid/i.test(m)?'Check the email address.':/fetch|network|load failed/i.test(m)?'No connection. Check your signal and try again.':'That did not work: '+(e.message||'unknown error')};
+
+/* account sheet */
+const saved=()=>!Y||Y.out?'':!user&&!busy&&navigator.onLine!==false&&lastOk===0&&sb?'Sign in again to keep saving.':busy?'Saving…':note||(lastOk?'Everything is saved to your account.':'Saved on this phone. Checking your account…');
+function drawAcct(){if($('cAcS'))$('cAcS').textContent=saved();if(!$('saveNote'))return;const s=Y&&!Y.out;
+$('saveNote').textContent=s?`Signed in as ${Y.email}. ${saved()}`:'Everything is saved on this phone only. Make an account to back it up and use it on another phone.';
+$('hAcct').hidden=!on||!!s||!!jget('dgc-noacct',0);$('acB').textContent=s?'Account':'Create account or sign in';drawHome()}
+function open(mode='up',after){if(Y&&!Y.out&&user)return openMine();if(Y)mode='in';form(mode,after)}
+function form(mode,after,keep={}){const up=mode==='up',back=Y?Y.email:'';
+openOv(`<div class="row" style="justify-content:space-between"><h2>${up?'Create your account':'Sign in'}</h2><button class="b s" id="cX">Cancel</button></div>
+<p class="mute" style="margin:4px 0 0">${up?'Your discs, courses, rounds and settings save to your account. What is on this phone now goes with you.':'Your discs, courses and rounds come back on this phone.'}</p>
+<form class="cform" id="cF">${up?`<label>Your name<input id="cN" autocomplete="name" maxlength="40" value="${esc(keep.n??S.profile.name??'')}" placeholder="What friends will see"></label>`:''}
+<label>Email<input id="cE" type="email" autocomplete="username" inputmode="email" autocapitalize="off" value="${esc(keep.e??back)}"></label>
+<label>Password<input id="cP" type="password" autocomplete="${up?'new-password':'current-password'}" minlength="8" placeholder="${up?'At least 8 characters':''}"></label>
+<p class="cerr" id="cM" role="alert" hidden></p>
+<button class="b p" type="submit" id="cGo">${up?'Create account':'Sign in'}</button></form>
+<p class="mute" style="font-size:13px;margin:10px 0">${up?'Save this password in your phone. There is no reset by email yet.':'Forgot your password? There is no reset by email yet. Tap Send feedback in the Profile menu and leave your contact info.'}</p>
+<button class="b s" id="cSw">${up?'I already have an account':'Create a new account'}</button>`);
+$('cX').onclick=closeOv;$('cSw').onclick=()=>form(up?'in':'up',after,{e:$('cE').value,n:$('cN')?.value});
+const say=t=>{$('cM').textContent=t;$('cM').hidden=!t};let sure='';
+$('cF').onsubmit=async e=>{e.preventDefault();const em=$('cE').value.trim(),pw=$('cP').value,nm=$('cN')?.value.trim();
+if(up&&!nm){say('Add your name so friends know who you are.');return}if(!/.+@.+\..+/.test(em)){say('Check the email address.');return}if(pw.length<8){say('Passwords have at least 8 characters.');return}
+if(Y&&em.toLowerCase()!==(Y.email||'').toLowerCase()&&sure!==em){sure=em;say(`This phone has ${Y.email}'s discs and rounds. Those stay in that account, and this phone switches to ${em}. Tap again to switch.`);return}
+const b=$('cGo');b.disabled=true;b.textContent='One moment…';say('');
+try{const old=sb;try{await load()}catch(x){if(!sb&&!old)throw x}
+const r=ok(up?await sb.auth.signUp({email:em,password:pw}):await sb.auth.signInWithPassword({email:em,password:pw}));
+if(!r.session){form('in',after,{e:em});$('cM').textContent='Check your email to confirm your address, then sign in here.';$('cM').hidden=false;return}
+if(chan){sb.removeChannel(chan);chan=null}acct=home=null;await adopt(r.user,nm);closeOv();toast(up?'Account ready. Your data is saved.':'Signed in');if(after)after()}
+catch(x){if($('cGo')){say(authMsg(x));b.disabled=false;b.textContent=up?'Create account':'Sign in'}else toast(authMsg(x))}}}
+async function openMine(){openOv(`<div class="row" style="justify-content:space-between"><h2>Your account</h2><button class="b s" id="cX">Done</button></div>
+<p style="margin:6px 0 0"><b>${esc(Y.email)}</b></p><p class="mute" id="cAcS" style="margin:2px 0 12px">${esc(saved())}</p>
+<div class="row"><button class="b" id="cSync">Save now</button><button class="b" id="cFr">Friends</button><button class="b" id="cOut">Sign out</button></div>
+<details style="margin-top:14px"><summary>Change password</summary><form class="cform" id="cPF"><input type="text" autocomplete="username" value="${esc(Y.email)}" hidden><input id="cP" type="password" autocomplete="new-password" minlength="8" placeholder="New password, at least 8 characters" aria-label="New password"><button class="b">Change it</button></form></details>
+<details style="margin-top:14px"><summary>Delete account</summary><p class="mute">This erases your account and everything saved in it for good. What is on this phone stays on this phone. Scores you shared stay on your friends' cards.</p><button class="b danger" id="cDel">Delete my account</button></details>`);
+$('cX').onclick=closeOv;$('cSync').onclick=()=>sync();$('cFr').onclick=()=>openFriends();
+$('cOut').onclick=async()=>{$('cOut').disabled=true;await sync();const n=pending();if(n&&$('cOut').dataset.sure!=='1'){$('cOut').dataset.sure='1';$('cOut').disabled=false;$('cOut').textContent='Sign out anyway';$('cAcS').textContent=`${n} change${n>1?'s have':' has'} not saved to your account yet. ${n>1?'They stay':'It stays'} on this phone and will save when you sign back in.`;return}
+await Live.finish();unlink();Y.out=1;saveY();await sb.auth.signOut({scope:'local'}).catch(()=>{});closeOv();drawAcct();toast('Signed out. Your data is still on this phone.')};
+$('cPF').onsubmit=async e=>{e.preventDefault();const v=$('cP').value;if(v.length<8){toast('Use at least 8 characters');return}try{ok(await sb.auth.updateUser({password:v}));$('cP').value='';toast('Password changed')}catch(x){toast(authMsg(x))}};
+$('cDel').onclick=async()=>{const b=$('cDel');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete it for good';return}b.disabled=true;
+try{await Live.finish();ok(await sb.rpc('delete_account'));unlink();Y=null;try{localStorage.removeItem('dgc-sync')}catch(e){}await sb.auth.signOut({scope:'local'}).catch(()=>{});closeOv();drawAcct();toast('Account deleted')}catch(x){b.disabled=false;toast('Could not delete it. Check your signal and try again.')}}}
+function unlink(){if(chan){sb.removeChannel(chan);chan=null}user=null;acct=home=null;clearTimeout(tm)}
+
+/* friends */
+async function loadHome(){if(!user)return;try{home=ok(await sb.rpc('friends_home'));drawHome();if($('frL'))drawFriends()}catch(e){}}
+const ini=n=>`<span class="fav">${esc(String(n||'?').slice(0,1).toUpperCase())}</span>`;
+const nums=a=>Array.isArray(a)?a.slice(0,72).map(x=>Number.isFinite(+x)?+x:0):[];
+function drawHome(){const inv=$('hInv');if(!inv)return;const h=user?home:null;
+inv.innerHTML=h?h.invites.map(i=>`<div class="card hround"><div><span class="live">Live round</span><strong>${esc(i.from)} invited you</strong><span class="mute">${esc(i.course||'')}</span></div><span class="row" style="gap:6px;flex-wrap:nowrap"><button class="b s" data-no="${esc(i.code)}">Not now</button><button class="b p" data-jn="${esc(i.code)}">Join</button></span></div>`).join(''):'';
+$('hFrB').textContent=!on||!user?'Add friends':h?.asks.length?`${h.asks.length} request${h.asks.length>1?'s':''}`:'Friends';
+if(!h?.rounds.length)return;
+const L=h.rounds.map(r=>{const sc=nums(r.scores),pars=nums(r.pars);return{r,T:plTot({scores:sc},pars),n:pars.length,at:+r.started||0}}).filter(x=>x.T.k).sort((a,b)=>b.at-a.at).slice(0,8);
+if(L.length)$('hFriends').innerHTML=L.map(x=>`<div class="fitem" style="cursor:default">${ini(x.r.name)}<span><strong>${esc(x.r.name)}</strong> shot <b>${x.T.t}</b> <span class="${x.T.vp<0?'sc-u':x.T.vp>0?'sc-o':''}">(${vpTxt(x.T.vp)})</span> at ${esc(x.r.course||'a course')}<br><span class="mute">${x.at?plDate(x.at):''}${x.T.k<x.n?` · ${x.T.k} of ${x.n} holes`:''}</span></span></div>`).join('')}
+const frMsg=e=>/no_friend/.test(e.message)?'No one has that code. Check it with your friend.':/thats_you/.test(e.message)?'That is your own code. Send it to a friend instead.':/too_many/.test(e.message)?'You have a lot of open requests. Wait for some answers first.':'Could not reach your account. Check your signal and try again.';
+async function openFriends(pre=''){if(!user){need('Friends need an account, so you can find each other.',()=>openFriends(pre));return}
+openOv(`<div class="row" style="justify-content:space-between"><h2>Friends</h2><button class="b s" id="cX">Done</button></div>
+<p class="mute" style="margin:8px 0 0">Your friend code</p><div class="code" id="frC">${esc(acct?.code||'…')}</div><button class="b" id="frS" style="width:100%">Share my code</button>
+<form class="keyrow" id="frF" style="margin-top:14px"><input id="frI" placeholder="Friend's code" maxlength="12" autocapitalize="characters" autocomplete="off" value="${esc(pre)}" aria-label="Friend's code" style="flex:1"><button class="b p">Add</button></form>
+<div id="frL" style="margin-top:8px"></div><p class="mute" style="font-size:13px;margin:10px 0 0">Friends see the course, date and your scores for rounds you finish. They don't see your discs, chats, notes or location.</p>`);
+$('cX').onclick=closeOv;$('frS').onclick=()=>share('Add me on DG Caddy',`Add me on DG Caddy. My friend code is ${acct?.code||''}.`,here()+'?friend='+(acct?.code||''));
+$('frF').onsubmit=async e=>{e.preventDefault();const v=$('frI').value.trim();if(!v)return;try{const r=ok(await sb.rpc('friend_add',{p_code:v}));$('frI').value='';toast(r.status==='friends'?`You and ${r.name} are friends`:`Request sent to ${r.name}`);loadHome()}catch(x){toast(frMsg(x))}};
+drawFriends();if(!acct)await account();if($('frC'))$('frC').textContent=acct?.code||'No signal';loadHome()}
+function drawFriends(){const h=home,el=$('frL');if(!h){el.innerHTML='';return}
+const row=(f,x)=>`<div class="frow">${ini(f.name)}<span><strong>${esc(f.name)}</strong></span>${x}</div>`;
+el.innerHTML=h.asks.map(f=>row(f,`<button class="b s" data-fno="${esc(f.id)}">No</button><button class="b s p" data-fyes="${esc(f.id)}">Accept</button>`)).join('')+h.sent.map(f=>row(f,`<span class="mute">Asked</span><button class="b s" data-fno="${esc(f.id)}">Cancel</button>`)).join('')
++h.friends.map(f=>row(f,`<button class="b s" data-frm="${esc(f.id)}">Remove</button>`)).join('')||'<p class="mute">No friends added yet.</p>';
+el.onclick=async e=>{const b=e.target.closest('button');if(!b)return;const{fno,fyes,frm}=b.dataset;if(frm&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again';return}b.disabled=true;
+try{ok(await sb.rpc('friend_answer',{p_friend:fyes||fno||frm,p_yes:!!fyes}));await loadHome()}catch(x){b.disabled=false;toast(frMsg(x))}}}
+function need(why,after){if(!on){toast('Accounts are not set up yet');return}if(Y&&!Y.out){load().then(()=>{if(user)after();else form('in',after)}).catch(()=>toast('No connection. Check your signal and try again.'));return}open('up',after);const p=$('ovc').querySelector('p.mute');if(p)p.textContent=why+' '+p.textContent}
+const here=()=>location.origin+location.pathname.replace(/index\.html$/,'');
+async function share(title,text,url){try{if(navigator.share){await navigator.share({title,text,url});return}}catch(e){if(e.name==='AbortError')return}
+try{await navigator.clipboard.writeText(text+' '+url);toast('Copied. Paste it in a text.')}catch(e){toast('Could not share from this view')}}
+
+function start(){if(!on){$('acB').hidden=$('hJoin').hidden=$('hFrB').hidden=true;return}
+const _put=put,_del=del;put=async(id,o)=>{if(Y)delete Y.del[id];const r=_put(id,o);if(id==='round')Live.changed();else dirty();await r};
+del=async id=>{if(Y&&id!=='round'){Y.del[id]=1;delete Y.h[id];saveY();dirty()}await _del(id)};
+const _rh=renderHome;renderHome=()=>{_rh();drawHome()};
+$('acB').onclick=$('hAcB').onclick=()=>open();$('hAcX').onclick=()=>{jset('dgc-noacct',1);drawAcct()};$('hFrB').onclick=()=>openFriends();
+$('hInv').onclick=async e=>{const j=e.target.closest('[data-jn]'),n=e.target.closest('[data-no]');if(j)Live.openJoin(j.dataset.jn);if(n){n.disabled=true;try{ok(await sb.rpc('live_decline',{p_code:n.dataset.no}))}catch(x){}loadHome()}};
+const wake=()=>{if(document.hidden)return;Live.wake();if(Y&&!Y.out){dirty(300);load().then(loadHome).catch(()=>{})}};
+addEventListener('online',wake);document.addEventListener('visibilitychange',()=>{if(document.hidden){if(Y&&!Y.out&&user&&pending())sync()}else wake()});
+drawAcct();if(Y&&!Y.out)load().then(async()=>{if(!user){drawAcct();return}await sync();await account();loadHome()}).catch(()=>{note='No signal. Changes are kept on this phone and will save when you are back online.';drawAcct();dirty(60000)});
+const q=new URLSearchParams(location.search),j=q.get('join'),f=q.get('friend');if(j||f){history.replaceState(null,'',here());if(j)Live.openJoin(j);else openFriends(f)}}
+return{on,start,need,share,here,sync,openFriends,loadHome,open,pending,rpc:async(n,a)=>{await load();if(!user)throw new Error('sign_in');return ok(await sb.rpc(n,a))},get sb(){return sb},get user(){return user},get home(){return home}}})();
+
+/* ---------- live scorecards ----------
+   L is the shared round this phone is in. L.s holds each score as the server last had it, so any difference is
+   something tapped here that still has to go out. L.t is when it was tapped. Works offline: differences wait. */
+const Live=(()=>{
+let L=jget('dgc-live',null),past=jget('dgc-live-past',[]),busy=false,again=false,chan=null,tm,pk,sub='';
+// The round and L must be stored together: after a reload, any mismatch would look like a score tapped here.
+const save=()=>{lsSave();if(L&&lsSave.full)return;L?jset('dgc-live',L):localStorage.removeItem('dgc-live');jset('dgc-live-past',past)};
+const bound=()=>L&&S.round.rid===L.rid&&S.round.courseId===L.cid,okRound=()=>bound()&&S.round.active;
+const loc=p=>p===L.me?'me':p,key=(p,h)=>p+':'+h;
+const holes=()=>course()?.holes.length||0;
+// Note what changed on this phone since the server last heard from us.
+function diff(){const out=[];if(!bound())return out;const now=Date.now();
+S.round.players=(S.round.players||[]).map(p=>{if(UUID.test(p.id))return p;const id=newId();if(S.round.mates?.[p.id]){S.round.mates[id]=S.round.mates[p.id];delete S.round.mates[p.id]}return{...p,id}});
+const ids=[L.me,...S.round.players.map(p=>p.id)];
+for(const p of ids)for(let h=1;h<=Math.min(L.n,holes());h++){const v=getSc(loc(p),h),k=key(p,h);if(v!==(L.s[k]||0)){L.t[k]=L.t[k]||now;if(L.o[k]!==v){L.o[k]=v;L.t[k]=now}out.push({p,h,s:v,at:L.t[k]})}else{delete L.t[k];delete L.o[k]}}
+return out}
+const wire=a=>a.map(x=>({p:x.p,h:x.h,s:x.s,age:Math.max(0,Date.now()-x.at)}));
+function changed(){if(!L)return;if(!okRound()){drop();return}diff();save();flush()}
+// The round on this phone ended, was thrown away, or was replaced.
+function drop(){if(!L)return;const gone=S.round.rid!==L.rid&&!S.plays.some(r=>r.id===L.rid);if(gone){past.push({id:L.id,leave:1,until:Date.now()+864e5});end()}else finish()}
+function finish(){if(!L)return flushPast();const out=diff();past.push({id:L.id,rid:L.rid,me:L.me,out,until:Date.now()+6*36e5});end();return flushPast()}
+function end(){L=null;clearInterval(tm);if(chan){Cloud.sb?.removeChannel(chan);chan=null;sub=''}save();draw();if(past.length)arm()}
+async function flush(){if(!L)return;if(busy){again=true;return}busy=true;const id=L.id;
+try{const mine=new Set(L.p),nowP=(S.round.players||[]).map(p=>p.id);
+for(const p of S.round.players||[])if(!mine.has(p.id)){await Cloud.rpc('live_add',{p_round:id,p_id:p.id,p_name:p.name});if(L?.id!==id)return;L.p.push(p.id)}
+for(const p of [...L.p])if(!nowP.includes(p)&&!(S.round.players||[]).some(x=>x.id===p)){await Cloud.rpc('live_remove',{p_round:id,p_id:p});if(L?.id!==id)return;L.p=L.p.filter(x=>x!==p)}
+const out=diff();const st=out.length?await Cloud.rpc('live_score',{p_round:id,p_scores:wire(out)}):await Cloud.rpc('live_state',{p_round:id});
+if(L?.id!==id)return;for(const x of out)L.s[key(x.p,x.h)]=x.s;apply(st);L.err='';listen()}
+catch(e){if(L?.id===id){if(/not_in_round/.test(e.message)){toast('You are no longer in the live round. Your own scores are still here.');end()}
+else if(/round_full/.test(e.message)){const p=(S.round.players||[]).find(x=>!L.p.includes(x.id));S.round.players=S.round.players.filter(x=>x!==p);toast('A live round holds 20 players');repaint()}
+else L.err=/sign_in/.test(e.message)?'in':'net'}}
+finally{busy=false;if(L)save();draw();if(again){again=false;flush()}}}
+function apply(st){let ch=false;const P=st.players.filter(p=>p.id!==st.me),had=S.round.players||[];L.me=st.me;L.host=st.host;L.guest=P.filter(p=>p.guest).map(p=>p.id);
+const next=[...P.map(p=>({id:p.id,name:String(p.name)})),...had.filter(p=>!L.p.includes(p.id)&&!P.some(q=>q.id===p.id))].filter(p=>had.some(q=>q.id===p.id)||!L.p.includes(p.id));
+const came=next.filter(p=>!had.some(q=>q.id===p.id));
+if(JSON.stringify(next)!==JSON.stringify(had)){const keep=new Set(next.map(p=>p.id));for(const k of Object.keys(S.round.mates||{}))if(!keep.has(k))delete S.round.mates[k];S.round.players=next;ch=true}
+L.p=P.map(p=>p.id);
+const srv={};for(const[p,h,s]of st.scores)srv[key(p,h)]=+s||0;
+for(const p of [L.me,...L.p])for(let h=1;h<=Math.min(L.n,holes());h++){const k=key(p,h),v=srv[k]||0,old=L.s[k]||0,cur=getSc(loc(p),h);if(cur===old&&cur!==v){put1(loc(p),h,v);ch=true}L.s[k]=v}
+if(L.seen&&came.length)toast(came.map(p=>p.name).join(' and ')+' joined');L.seen=1;save();if(ch){saveRound();repaint()}}
+function put1(p,h,v){if(p==='me'){(S.round.strokes=S.round.strokes||{})[sKey(h)]=v}else{S.round.mates=S.round.mates||{};(S.round.mates[p]=S.round.mates[p]||{})[sKey(h)]=v}}
+function repaint(){if(!$('mapv').hidden&&panel==='round'&&course())drawRound();if(!$('cardSheet').hidden)drawCard();drawStrokes();renderHome();draw()}
+// After you end your round, friends may still be putting in the last hole. Keep your saved card up to date for a while.
+let pastBusy=null;
+function flushPast(){if(pastBusy)return pastBusy;pastBusy=(async()=>{for(const x of [...past]){if(x.until<Date.now()){past=past.filter(y=>y!==x);continue}
+try{if(x.leave){await Cloud.rpc('live_leave',{p_round:x.id});past=past.filter(y=>y!==x);continue}
+const st=x.out.length?await Cloud.rpc('live_score',{p_round:x.id,p_scores:wire(x.out)}):await Cloud.rpc('live_state',{p_round:x.id});x.out=[];
+const r=S.plays.find(y=>y.id===x.rid);if(!r){past=past.filter(y=>y!==x);continue}
+const n=r.pars.length,sc={};for(const[p,h,s]of st.scores)if(h<=n)(sc[p]=sc[p]||Array(n).fill(0))[h-1]=+s||0;const mine=st.players.find(p=>p.id===st.me);
+const ps=[{name:r.players.find(p=>p.me)?.name||mine?.name||'You',me:true,scores:sc[st.me]||Array(n).fill(0)},...st.players.filter(p=>p.id!==st.me).map(p=>({name:String(p.name),me:false,scores:sc[p.id]||Array(n).fill(0)}))];
+if(JSON.stringify(ps)!==JSON.stringify(r.players)){r.players=ps;r.updated=Date.now();put('play-'+r.id,{kind:'play',...r});renderPlays()}}
+catch(e){if(/not_in_round/.test(e.message))past=past.filter(y=>y!==x)}}save()})().finally(()=>pastBusy=null);return pastBusy}
+function listen(){if(!L||!Cloud.sb||sub===L.id)return;if(chan)Cloud.sb.removeChannel(chan);const id=sub=L.id;
+chan=Cloud.sb.channel('round:'+id,{config:{private:true}}).on('broadcast',{event:'poke'},()=>{clearTimeout(pk);pk=setTimeout(flush,120)});
+Cloud.sb.realtime.setAuth().then(()=>{if(sub===id)chan.subscribe(s=>{if(s==='SUBSCRIBED')flush()})}).catch(()=>{});arm()}
+// Backup for a dropped connection: also ask every 15 seconds while the app is open.
+function arm(){clearInterval(tm);tm=setInterval(()=>{if(document.hidden)return;if(L)flush();else if(past.length)flushPast();else clearInterval(tm)},L?15000:30000)}
+function wake(){if(L){if(okRound())flush();else drop()}if(past.length)flushPast()}
+
+/* the course other players receive: only the parts needed to play it */
+const N=v=>v==null||v===''||!Number.isFinite(+v)?undefined:+v,Tx=(v,n=300)=>typeof v==='string'?v.slice(0,n):undefined;
+const Pt=p=>p&&N(p.lat)!=null&&N(p.lon)!=null?{lat:N(p.lat),lon:N(p.lon),...(N(p.alt)!=null?{alt:N(p.alt)}:{})}:undefined,Pts=a=>Array.isArray(a)?a.slice(0,200).map(Pt).filter(Boolean):undefined;
+const cleanHole=h=>{h=h||{};const o={par:N(h.par),dist:N(h.dist),bear:Tx(h.bear,8),elev:Tx(h.elev,40),elevFt:N(h.elevFt),notes:Tx(h.notes),tee:Pt(h.tee),basket:Pt(h.basket),path:Pts(h.path),mandos:Pts(h.mandos),drops:Pts(h.drops),ob:Array.isArray(h.ob)?h.ob.slice(0,40).map(o=>({pts:Pts(o?.pts)||[],zone:!!o?.zone})):undefined};
+Object.keys(o).forEach(k=>o[k]===undefined&&delete o[k]);return o};
+const cleanCourse=c=>JSON.parse(JSON.stringify({id:/^[a-z0-9]{1,20}$/.test(c.id)?c.id:uid(),name:Tx(c.name,80)||'Course',city:Tx(c.city,80)||'',layout:Tx(c.layout,80)||'',diff:Tx(c.diff,20),center:Pt(c.center),holes:(Array.isArray(c.holes)?c.holes:[]).slice(0,72).map(cleanHole)}));
+const same=(a,b)=>a.holes.length===b.holes.length&&a.holes.every((h,i)=>(+h.par||0)===(+b.holes[i].par||0));
+function useCourse(raw){const c=cleanCourse(raw);if(!c.holes.length)throw new Error('course');const nm=x=>(x.name+'|'+(x.layout||'')).trim().toLowerCase();
+let m=S.courses.find(x=>(x.id===c.id||nm(x)===nm(c))&&same(x,c));
+if(m){let ch=false;m.holes.forEach((h,i)=>{if(h&&!h.tee&&!h.basket&&c.holes[i].basket){m.holes[i]={...h,...c.holes[i]};ch=true}});if(ch)saveCourse(m);return m.id}
+if(S.courses.some(x=>x.id===c.id))c.id=uid();S.courses.push(c);saveCourse(c);renderCourses();return c.id}
+
+function bind(st){L={id:st.id,code:st.code,rid:S.round.rid,cid:S.round.courseId,n:st.holes,me:st.me,host:st.host,p:[],s:{},t:{},o:{}}}
+async function go(){const c=course();if(!c||!S.round.active){toast('Start a round first');return}
+if(!S.round.rid){S.round.rid=uid();S.round.started=S.round.started||Date.now()}
+S.round.players=(S.round.players||[]).map(p=>{const id=newId();if(S.round.mates?.[p.id]){S.round.mates[id]=S.round.mates[p.id];delete S.round.mates[p.id]}return{...p,id}});saveRound();
+const P=S.round.players.map(p=>({id:p.id,name:p.name}));const rid=S.round.rid;
+const st=await Cloud.rpc('live_start',{p_course:cleanCourse(c),p_holes:c.holes.length,p_name:myName()==='You'?null:(S.profile.name||'').trim(),p_me:newId(),p_guests:P});
+if(S.round.rid!==rid)return;bind(st);L.p=P.map(p=>p.id);L.seen=1;save();listen();await flush()}
+const msg=e=>/no_round/.test(e.message)?'That code did not match a live round. Codes stop working after a day.':/round_full/.test(e.message)?'That round is full.':/spot_taken/.test(e.message)?'Someone already took that name. Pick another.':/too_many/.test(e.message)?'You have started a lot of live rounds today. Try again tomorrow.':/sign_in/.test(e.message)?'Sign in first.':'Could not reach the live round. Check your signal and try again.';
+
+function openLive(){if(L)return sheet();Cloud.need('A live round needs an account, so your friends know who is who.',async()=>{closeOv();try{await go();if(L)sheet()}catch(e){toast(msg(e))}})}
+function sheet(){const fr=Cloud.home?.friends||[],inn=new Set(L.inv||[]);
+openOv(`<div class="row" style="justify-content:space-between"><h2>Live scorecard</h2><button class="b s" id="cX">Done</button></div>
+<p class="mute" style="margin:4px 0 0">Friends open DG Caddy, tap Join a live round and type this code. Everyone's scores then show up on every phone.</p>
+<div class="code">${esc(L.code)}</div><button class="b p" id="lvS" style="width:100%">Share the invite</button>
+<p class="mute" id="lvE" style="margin:10px 0 0"></p>
+${fr.length?`<h3 style="margin:14px 0 4px">Invite friends</h3>${fr.map(f=>`<div class="frow"><span class="fav">${esc(f.name.slice(0,1).toUpperCase())}</span><span>${esc(f.name)}</span><button class="b s" data-inv="${esc(f.id)}" ${inn.has(f.id)?'disabled':''}>${inn.has(f.id)?'Invited':'Invite'}</button></div>`).join('')}`:''}
+<h3 style="margin:14px 0 4px">In this round</h3><div>${(S.round.players||[]).map(p=>{const g=!L.p.includes(p.id)||L.guest?.includes(p.id);return`<div class="frow"><span class="fav">${esc(p.name.slice(0,1).toUpperCase())}</span><span>${esc(p.name)}${g?' <span class="mute">· no phone</span>':''}</span>${g?'':`<button class="b s" data-add="${esc(p.id)}">Add friend</button>`}</div>`}).join('')||'<p class="mute">Just you so far.</p>'}</div>`);
+$('cX').onclick=closeOv;$('lvS').onclick=()=>Cloud.share('Live round on DG Caddy',`Join my live round on DG Caddy. The code is ${L?.code}.`,Cloud.here()+'?join='+L?.code);
+$('ovc').onclick=async e=>{const i=e.target.closest('[data-inv]'),a=e.target.closest('[data-add]');if(i&&L){i.disabled=true;try{await Cloud.rpc('live_invite',{p_round:L.id,p_friend:i.dataset.inv});(L.inv=L.inv||[]).push(i.dataset.inv);save();i.textContent='Invited'}catch(x){i.disabled=false;toast(msg(x))}}
+if(a){a.disabled=true;try{const r=await Cloud.rpc('friend_add_player',{p_player:a.dataset.add});a.textContent=r.status==='friends'?'Friends':'Asked';Cloud.loadHome()}catch(x){a.disabled=false;toast(msg(x))}}};draw()}
+const code6=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
+function openJoin(pre=''){pre=code6(pre);const web=/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone;
+openOv(`<div class="row" style="justify-content:space-between"><h2>Join a live round</h2><button class="b s" id="cX">Cancel</button></div>
+${web?`<p class="mute">Have DG Caddy on your Home Screen? Open it there, tap Join a live round and type ${pre?`<b>${esc(pre)}</b>`:'the code'}. Your discs and rounds are in that one.</p>`:''}
+<form class="keyrow" id="jnF" style="margin-top:10px"><input id="jnC" value="${esc(pre)}" placeholder="Code" maxlength="8" autocapitalize="characters" autocomplete="off" aria-label="Round code" style="flex:1"><button class="b p">Find round</button></form><div id="jnR" style="margin-top:12px"></div>`);
+$('cX').onclick=closeOv;const look=()=>{const c=code6($('jnC').value);if(c.length<6){$('jnR').innerHTML='<p class="mute">Codes are 6 letters and numbers.</p>';return}Cloud.need('Joining needs an account, so your friends know who is who.',()=>peek(c))};
+$('jnF').onsubmit=e=>{e.preventDefault();look()};if(pre&&Cloud.user)look()}
+async function peek(c){if(!$('jnR')||$('ov').hidden){openJoin();$('jnC').value=c}const el=$('jnR');el.innerHTML='<p class="mute">Looking…</p>';let r;
+try{r=await Cloud.rpc('live_peek',{p_code:c});if(!r)throw new Error('no_round')}catch(e){el.innerHTML=`<p class="cerr">${esc(msg(e))}</p>`;return}
+if(L&&L.code===r.code){closeOv();toast('You are already in this round');openMapView('round');return}
+const g=r.players.filter(p=>p.guest),busyR=S.round.active&&course();
+el.innerHTML=`<p style="margin:0 0 4px"><b>${esc(r.course||'Course')}</b>${r.layout?' · '+esc(r.layout):''} · ${+r.holes} holes</p><p class="mute" style="margin:0 0 10px">Playing: ${esc(r.players.map(p=>p.name).join(', '))}</p>
+${busyR?`<p class="mute">Your round at ${esc(course().name)} will end and be saved.</p>`:''}
+${!r.joined&&g.length?`<p style="margin:0 0 6px">Did someone already type your name in?</p><div class="row" style="margin-bottom:10px">${g.map(p=>`<button class="b" data-cl="${esc(p.id)}">I'm ${esc(p.name)}</button>`).join('')}</div>`:''}
+<button class="b p" data-cl="" style="width:100%">${r.joined?'Rejoin':g.length?'No, add me':'Join'}</button>`;
+el.onclick=async e=>{const b=e.target.closest('[data-cl]');if(!b)return;el.querySelectorAll('button').forEach(x=>x.disabled=true);
+try{const st=await Cloud.rpc('live_join',{p_code:c,p_name:(S.profile.name||'').trim()||null,p_claim:b.dataset.cl||null});
+if(S.round.active&&course()){clearTimeout(rt);archiveRound(true)}finish();const cid=useCourse(st.course);closeOv();$('cardSheet').hidden=true;S.round.players=[];playCourse(cid);bind(st);apply(st);save();listen();flush();Cloud.loadHome();toast('You are in. Scores update on every phone.')}
+catch(x){el.querySelectorAll('button').forEach(y=>y.disabled=false);toast(msg(x));if(/spot_taken/.test(x.message))peek(c)}}}
+function draw(){const b=$('rLive');if(!b)return;b.hidden=!Cloud.on;b.dataset.on=L?1:'';b.textContent=L?(L.err?'◌ Live, no signal':'● Live '+L.code):'Go live';
+if($('lvE'))$('lvE').textContent=L?.err==='in'?'Sign in again to keep sharing scores.':L?.err?'No signal. Scores you enter are kept and will send when you are back online.':''}
+function start(){if(!Cloud.on)return;const _pc=playCourse;playCourse=p=>{if(L)finish();_pc(p)};$('rLive').onclick=openLive;$('hJoin').onclick=()=>openJoin();
+const _dr=drawRound;drawRound=()=>{_dr();draw()};if(L&&!okRound())drop();draw();if(L){arm();flush()}else if(past.length){arm();flushPast()}}
+return{start,changed,finish,wake,openJoin,openLive,flush,get l(){return L},get past(){return past}}})();
+
 /* ---------- Jarvis says (header quips) ---------- */
 const Quip=(()=>{let last='',timer=0,hold=0;const el=$('quip'),sp=el.querySelector('span');
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -1813,7 +2117,7 @@ $('impGo').onclick=()=>{try{const d=JSON.parse($('impT').value);if(!Array.isArra
 const merge=(cur,inc)=>{const m=new Map(cur.map(x=>[x.id,x]));inc.forEach(x=>{const y={...x};delete y.kind;m.set(y.id,y)});return[...m.values()]};
 S.discs=merge(S.discs,d.discs);S.courses=merge(S.courses,d.courses);if(d.bags?.list?.length)S.bags=d.bags;if(d.profile){const p={...d.profile};delete p.kind;S.profile={...S.profile,...p}}
 lsSave();renderAll();$('impT').value='';$('impT').hidden=$('impGo').hidden=true;toast(`Loaded ${d.discs.length} discs and ${d.courses.length} courses`)}catch(e){toast('That backup text could not be read')}};
-updResume();
+updResume();Live.start();Cloud.start();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
