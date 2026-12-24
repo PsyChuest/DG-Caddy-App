@@ -377,6 +377,8 @@ body:has(#v-home:not([hidden])) #resumeBar{display:none}
 .rlie.c1{background:#1f8a4c}.rlie.c2{background:#2f6fd6}.rlie b{font-size:17px}
 #mapv{bottom:auto;height:100vh;height:100lvh;min-height:100%}
 html:has(#mapv:not([hidden])),body:has(#mapv:not([hidden])){background:#1b2a22}
+
+body.pastmode #rThrow,body.pastmode #rUndoT,body.pastmode #rAsk,body.pastmode #rLie,body.pastmode #rLive,body.pastmode #mJarvis,body.pastmode #rFollow,body.pastmode #mMe,body.pastmode #mmOff{display:none!important}
 #ov{z-index:80}#toast{z-index:90}
 .acct{display:flex;gap:12px;align-items:center;justify-content:space-between}
 .acct p{margin:2px 0 0}
@@ -791,7 +793,7 @@ function archiveRound(done){const c=course();if(!c)return;const n=c.holes.length
 const ps=P.map(pl=>({name:pl.name,me:pl.id==='me',scores:Array.from({length:n},(_,k)=>getSc(pl.id,k+1))}));if(!ps.some(x=>x.scores.some(Boolean)))return;
 if(!S.round.rid){S.round.rid=uid();S.round.started=S.round.started||Date.now()}
 const old=S.plays.find(x=>x.id===S.round.rid);
-const rec={id:S.round.rid,courseId:c.id,course:c.name,layout:c.layout||'',city:c.city||'',started:S.round.started||Date.now(),updated:Date.now(),done:!!(done||old?.done),pars:c.holes.map(h=>+h.par||0),players:ps,st:Array.from({length:n},(_,k)=>(S.round.st||{})[sKey(k+1)]||null),shots:Array.from({length:n},(_,k)=>(S.round.shots||{})[sKey(k+1)]||null),tees:c.holes.map(h=>h.tee||null),dists:c.holes.map(h=>+h.dist||0),diff:c.diff||'',walk:Math.round(S.round.walk||0)};
+const rec={id:S.round.rid,courseId:c.id,course:c.name,layout:S.round.layout||c.layout||'',city:c.city||'',started:S.round.started||Date.now(),updated:S.round.past||old?.past?S.round.started:Date.now(),...(S.round.past||old?.past?{past:true}:{}),done:!!(done||old?.done),pars:c.holes.map(h=>+h.par||0),players:ps,st:Array.from({length:n},(_,k)=>(S.round.st||{})[sKey(k+1)]||null),shots:Array.from({length:n},(_,k)=>(S.round.shots||{})[sKey(k+1)]||null),tees:c.holes.map(h=>h.tee||null),dists:c.holes.map(h=>+h.dist||0),diff:c.diff||'',walk:Math.round(S.round.walk||0)};
 S.plays=[rec,...S.plays.filter(x=>x.id!==rec.id)];put('play-'+rec.id,{kind:'play',...rec});renderPlays()}
 const plTot=(pl,pars)=>{let t=0,vp=0,k=0;pl.scores.forEach((x,i)=>{if(x){t+=x;k++;if(pars[i])vp+=x-pars[i]}});return{t,vp,k}};
 const plDate=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
@@ -1073,10 +1075,10 @@ const FBK={url:'https://docs.google.com/forms/d/e/1FAIpQLSewOKB1jlUkjht2hCR711vI
 function fbScreen(){const v=[...document.querySelectorAll('section[id^=v-]')].find(x=>!x.hidden)?.id?.slice(2)||'';const NM={me:'profile',caddy:'Jarvis chat'};const mv=document.getElementById('mapv');return mv&&!mv.hidden?'round map':NM[v]||v}
 function fbAuto(scr){const c=S.round?.active&&S.courses.find(x=>x.id===S.round.courseId);const ua=navigator.userAgent,ph=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)?'iPad':/Android/.test(ua)?'Android':/Mac/.test(ua)?'Mac':/Windows/.test(ua)?'Windows':'Other';
 const ios=(ua.match(/OS (\d+[_\d]*) like Mac/)||[])[1];return[`Screen: ${scr||'?'}`,`App: ${typeof getKey!=='undefined'?'phone':'website'} ${APP_VER}`,`Device: ${ph}${ios?' iOS '+ios.replace(/_/g,'.'):''} · ${innerWidth}×${innerHeight}`,c?`Course: ${c.name}${c.layout?' ('+c.layout+')':''}, hole ${S.round.hole+1}`:'Course: none'].join('\n')}
-function openFeedback(scr){scr=scr||fbScreen();let ty='Bug',im='';
+function openFeedback(scr){scr=scr||fbScreen();let ty=new Set(['Bug']),im='';
 openOv(`<div class="row" style="justify-content:space-between"><h2>Send feedback</h2><button class="b s" id="fbX">Cancel</button></div>
 <p class="mute" style="margin:4px 0 10px">Thanks for testing DG Caddy! This goes straight to the developer.</p>
-<label class="fbl">What is it?</label><div class="pseg" id="fbTy">${['Bug','Confusing','Idea','I like this'].map(t=>`<button data-v="${t}" aria-pressed="${t===ty}">${t}</button>`).join('')}</div>
+<label class="fbl">What is it? (pick all that fit)</label><div class="pseg" id="fbTy">${['Bug','Confusing','Idea','I like this'].map(t=>`<button data-v="${t}" aria-pressed="${ty.has(t)}">${t}</button>`).join('')}</div>
 <label class="fbl" for="fbA">What happened, or what would you like?</label><textarea id="fbA" rows="3"></textarea>
 <label class="fbl" for="fbB">What were you trying to do? What did you expect?</label><textarea id="fbB" rows="2"></textarea>
 <label class="fbl">How much did it affect you?</label><div class="pseg" id="fbIm">${["Couldn't keep playing",'Annoying','Minor'].map(t=>`<button data-v="${t}" aria-pressed="false">${t}</button>`).join('')}</div>
@@ -1084,9 +1086,9 @@ openOv(`<div class="row" style="justify-content:space-between"><h2>Send feedback
 <details style="margin-top:10px"><summary class="mute">Also sent automatically</summary><pre class="mute" style="white-space:pre-wrap;font-size:12px;margin:6px 0 0">${esc(fbAuto(scr))}</pre><p class="mute" style="font-size:12px;margin:4px 0 0">Which screen you were on, the app version, your phone type and, during a round, the course and hole. Never your rounds, discs or API key.</p></details>
 <button class="b" id="fbGo" style="width:100%;margin-top:12px">Send</button>`);
 const seg=(id,set)=>$(id).onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;$(id).querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));set(b.dataset.v)};
-seg('fbTy',v=>ty=v);seg('fbIm',v=>im=v);$('fbX').onclick=closeOv;
+$('fbTy').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=b.dataset.v;if(ty.has(v)&&ty.size>1)ty.delete(v);else ty.add(v);$('fbTy').querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',ty.has(x.dataset.v)))};seg('fbIm',v=>im=v);$('fbX').onclick=closeOv;
 $('fbGo').onclick=async()=>{const a=$('fbA').value.trim(),b=$('fbB').value.trim();if(!a&&!b){toast('Tell us what happened first');$('fbA').focus();return}
-const ct=$('fbC').value.trim(),vals=[`[${ty}] ${a}`,b,im==="Couldn't keep playing"?"Couldn't keep playing.":im,fbAuto(scr)+(ct?'\nContact: '+ct:''),ct];
+const ct=$('fbC').value.trim(),vals=[`${[...ty].map(t=>'['+t+']').join(' ')} ${a}`,b,im==="Couldn't keep playing"?"Couldn't keep playing.":im,fbAuto(scr)+(ct?'\nContact: '+ct:''),ct];
 if(!FBK.url){toast('Feedback isn\'t set up yet');return}
 const fd=new URLSearchParams();FBK.e.forEach((id,i)=>{if(vals[i])fd.append('entry.'+id,vals[i])});$('fbGo').disabled=true;$('fbGo').textContent='Sending…';
 try{await fetch(FBK.url,{method:'POST',mode:'no-cors',body:fd});closeOv();toast('Thanks! Feedback sent 🙌')}
@@ -1351,7 +1353,7 @@ $('cSQ').oninput=e=>{cQ=e.target.value.trim();renderCourses()};
 $('cSort').onclick=()=>{const k=SORTS.findIndex(x=>x[0]===cSort);let n=(k+1)%SORTS.length;if(SORTS[n][0]==='near'&&typeof courseMiles!=='function')n=0;cSort=SORTS[n][0];renderCourses()};
 $('cDiff').onclick=()=>{const D=['','Easy','Moderate','Hard','Expert'];cDiff=D[(D.indexOf(cDiff)+1)%D.length];renderCourses()};
 $('cFav').onclick=()=>{cFavOnly=!cFavOnly;renderCourses()};
-function playCourse(p){S.round.courseId=p;S.round.hole=1;S.round.strokes={};S.round.mates={};S.round.shots={};S.round.st={};S.round.walk=0;S.round.rid=uid();S.round.started=Date.now();S.chat=[];saveRound();tab(typeof startPhoneRound==='function'?'home':'caddy');startRound()}
+function playCourse(p){S.round.courseId=p;S.round.hole=1;S.round.strokes={};S.round.mates={};S.round.shots={};S.round.st={};S.round.walk=0;S.round.rid=uid();S.round.started=Date.now();S.round.past=false;S.round.layout='';S.chat=[];saveRound();tab(typeof startPhoneRound==='function'?'home':'caddy');startRound()}
 $('courses').addEventListener('click',e=>{const fv=e.target.closest('[data-fav]');if(fv){const c=S.courses.find(x=>x.id===fv.dataset.fav);c.fav=!c.fav;saveCourse(c);renderCourses();return}const p=e.target.dataset.play,ed=e.target.dataset.ec;if(e.target.dataset.cmap){openCourseMap(e.target.dataset.cmap);return}
 if(p)playCourse(p);if(ed)courseForm(S.courses.find(c=>c.id===ed))});
 $('addCourse').onclick=()=>courseForm();
@@ -1367,14 +1369,19 @@ openOv(`<div class="row" style="justify-content:space-between"><h2>Add a previou
 <label>Layout (optional)<input id="prL"></label></div>
 <div id="prGrid"></div>
 <p class="mute" id="prTot" style="margin:6px 2px"></p>
-<button class="b" id="prGo" style="width:100%;margin-top:6px">Save round</button>`);
+<button class="b" id="prGo" style="width:100%;margin-top:6px">Save round</button><button class="b s" id="prMap" style="width:100%;margin-top:8px" hidden>🗺️ Enter it on the map instead</button><p class="mute" id="prMapN" style="margin:6px 2px;font-size:13px" hidden></p>`);
 const grid=()=>{const v=$('prC').value,c=S.courses.find(x=>x.id===v);$('prNew').hidden=v!=='+';const n=c?c.holes.length:+$('prH').value;
 pars=Array.from({length:n},(_,i)=>pars[i]??(c?+c.holes[i]?.par||3:3));pars.length=n;sc=Array.from({length:n},(_,i)=>sc[i]||0);if(!$('prL').dataset.t)$('prL').value=c?.layout||'';
+{const mp=typeof startPastMap==='function'&&c&&c.holes.some(h=>h.tee&&h.basket);$('prMap').hidden=!mp||!!S.round.active;$('prMapN').hidden=!mp||!S.round.active;$('prMapN').textContent='Finish or end your current round to enter this one on the map.'}
 $('prGrid').innerHTML=`<div class="prg"><b>Hole</b><b>Par</b><b>Score</b>${pars.map((p,i)=>`<span>${i+1}</span><input type="number" inputmode="numeric" min="1" max="9" data-p="${i}" value="${p}"><input type="number" inputmode="numeric" min="1" max="20" data-s="${i}" value="${sc[i]||''}" placeholder="–">`).join('')}</div>`;tot()};
 const tot=()=>{const k=sc.filter(Boolean).length,t=sc.reduce((a,b)=>a+(b||0),0),vp=sc.reduce((a,b,i)=>a+(b?b-pars[i]:0),0);$('prTot').textContent=k?`${t} (${sgn(vp)}) through ${k} of ${pars.length} holes${k<9?' · 9 or more holes needed for a rating':''}`:'Enter your score for each hole you played.'};
 $('prGrid').oninput=e=>{const t=e.target;if(t.dataset.p!=null)pars[+t.dataset.p]=+t.value||3;if(t.dataset.s!=null)sc[+t.dataset.s]=Math.max(0,Math.min(20,+t.value||0));tot()};
 $('prC').onchange=()=>{pars=[];sc=[];$('prL').dataset.t='';grid()};$('prH').onchange=grid;$('prL').oninput=()=>$('prL').dataset.t='1';
 if(!C.length)$('prC').value='+';grid();$('prX').onclick=closeOv;
+$('prMap').onclick=()=>{const dv=$('prD').value;if(!dv){toast('Pick the date you played');$('prD').focus();return}
+const [y,m,d]=dv.split('-').map(Number),when=new Date(y,m-1,d,12).getTime();if(when>Date.now()){toast('That date is in the future');return}
+const c=S.courses.find(x=>x.id===$('prC').value);if(!c||S.round.active)return;const st={};sc.forEach((v,i)=>{if(v)st[c.id+':'+(i+1)]=v});
+closeOv();startPastMap(c.id,when,$('prL').value.trim(),st)};
 $('prGo').onclick=()=>{const dv=$('prD').value;if(!dv){toast('Pick the date you played');$('prD').focus();return}
 const [y,m,d]=dv.split('-').map(Number),when=new Date(y,m-1,d,12).getTime();if(when>Date.now()){toast('That date is in the future');return}
 if(!sc.some(Boolean)){toast('Enter at least one hole score');return}
@@ -1742,7 +1749,7 @@ try{r=await aiJSON(`Give the GPS coordinates of the disc golf course "${c.name}"
 if(r&&isFinite(+r.lat)&&isFinite(+r.lon)&&Math.abs(+r.lat)>0.1)r={lat:+r.lat,lon:+r.lon,z:17};else r=null;
 if(!r&&c.city){const g=await(await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(c.city.split(',')[0].trim()))).json();if(g.results?.length)r={lat:g.results[0].latitude,lon:g.results[0].longitude,z:14}}
 if(r){c.center=r;saveCourse(c);if(!$('mapv').hidden&&!c.holes.some(x=>x.tee||x.basket)){fitView();drawMap()}}}catch(e){}}
-async function openMapView(m){const rd=m==='round';{const c=course();if(rd&&c&&!c.center&&!c.holes.some(x=>x.tee||x.basket))locateCourse(c)}if(rd)m='hole';mode=m;$('mapv').hidden=false;document.body.style.overflow='hidden';startWatch();
+async function openMapView(m){const rd=m==='round';syncPast();{const c=course();if(rd&&c&&!c.center&&!c.holes.some(x=>x.tee||x.basket))locateCourse(c)}if(rd)m='hole';mode=m;$('mapv').hidden=false;document.body.style.overflow='hidden';startWatch();
 try{Lf=await loadLeaflet()}catch(e){toast('The map could not load. Check your connection.');return}
 if(!map){map=Lf.map('map',{zoomControl:false,maxZoom:21,zoomSnap:0,attributionControl:true});
 addImagery(0);
@@ -1830,12 +1837,17 @@ $('mMin').onclick=minimizeRound;
 $('mBack').onclick=()=>{draft=[];tool=null;openMapView('round')};
 $('resumeBar').onclick=()=>{$('resumeBar').hidden=true;openMapView('round')};
 $('mEnd').onclick=e=>{e.stopPropagation();const b=$('mEnd');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.firstChild.textContent='Tap again to end';return}
-closeMenu();const T=totals('me');archiveRound(true);S.round.active=false;saveRound();minimizeRound();$('mClose').hidden=false;toast(T.k?`Round ended: ${T.t} through ${T.k} (${vpTxt(T.vp)}). Your card is saved.`:'Round ended.');if(T.k)Quip?.say?.(T.vp<0?`Great round! ${vpTxt(T.vp)}.`:`Round in the books. ${vpTxt(T.vp)}.`)};
+closeMenu();const T=totals('me');archiveRound(true);S.round.active=false;S.round.past=false;S.round.layout='';syncPast();saveRound();minimizeRound();$('mClose').hidden=false;toast(T.k?`Round ended: ${T.t} through ${T.k} (${vpTxt(T.vp)}). Your card is saved.`:'Round ended.');if(T.k)Quip?.say?.(T.vp<0?`Great round! ${vpTxt(T.vp)}.`:`Round in the books. ${vpTxt(T.vp)}.`)};
 $('mFb').onclick=e=>{e.stopPropagation();closeMenu();openFeedback('round')};
 $('mDiscard').onclick=e=>{e.stopPropagation();const b=$('mDiscard');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.firstChild.textContent='Tap again to throw this round away';return}
 closeMenu();clearTimeout(rt);const id=S.round.rid;if(id){S.plays=S.plays.filter(x=>x.id!==id);del('play-'+id)}
-S.round.active=false;S.round.strokes={};S.round.mates={};S.round.shots={};S.round.st={};S.round.walk=0;S.round.rid='';put('round',{kind:'round',round:S.round,weather:S.weather});
+S.round.active=false;S.round.past=false;S.round.layout='';syncPast();S.round.strokes={};S.round.mates={};S.round.shots={};S.round.st={};S.round.walk=0;S.round.rid='';put('round',{kind:'round',round:S.round,weather:S.weather});
 minimizeRound();$('mClose').hidden=false;renderPlays();toast('Round ended. It was not saved.')};
+/* past-round mode (Add a previous round > Enter it on the map): the normal round screen, no GPS, saved under the past date */
+function syncPast(){document.body.classList.toggle('pastmode',!!(S.round.active&&S.round.past))}
+{const _sw=startWatch;startWatch=function(){if(S.round.active&&S.round.past)return;return _sw.apply(this,arguments)}}
+function startPastMap(cid,when,layout,strokes){if(S.round.active)return;S.round={...S.round,courseId:cid,hole:1,strokes:strokes||{},mates:{},shots:{},st:{},walk:0,rid:'',started:when,active:true,past:true,layout:layout||''};
+saveRound();if(Object.keys(S.round.strokes).length)archiveRound();openMapView('round');toast(`Entering your ${plDate(when)} round. Tap ⋯ then End when you're done.`)}
 function startPhoneRound(){S.round.active=true;saveRound();openMapView('round')}
 /* Jarvis over the round: borrow the chat from the Caddy tab */
 let jMoved=null;
