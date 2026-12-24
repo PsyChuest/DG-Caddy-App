@@ -758,13 +758,13 @@ const notes={};const bestC={},cntC={};all.forEach((r,k)=>{const T=plTot(meOf(r),
 const n=k+1;let t='';if([5,10,25,50,100,150,200,250,500].includes(n))t=`🏅 That was your ${n}th round with DG Caddy!`;
 else if(cntC[r.courseId]===1)t=`📍 Your first round at ${r.course}.`;
 if(full){const b=bestC[r.courseId];if(b!=null&&T.vp<b)t=`📈 Your best round on this course! Excellent work.`;if(b==null||T.vp<b)bestC[r.courseId]=T.vp}
-const rv=roundRating(r);if(rv!=null){if(notes._hi!=null&&rv>notes._hi&&!t)t=`📊 Your highest rated round yet! ✦ ${rv}`;notes._hi=Math.max(notes._hi??-1,rv)}
+const rv=roundRating(r);if(rv!=null){if(notes._hi!=null&&rv>notes._hi&&!t)t=`📊 Your highest rated round yet! ✦ ${rtx(rv)}`;notes._hi=Math.max(notes._hi??-1,rv)}
 if(t)notes[r.id]=t});
 let L=all.filter(r=>rnY==='all'||new Date(r.started).getFullYear()===yr).reverse();
 document.querySelectorAll('#rnYr [data-y]').forEach(b=>b.setAttribute('aria-selected',b.dataset.y===rnY));document.querySelectorAll('#rnBy [data-b]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===rnB));
 if(!L.length){el.innerHTML='<p class="mute" style="margin:14px 2px">No rounds yet. Pick a course and tap Play.</p>';return}
 const card=r=>{const live=S.round.rid===r.id&&!r.done,dt=new Date(r.started);
-return`<button class="rcard2" data-pl="${esc(r.id)}"><div class="rc2h"><strong>${esc(r.course)}</strong>${live?'<span class="livep">Live</span>':(()=>{const v=roundRating(r);return v!=null?`<span class="rtgb">✦ ${v}</span>`:''})()}</div>
+return`<button class="rcard2" data-pl="${esc(r.id)}"><div class="rc2h"><strong>${esc(r.course)}</strong>${live?'<span class="livep">Live</span>':(()=>{const v=roundRating(r);return v!=null?`<span class="rtgb">✦ ${rtx(v)}</span>`:''})()}</div>
 <div class="mute rc2m">${r.layout?`<span>▪ ${esc(r.layout)}</span>`:''}<span>🕒 ${dt.toLocaleDateString(undefined,{month:'short',day:'numeric'})} at ${dt.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}</span>${r.city?`<span>📍 ${esc(r.city)}</span>`:''}</div>
 <div class="rc2p">${r.players.map(pl=>{const T=plTot(pl,r.pars);return`<span class="rc2pl"><span class="fav">${esc(pl.name.slice(0,1).toUpperCase())}</span><span><b>${esc(pl.name)}</b><br><span class="mute">${T.k?`${vpTxt(T.vp)} (${T.t})`:'–'}</span></span></span>`}).join('')}</div>
 ${notes[r.id]?`<div class="rc2n">${esc(notes[r.id])}</div>`:''}</button>`};
@@ -773,7 +773,7 @@ else el.innerHTML=L.map(card).join('')}
 $('rnYr').onclick=e=>{const b=e.target.closest('[data-y]');if(b){rnY=b.dataset.y;renderPlays()}};
 $('rnBy').onclick=e=>{const b=e.target.closest('[data-b]');if(b){rnB=b.dataset.b;renderPlays()}};
 let plOpen=null;
-function openPlay(id){const r=S.plays.find(x=>x.id===id);if(!r)return;plOpen=id;$('plTitle').textContent=r.course;$('plSub').textContent=[plDate(r.started),r.layout,(()=>{const v=roundRating(r);return v!=null?'Round rating ✦ '+v:''})()].filter(Boolean).join(' · ');
+function openPlay(id){const r=S.plays.find(x=>x.id===id);if(!r)return;plOpen=id;$('plTitle').textContent=r.course;$('plSub').textContent=[plDate(r.started),r.layout,(()=>{const v=roundRating(r);return v!=null?'Round rating ✦ '+rtx(v):''})()].filter(Boolean).join(' · ');
 const n=r.pars.length;let hd='<th></th>',pr='<td>Par</td>';for(let i=0;i<n;i++){hd+=`<th>${i+1}</th>`;pr+=`<td>${r.pars[i]||'–'}</td>`}hd+='<th>Tot</th><th>±</th>';pr+=`<td>${r.pars.reduce((a,x)=>a+x,0)||'–'}</td><td></td>`;
 const rows=r.players.map(pl=>{let c=`<td>${esc(pl.name)}</td>`;pl.scores.forEach((x,i)=>{const p=r.pars[i];c+=`<td class="${x&&p?(x<p?'b2':x>p?'bo':''):''}">${x||''}</td>`});const T=plTot(pl,r.pars);return`<tr>${c}<td><b>${T.t||''}</b></td><td>${T.k?vpTxt(T.vp):''}</td></tr>`}).join('');
 $('plGrid').innerHTML=`<div class="scgrid"><table><thead><tr>${hd}</tr></thead><tbody><tr class="mute">${pr}</tr>${rows}</tbody></table></div>`;$('plDel').textContent='Delete this round';$('plDel').dataset.sure='';$('playSheet').hidden=false}
@@ -1138,23 +1138,29 @@ document.querySelector('.ptog:not(.sm)').onclick=e=>{const b=e.target.closest('[
 $('pBackB').onclick=()=>{document.querySelector('.seg [data-pt=prog]').click();scrollTo(0,0)};
 $('pMenuB').onclick=()=>{openOv(`<div class="row" style="justify-content:space-between"><h2>Profile</h2><button class="b s" id="pmX">Done</button></div><div class="pmlist">${[['throw','Throwing','Hand, style, max distance, throw measurer'],['set','Settings','City, weather source, API key, backups'],['cust','Customize','Caddy name, colors, fonts, looks'],['priv','Privacy','What is stored, clear or delete data']].map(([k,t,d])=>`<button data-pm="${k}"><strong>${t}</strong><span class="mute">${d}</span><span class="chev">›</span></button>`).join('')}</div>`);
 $('pmX').onclick=closeOv;$('ovc').querySelector('.pmlist').onclick=e=>{const b=e.target.closest('[data-pm]');if(!b)return;closeOv();document.querySelector(`.seg [data-pt=${b.dataset.pm}]`).click();scrollTo(0,0)}};
-/* ---------- DG Caddy rating (an estimate on a 1000-point scale, like PDGA ratings) ----------
-   Each hole gets the score a 1000-rated player would average there, from its distance (or its par),
-   nudged by the course difficulty. Each throw better or worse than that is worth about 10 points over 18 holes. */
-const DADJ={Easy:-.05,Moderate:0,Hard:.1,Expert:.2};
+/* ---------- DG Caddy rating: 1.0 to 10.0 (an estimate, not PDGA or UDisc) ----------
+   Edgar's anchors: 10 = an excellent touring-pro round, 5 = even par on an average course, 1 = never thrown before.
+   Each hole gets the score a touring pro would average there (from its distance, or its par), nudged by course difficulty.
+   On an average course pros average about 12 under par per 18. Where par is softer than that (short course, generous par),
+   even par rates under 5; where par is tougher it rates over 5. Calibrated on Edgar's two courses:
+   Harmony Hill Main (par 57, 4752 ft, UDisc par rating 163) even par = 4.6; Pecan Acres Park (par 56, 6230 ft, UDisc 182) even par = 5.0.
+   Scale: pro average = 9, each stroke beyond that worth 0.25; over the 5.0 line each stroke per 18 costs 4/36 (a first-timer is ~36 worse). */
+const DADJ={Easy:-.05,Moderate:0,Hard:.1,Expert:.2},RT_AVG=12;
 function holeExp(r,i){const c=S.courses.find(x=>x.id===r.courseId),d=+(r.dists?.[i]||c?.holes?.[i]?.dist||0),par=+(r.pars[i]||3);
-const base=d>0?Math.min(2+d/330,par+.6):par-.2;return base+(DADJ[r.diff||c?.diff]||0)}
+const base=d>0?Math.min(1.75+d/500,par+.2):par-RT_AVG/18;return base+(DADJ[r.diff||c?.diff]||0)}
+function rate10(d){const v=d<=0?(-d<=RT_AVG?5-d*4/RT_AVG:9+(-d-RT_AVG)*.25):5-d*4/36;return Math.round(Math.max(1,Math.min(10,v))*10)/10}
 function roundRating(r,pl){pl=pl||r.players.find(x=>x.me)||r.players[0];if(!pl)return null;let k=0,sc=0,ex=0;pl.scores.forEach((v,i)=>{if(v){k++;sc+=v;ex+=holeExp(r,i)}});
-if(k<9)return null;return Math.round(Math.max(300,Math.min(1150,1000-(sc-ex)*10*18/k)))}
+if(k<9)return null;return rate10((sc-ex)*18/k-RT_AVG)}
+const rtx=v=>(+v).toFixed(1);
 function ratingAt(R,i){const now=R[i].r.started,L=R.slice(0,i+1).filter(x=>x.rt!=null&&now-x.r.started<365*864e5).slice(-20);if(!L.length)return null;
-const nd=Math.max(1,Math.ceil(L.length/4));let w=0,t=0;L.forEach((x,j)=>{const ww=j>=L.length-nd?2:1;w+=ww;t+=x.rt*ww});return Math.round(t/w)}
+const nd=Math.max(1,Math.ceil(L.length/4));let w=0,t=0;L.forEach((x,j)=>{const ww=j>=L.length-nd?2:1;w+=ww;t+=x.rt*ww});return Math.round(t/w*10)/10}
 function playerRating(){const R=myRounds();for(let i=R.length-1;i>=0;i--){const v=ratingAt(R,i);if(v!=null)return{v,prev:i>0?ratingAt(R,i-1):null}}return null}
 function myRounds(){return[...S.plays].sort((a,b)=>a.started-b.started).map(r=>{const me=r.players.find(x=>x.me)||r.players[0];if(!me)return null;const T=plTot(me,r.pars);return T.k?{r,me,T,diff:T.vp*18/T.k,full:T.k===r.pars.length,rt:roundRating(r,me)}:null}).filter(Boolean)}
 function hcpAt(R,i){const last=R.slice(Math.max(0,i-9),i+1).map(x=>x.diff).sort((a,b)=>a-b);const b=last.slice(0,Math.max(1,Math.ceil(last.length/2)));return b.reduce((a,x)=>a+x,0)/b.length}
 const r1=v=>Math.round(v*10)/10;
 function renderProg(){const R=myRounds();
 const H=R.map((x,i)=>hcpAt(R,i)),hc=H.at(-1),prev=H.at(-2);
-const PR=playerRating();$('pgSub').innerHTML=(PR?`<span class="rtg">✦ ${PR.v}</span>${PR.prev!=null&&PR.prev!==PR.v?` <span class="${PR.v>PR.prev?'sc-u':'sc-o'}">${PR.v>PR.prev?'▲':'▼'} ${Math.abs(PR.v-PR.prev)}</span>`:''} <span class="mute">rating</span> &nbsp;·&nbsp; `:'')+(R.length?`Handicap <b style="color:var(--ink)">${sgn(r1(hc))}</b>${prev!=null&&r1(prev)!==r1(hc)?` <span class="${hc<prev?'sc-u':'sc-o'}">${hc<prev?'▼':'▲'} ${Math.abs(r1(hc-prev))}</span>`:''}`:'Play a round to start your stats.');
+const PR=playerRating();$('pgSub').innerHTML=(PR?`<span class="rtg">✦ ${rtx(PR.v)}</span>${PR.prev!=null&&PR.prev!==PR.v?` <span class="${PR.v>PR.prev?'sc-u':'sc-o'}">${PR.v>PR.prev?'▲':'▼'} ${Math.abs(PR.v-PR.prev).toFixed(1)}</span>`:''} <span class="mute">rating</span> &nbsp;·&nbsp; `:'')+(R.length?`Handicap <b style="color:var(--ink)">${sgn(r1(hc))}</b>${prev!=null&&r1(prev)!==r1(hc)?` <span class="${hc<prev?'sc-u':'sc-o'}">${hc<prev?'▼':'▲'} ${Math.abs(r1(hc-prev))}</span>`:''}`:'Play a round to start your stats.');
 let holes=0,thr=0;R.forEach(x=>x.me.scores.forEach(v=>{if(v){holes++;thr+=v}}));
 $('pgTop').innerHTML=`<div class="pit"><b>⛳ ${R.length}</b><span>Rounds</span></div><div class="pit"><b>🚩 ${holes}</b><span>Holes</span></div><div class="pit"><b>🥏 ${thr}</b><span>Throws</span></div>`;
 const cc={};R.forEach(x=>{cc[x.r.course]=(cc[x.r.course]||0)+1});const most=Object.entries(cc).sort((a,b)=>b[1]-a[1])[0];
@@ -1167,12 +1173,12 @@ drawChart(R,H);drawProgStats(R)}
 let chartM='rt';
 function drawChart(R0,H0){const rt=chartM==='rt';document.querySelectorAll('#pgCM [data-cm]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.cm==='rt')===rt));
 $('pgCT').textContent=rt?'Rating history':'Handicap history';
-$('pgCN').textContent=rt?'Each dot is one round\'s rating (rounds of 9 or more holes). The line is your DG Caddy rating after that round. Higher is better.':'Each dot is one round\'s score versus par, scaled to 18 holes. The line is your handicap after that round. Lower is better.';
+$('pgCN').textContent=rt?'Each dot is one round\'s rating (rounds of 9 or more holes). The line is your DG Caddy rating after that round, out of 10. 5 is even par on an average course, 10 is touring pro level.':'Each dot is one round\'s score versus par, scaled to 18 holes. The line is your handicap after that round. Lower is better.';
 const idx=R0.map((x,i)=>i).filter(i=>!rt||R0[i].rt!=null),R=idx.map(i=>R0[i]),D=rt?R.map(x=>x.rt):R.map(x=>x.diff),H=rt?idx.map(i=>ratingAt(R0,i)):idx.map(i=>H0[i]);
 const el=$('pgChart');if(R.length<2){el.innerHTML=`<p class="mute">Play two ${rt?'rounds of 9 or more holes':'rounds'} to see your history.</p>`;$('pgPick').innerHTML='';return}
-const W=340,Ht=180,pl=38,pr=10,pt=10,pb=24,vals=[...D,...H],pad=rt?20:1,lo=Math.floor(Math.min(...vals)-pad),hi=Math.ceil(Math.max(...vals)+pad);
+const W=340,Ht=180,pl=38,pr=10,pt=10,pb=24,vals=[...D,...H],pad=rt?.5:1,lo=rt?Math.max(1,Math.floor(Math.min(...vals)-pad)):Math.floor(Math.min(...vals)-pad),hi=rt?Math.min(10,Math.ceil(Math.max(...vals)+pad)):Math.ceil(Math.max(...vals)+pad);
 const X=i=>pl+(W-pl-pr)*i/(R.length-1),Y=v=>rt?pt+(Ht-pt-pb)*(hi-v)/(hi-lo||1):pt+(Ht-pt-pb)*(v-lo)/(hi-lo||1);
-const fmt=v=>rt?String(v):sgn(v);const step=Math.max(1,Math.ceil((hi-lo)/5/(rt?10:1))*(rt?10:1));let g='';for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="10" fill="var(--mute)">${fmt(v)}</text>`;
+const fmt=v=>rt?v.toFixed(rt&&step<1?1:0):sgn(v);const step=rt?((hi-lo)>3?1:.5):Math.max(1,Math.ceil((hi-lo)/5));let g='';for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="10" fill="var(--mute)">${fmt(v)}</text>`;
 const lab=[0,Math.floor((R.length-1)/2),R.length-1].filter((v,i,a)=>a.indexOf(v)===i).map(i=>`<text x="${X(i)}" y="${Ht-6}" text-anchor="middle" font-size="10" fill="var(--mute)">${new Date(R[i].r.started).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</text>`).join('');
 const sel=pgSel>=0&&pgSel<R.length?pgSel:R.length-1;
 const dots=D.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="${i===sel?6:4}" fill="var(--tag)" stroke="var(--card)" stroke-width="1.5" data-ci="${i}" style="cursor:pointer"/>`).join('');
@@ -1180,7 +1186,7 @@ const line=`<polyline fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-
 el.innerHTML=`<svg viewBox="0 0 ${W} ${Ht}" width="100%" role="img" aria-label="${rt?'Rating':'Handicap'} history">${g}${lab}${line}${dots}</svg><div class="slegend"><span><i style="background:var(--tag)"></i>${rt?'Round rating':'Round (per 18)'}</span><span><i style="background:var(--acc)"></i>${rt?'Your rating':'Handicap'}</span></div>`;
 el.querySelector('svg').onclick=e=>{const c=e.target.closest('[data-ci]');if(!c)return;pgSel=+c.dataset.ci;drawChart(R0,H0)};
 const x=R[sel];
-$('pgPick').innerHTML=`<button class="pgrow pgpick" data-pl="${esc(x.r.id)}"><span><strong>${esc(x.r.course)}</strong><br><span class="mute">${plDate(x.r.started)} · ${x.T.t} (${sgn(x.T.vp)}) thru ${x.T.k}</span></span><span class="pgbad"><b>${rt?'✦ '+D[sel]:sgn(r1(D[sel]))}</b><span class="mute">${rt?'Round rating':'Round per 18'}</span></span><span class="pgbad"><b>${rt?H[sel]:sgn(r1(H[sel]))}</b><span class="mute">${rt?'Your rating':'Handicap'}</span></span></button>`;
+$('pgPick').innerHTML=`<button class="pgrow pgpick" data-pl="${esc(x.r.id)}"><span><strong>${esc(x.r.course)}</strong><br><span class="mute">${plDate(x.r.started)} · ${x.T.t} (${sgn(x.T.vp)}) thru ${x.T.k}</span></span><span class="pgbad"><b>${rt?'✦ '+rtx(D[sel]):sgn(r1(D[sel]))}</b><span class="mute">${rt?'Round rating':'Round per 18'}</span></span><span class="pgbad"><b>${rt?rtx(H[sel]):sgn(r1(H[sel]))}</b><span class="mute">${rt?'Your rating':'Handicap'}</span></span></button>`;
 $('pgPick').querySelector('[data-pl]').onclick=e=>openPlay(e.currentTarget.dataset.pl)}
 $('pgCM').onclick=e=>{const b=e.target.closest('[data-cm]');if(!b)return;chartM=b.dataset.cm;pgSel=-1;renderProg()};
 function drawProgStats(All){const yr=new Date().getFullYear();$('pgYr').textContent=yr;
@@ -1221,7 +1227,7 @@ $('hProgC').hidden=!S.plays.length;$('hProgT').textContent='Your progress in '+n
 const it=(ic,v,l)=>`<div class="pit"><b>${ic}${v}</b><span>${l}</span></div>`;
 $('hProg').innerHTML=`<div class="ppage">${it('⛳ ',M.length,'Rounds')}${it('👟 ',Math.round(walk/2.5).toLocaleString(),'Steps')}${it('🥏 ',thr,'Throws')}</div><div class="ppage">${it('',holes,'Holes')}${it('',bird,'Birdies')}${it('',M.length?vpTxt(vp):'–','vs par')}</div>`;
 $('hProg').onscroll=()=>{const i=Math.round($('hProg').scrollLeft/$('hProg').clientWidth);[...$('hProgD').children].forEach((d,k)=>d.classList.toggle('on',k===i))}}
-const X=calcStats();$('hGameC').hidden=!X.rounds.length;if(X.rounds.length){const PRh=playerRating();$('hGame').innerHTML=`${PRh?`<div class="kpi"><b>✦ ${PRh.v}</b><span>Rating</span></div>`:''}<div class="kpi"><b>${X.hcp==null?'–':sgn(Math.round(X.hcp*10)/10)}</b><span>Handicap</span></div><div class="kpi"><b>${X.rounds.length}</b><span>Rounds</span></div><div class="kpi"><b>${X.top?X.top.T.t+' ('+sgn(X.top.T.vp)+')':'–'}</b><span>Best round</span></div>`}
+const X=calcStats();$('hGameC').hidden=!X.rounds.length;if(X.rounds.length){const PRh=playerRating();$('hGame').innerHTML=`${PRh?`<div class="kpi"><b>✦ ${rtx(PRh.v)}</b><span>Rating</span></div>`:''}<div class="kpi"><b>${X.hcp==null?'–':sgn(Math.round(X.hcp*10)/10)}</b><span>Handicap</span></div><div class="kpi"><b>${X.rounds.length}</b><span>Rounds</span></div><div class="kpi"><b>${X.top?X.top.T.t+' ('+sgn(X.top.T.vp)+')':'–'}</b><span>Best round</span></div>`}
 const F={};L.forEach(r=>r.players.filter(x=>!x.me).forEach(pl=>{const T=plTot(pl,r.pars);if(!T.k)return;const k=pl.name.trim().toLowerCase();(F[k]=F[k]||{name:pl.name,items:[]}).items.push({r,T})}));
 const feed=Object.values(F).flatMap(f=>f.items.map(i=>({...i,name:f.name,n:f.items.length}))).sort((a,b)=>b.r.started-a.r.started).slice(0,6);
 $('hFriends').innerHTML=(feed.length?feed.map(i=>`<button class="fitem" data-pl="${esc(i.r.id)}"><span class="fav">${esc(i.name.slice(0,1).toUpperCase())}</span><span><strong>${esc(i.name)}</strong> shot <b>${i.T.t}</b> <span class="${i.T.vp<0?'sc-u':i.T.vp>0?'sc-o':''}">(${vpTxt(i.T.vp)})</span> at ${esc(i.r.course)}<br><span class="mute">${plDate(i.r.started)} · ${i.n} round${i.n>1?'s':''} with you</span></span></button>`).join(''):'<p class="mute" style="margin:4px 0">Add card mates to a round and their scores show up here.</p>')+'<p class="mute" style="font-size:12.5px;margin:8px 0 0">For now Friends shows rounds your card mates played with you. Seeing rounds they play on their own needs everyone signed in to a shared account system, which can come later.</p>'}
