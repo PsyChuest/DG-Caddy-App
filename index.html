@@ -401,6 +401,12 @@ nav button,.ptog button{position:relative}.ptog.three{grid-template-columns:repe
 .frow .live,#plP p .live{color:var(--acc);font:700 13px var(--fb)}.fro{line-height:1.35}.card>h2+.frow{border-top:0}
 .frask{border-color:var(--acc)}
 #v-friend .pname h2{margin:0;overflow-wrap:anywhere}#v-friend .pname p{margin:4px 0 0;overflow-wrap:anywhere}#v-friend .pname .live{display:block;color:var(--acc);font:700 13px var(--fb);margin-top:4px}#v-friend .av{cursor:default;display:grid;place-items:center}#v-friend [data-id=pgCourses]{margin-bottom:12px}
+#welc{position:fixed;inset:0;z-index:70;overflow:auto;display:grid;place-items:center;background:var(--pine);color:var(--head);padding:calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom))}#welc[hidden]{display:none}.welcomed{overflow:hidden}
+.wbox{width:min(360px,100%);display:grid;justify-items:center;text-align:center;gap:12px}.wbox img{border-radius:20px}.wbox h1{font-size:44px}.wbox p{margin:0}
+.wbtn{display:grid;gap:10px;width:100%;margin-top:16px}.wbtn .b{width:100%;min-height:48px}
+.wskip{background:none;border:0;color:inherit;font:600 16px var(--fb);text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 12px;cursor:pointer}.wfine{font-size:13.5px;opacity:.8}
+.gb{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;border-radius:10px;border:1px solid #747775;background:#fff;color:#1f1f1f;font:600 16px var(--fb);cursor:pointer}.gb:disabled{opacity:.6}
+.gor{text-align:center;font-size:13.5px;margin:10px 0 0!important;opacity:.8}
 
 .gps .row{flex-wrap:wrap}
 .keyrow{display:flex;gap:8px;flex-wrap:nowrap}
@@ -622,7 +628,7 @@ nav button,.ptog button{position:relative}.ptog.three{grid-template-columns:repe
 <h2>Privacy</h2>
 <ul class="plist">
 <li><b>Without an account</b>, your bag, courses, rounds, chats and photo stay on this phone.</li>
-<li><b>With an account</b>, they are also saved to it, along with your email. Only you can open them. Your Claude API key never leaves this phone except to reach Anthropic.</li>
+<li><b>With an account</b>, they are also saved to it, along with your email. If you sign in with Google, Google shares your name, email and picture link with it, never your password. Only you can open them. Your Claude API key never leaves this phone except to reach Anthropic.</li>
 <li><b>People who find you by username, or have a friend request open with you,</b> see your photo, name, bio and rating.</li>
 <li><b>People who scan your QR code</b> see the same, and can join the live round you are playing. Each code works for up to 15 minutes. The camera picture stays on the phone that scans.</li>
 <li><b>Friends you accept</b> also see your username, how many discs you have, the course, date and your scores for rounds you finish, the stats and rating worked out from them, and when you are playing a live round. Not your card mates, throws, steps, discs, chats or location.</li>
@@ -648,6 +654,7 @@ nav button,.ptog button{position:relative}.ptog.three{grid-template-columns:repe
 <button role="tab" data-t="me" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Profile</span><b class="bdg" hidden></b></button>
 </nav>
 
+<div id="welc" hidden></div>
 <div class="ov" id="ov" hidden><div class="card" id="ovc" role="dialog" aria-modal="true"></div></div>
 <div class="ov" id="playSheet" hidden><div class="card">
 <div class="row" style="justify-content:space-between"><div><h2 id="plTitle">Round</h2><span class="mute" id="plSub"></span></div><button class="b s p" data-close>Done</button></div>
@@ -1910,7 +1917,7 @@ const dirty=(ms=4000)=>{if(!on||!Y||Y.out)return;clearTimeout(tm);tm=setTimeout(
 /* sign-in */
 function lib(){return window.supabase?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='supabase.js';s.onload=res;s.onerror=()=>{s.remove();rej(new Error('network'))};document.head.append(s)})}
 function load(){if(sb&&user)return Promise.resolve();if(loading)return loading;
-loading=(async()=>{await lib();if(!sb){sb=window.supabase.createClient(SB.url,SB.key,{auth:{storageKey:'dgc-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+loading=(async()=>{await lib();if(!sb){sb=window.supabase.createClient(SB.url,SB.key,{auth:{storageKey:'dgc-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,flowType:'pkce'}});
 sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT'){user=null;drawAcct()}else if(s&&Y&&s.user.id===Y.uid)user=s.user})}
 const{data,error}=await sb.auth.getSession();if(error)throw error;
 const u=data.session?.user||null;user=u&&Y&&!Y.out&&u.id===Y.uid?u:null;if(user)listen()})().finally(()=>loading=null);return loading}
@@ -1922,7 +1929,7 @@ async function adopt(u,name){if(Y&&Y.uid!==u.id){Live.finish();lsSave();const k=
 if(pending()&&!jset(k+Y.uid,{d:jget('dgc1',null),y:Y})){await sb.auth.signOut({scope:'local'});throw new Error('stash')}
 blank();Y=null;const st=jget(k+u.id,null);if(st?.d){if(st.d.theme)S._theme=st.d.theme;delete st.d.theme;Object.assign(S,st.d);Y=st.y;renderAll()}}
 Y=Y||{uid:u.id,rev:0,h:{},del:{}};Y.email=u.email;delete Y.out;user=u;lsSave();saveY();try{localStorage.removeItem('dgc-stash-'+u.id)}catch(e){}
-listen();if(name&&!S.profile.name){S.profile.name=name;saveProfile()}
+welcome(false);listen();if(name&&!S.profile.name){S.profile.name=name;saveProfile()}
 await sync();await account(name);renderAll();loadHome()}
 async function account(name){try{acct=ok(await sb.rpc('my_account',{p_name:(S.profile.name||name||'').trim()||null}));drawAcct()}catch(e){}}
 const authMsg=e=>{const m=(e.message||'')+' '+(e.code||'');return/stash/.test(m)?'This phone is too full to switch accounts safely. Sign back in to the first account and let it save.':/invalid.*credentials/i.test(m)?'That email and password don\'t match an account.':/already.*(registered|exists)/i.test(m)?'That email already has an account. Tap Sign in instead.':/weak_password|password should/i.test(m)?'Pick a longer password, at least 8 characters.':/not_confirmed|not confirmed/i.test(m)?'Open the email we sent you and confirm your address, then sign in.':/rate/i.test(m)?'Too many tries. Wait a few minutes and try again.':/validate email|invalid.*email|email.*invalid/i.test(m)?'Check the email address.':/fetch|network|load failed/i.test(m)?'No connection. Check your signal and try again.':'That did not work: '+(e.message||'unknown error')};
@@ -1933,11 +1940,40 @@ const userMsg=k=>k==='username_taken'?'Someone already has that username. Try an
 // One change every three months, kept by the database. The first pick is free.
 const nextTxt=d=>'You can change your username again on '+new Date(d).toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'})+'.';
 async function saveUser(n){n=cleanUser(n);if(!USER.test(n))return userMsg('bad_username');try{const r=ok(await sb.rpc('set_username',{p_name:n}));if(r.error==='too_soon'){if(acct)acct.username_next=r.next;return nextTxt(r.next)}if(r.error)return userMsg(r.error);if(acct)acct.username=r.username;await account();drawAcct();return''}catch(e){return userMsg(e.message||'')}}
-function openUser(after,val='',bad=''){const old=acct?.username,wait=old&&acct.username_next&&new Date(acct.username_next)>new Date();openOv(`<div class="row" style="justify-content:space-between"><h2>${wait?'Your username':old?'Change your username':'Pick a username'}</h2><button class="b s" id="cX">${wait?'Done':old?'Cancel':'Later'}</button></div>
+function openUser(after,val='',bad='',nm=null){const old=acct?.username,wait=old&&acct.username_next&&new Date(acct.username_next)>new Date();openOv(`<div class="row" style="justify-content:space-between"><h2>${wait?'Your username':old?'Change your username':'Pick a username'}</h2><button class="b s" id="cX">${wait?'Done':old?'Cancel':'Later'}</button></div>
 <p class="mute" style="margin:4px 0 0">Friends find you by typing it exactly. ${wait?'':old?'You can only change it once every three months. Your old one stops working, and someone else could take it.':'Only one person can have each username. You can change it later, once every three months.'}</p>
-${wait?`<div class="code" style="font-size:22px;letter-spacing:0;overflow-wrap:anywhere">@${esc(old)}</div><p style="margin:0">${esc(nextTxt(acct.username_next))}</p>`:`<form class="cform" id="unF"><label>Username<input id="unI" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="21" value="${esc(val||old||'')}"></label><p class="cerr" id="unM" role="alert" ${bad?'':'hidden'}>${esc(bad)}</p><button class="b p" id="unG">Save username</button></form>`}`);
+${wait?`<div class="code" style="font-size:22px;letter-spacing:0;overflow-wrap:anywhere">@${esc(old)}</div><p style="margin:0">${esc(nextTxt(acct.username_next))}</p>`:`<form class="cform" id="unF">${nm==null?'':`<label>Your name<input id="unN" autocomplete="name" maxlength="40" value="${esc(nm)}" placeholder="What friends will see"></label>`}<label>Username<input id="unI" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="21" value="${esc(val||old||'')}"></label><p class="cerr" id="unM" role="alert" ${bad?'':'hidden'}>${esc(bad)}</p><button class="b p" id="unG">Save username</button></form>`}`);
 const go=()=>{closeOv();if(after)after()};$('cX').onclick=go;if(wait)return;
-$('unF').onsubmit=async e=>{e.preventDefault();$('unG').disabled=true;const m=await saveUser($('unI').value);if(!$('unG'))return;$('unG').disabled=false;if(m){$('unM').textContent=m;$('unM').hidden=false}else{go();toast('Your username is @'+acct.username)}}}
+$('unF').onsubmit=async e=>{e.preventDefault();$('unG').disabled=true;const nn=$('unN')?.value.trim();if(nn&&nn!==S.profile.name){S.profile.name=nn;saveProfile();renderAll()}const m=await saveUser($('unI').value);if(!$('unG'))return;$('unG').disabled=false;if(m){$('unM').textContent=m;$('unM').hidden=false}else{go();toast('Your username is @'+acct.username)}}}
+
+/* Google sign-in. The button shows once Google is switched on in Supabase. Google sends people back here with a one-time code. */
+let gOn=!!jget('dgc-ggl',0);
+const G='<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+const gBtn=()=>`<div class="ggl" ${gOn?'':'hidden'}><button type="button" class="gb">${G}<span>Continue with Google</span></button><p class="gor">or use your email</p></div>`;
+async function askGoogle(){try{const r=await fetch(SB.url+'/auth/v1/settings',{headers:{apikey:SB.key}});if(!r.ok)return;gOn=!!(await r.json()).external?.google;jset('dgc-ggl',gOn?1:0);document.querySelectorAll('.ggl').forEach(b=>b.hidden=!gOn)}catch(e){}}
+async function google(b){b.disabled=true;setTimeout(()=>b.disabled=false,6000);
+try{try{await load()}catch(e){if(!sb)throw e}ok(await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:here(),queryParams:{prompt:'select_account'}}}))}catch(e){b.disabled=false;toast(authMsg(e))}}
+async function fromGoogle(code){welcome(true,'Signing you in…');
+const fail=t=>{if(Y&&!Y.out)welcome(false);else welcome(true);toast(t)};
+if(!code){fail('Google sign-in was cancelled.');return}
+let u;try{await load();u=ok(await sb.auth.exchangeCodeForSession(code)).user}
+catch(e){fail(/verifier|flow.?state|pkce/i.test((e.name||'')+(e.code||'')+(e.message||''))?'Google sign-in did not finish. Try it again from DG Caddy.':authMsg(e));return}
+const go=async()=>{try{if(chan){sb.removeChannel(chan);chan=null}acct=home=null;const m=u.user_metadata||{};await adopt(u,m.full_name||m.name||'');
+toast('Signed in');const l=jget('dgc-link',null);try{localStorage.removeItem('dgc-link')}catch(e){}
+const next=l&&Date.now()-l.at<6e5?()=>follow(l):null;if(acct&&!acct.username)openUser(next,'','',S.profile.name||'');else if(next)next()}catch(e){fail(authMsg(e))}};
+if(!Y||Y.uid===u.id)return go();
+welcome(false);openOv(`<h2>Switch accounts?</h2><p class="mute">This phone has ${esc(Y.email)}'s discs and rounds. Those stay in that account, and this phone switches to ${esc(u.email)}.</p><div class="row"><button class="b p" id="cGo">Switch</button><button class="b" id="cX">Cancel</button></div>`);
+$('cGo').onclick=()=>{closeOv();go()};$('cX').onclick=async()=>{closeOv();await sb.auth.signOut({scope:'local'}).catch(()=>{});askWelcome()}}
+const follow=l=>{if(l.k)QR.open(l.k);else if(l.f)openFriends(l.f)};
+
+/* sign-in page, shown before Home until someone signs in or skips it */
+function welcome(show,busy=''){const w=$('welc');w.hidden=!show;document.body.classList.toggle('welcomed',!!show);
+for(const e of document.body.children)if(!['welc','ov','toast'].includes(e.id)&&e.tagName!=='SCRIPT')e.inert=!!show;
+if(!show)return;w.innerHTML=`<div class="wbox"><img src="icon-192.png" alt="" width="88" height="88"><h1>DG Caddy</h1>${busy?`<p role="status">${esc(busy)}</p>`:`<p>Sign in to back up your discs and rounds, add friends and score live rounds together. It's free.</p>
+<div class="wbtn">${gBtn()}<button class="b p" id="wUp">Create account with email</button><button class="b" id="wIn">Sign in with email</button></div><button class="wskip" id="wSkip">Use without an account</button><p class="wfine">Without an account, everything stays on this phone only.</p>`}</div>`;
+if(busy)return;$('wUp').onclick=()=>form('up');$('wIn').onclick=()=>form('in');$('wSkip').onclick=()=>{jset('dgc-welc',1);jset('dgc-noacct',1);drawAcct();welcome(false);scrollTo(0,0)}}
+// Never in the way of a round someone is playing.
+const askWelcome=()=>welcome((!Y||!!Y.out)&&!jget('dgc-welc',0)&&!S.round.active);
 
 /* account sheet */
 const saved=()=>!Y||Y.out?'':!user&&!busy&&navigator.onLine!==false&&lastOk===0&&sb?'Sign in again to keep saving.':busy?'Saving…':note||(lastOk?'Everything is saved to your account.':'Saved on this phone. Checking your account…');
@@ -1948,7 +1984,7 @@ function open(mode='up',after){if(Y&&!Y.out&&user)return openMine();if(Y)mode='i
 function form(mode,after,keep={}){const up=mode==='up',back=Y?Y.email:'';
 openOv(`<div class="row" style="justify-content:space-between"><h2>${up?'Create your account':'Sign in'}</h2><button class="b s" id="cX">Cancel</button></div>
 <p class="mute" style="margin:4px 0 0">${up?'Your discs, courses, rounds and settings save to your account. What is on this phone now goes with you.':'Your discs, courses and rounds come back on this phone.'}</p>
-<form class="cform" id="cF">${up?`<label>Your name<input id="cN" autocomplete="name" maxlength="40" value="${esc(keep.n??S.profile.name??'')}" placeholder="What friends will see"></label><label>Username<input id="cU" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="21" value="${esc(keep.u||'')}" placeholder="How friends find you"></label>`:''}
+<div style="margin-top:12px">${gBtn()}</div><form class="cform" id="cF">${up?`<label>Your name<input id="cN" autocomplete="name" maxlength="40" value="${esc(keep.n??S.profile.name??'')}" placeholder="What friends will see"></label><label>Username<input id="cU" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="21" value="${esc(keep.u||'')}" placeholder="How friends find you"></label>`:''}
 <label>Email<input id="cE" type="email" autocomplete="username" inputmode="email" autocapitalize="off" value="${esc(keep.e??back)}"></label>
 <label>Password<input id="cP" type="password" autocomplete="${up?'new-password':'current-password'}" minlength="8" placeholder="${up?'At least 8 characters':''}"></label>
 <p class="cerr" id="cM" role="alert" hidden></p>
@@ -1973,7 +2009,7 @@ async function openMine(){openOv(`<div class="row" style="justify-content:space-
 <details style="margin-top:14px"><summary>Delete account</summary><p class="mute">This erases your account and everything saved in it for good. What is on this phone stays on this phone. Scores you shared stay on your friends' cards.</p><button class="b danger" id="cDel">Delete my account</button></details>`);
 if($('cUn'))$('cUn').onclick=()=>openUser(()=>openMine());$('cX').onclick=closeOv;$('cSync').onclick=()=>sync();$('cFr').onclick=()=>openFriends();
 $('cOut').onclick=async()=>{$('cOut').disabled=true;await sync();const n=pending();if(n&&$('cOut').dataset.sure!=='1'){$('cOut').dataset.sure='1';$('cOut').disabled=false;$('cOut').textContent='Sign out anyway';$('cAcS').textContent=`${n} change${n>1?'s have':' has'} not saved to your account yet. ${n>1?'They stay':'It stays'} on this phone and will save when you sign back in.`;return}
-await Live.finish();unlink();Y.out=1;saveY();await sb.auth.signOut({scope:'local'}).catch(()=>{});closeOv();drawAcct();toast('Signed out. Your data is still on this phone.')};
+await Live.finish();unlink();Y.out=1;saveY();await sb.auth.signOut({scope:'local'}).catch(()=>{});closeOv();drawAcct();try{localStorage.removeItem('dgc-welc')}catch(e){}askWelcome();toast('Signed out. Your data is still on this phone.')};
 $('cPF').onsubmit=async e=>{e.preventDefault();const v=$('cP').value;if(v.length<8){toast('Use at least 8 characters');return}try{ok(await sb.auth.updateUser({password:v}));$('cP').value='';toast('Password changed')}catch(x){toast(authMsg(x))}};
 $('cDel').onclick=async()=>{const b=$('cDel');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete it for good';return}b.disabled=true;
 try{await Live.finish();ok(await sb.rpc('delete_account'));unlink();Y=null;try{localStorage.removeItem('dgc-sync')}catch(e){}await sb.auth.signOut({scope:'local'}).catch(()=>{});closeOv();drawAcct();toast('Account deleted')}catch(x){b.disabled=false;toast('Could not delete it. Check your signal and try again.')}}}
@@ -2041,8 +2077,13 @@ $('acB').onclick=$('hAcB').onclick=()=>open();$('hAcX').onclick=()=>{jset('dgc-n
 $('hInv').onclick=friendTap;
 const wake=()=>{if(document.hidden)return;Live.wake();if(Y&&!Y.out){dirty(300);load().then(loadHome).catch(()=>{})}};
 addEventListener('online',wake);document.addEventListener('visibilitychange',()=>{if(document.hidden){if(Y&&!Y.out&&user&&pending())sync()}else wake()});
-drawAcct();if(Y&&!Y.out)load().then(async()=>{if(!user){drawAcct();return}await sync();await account();loadHome()}).catch(()=>{note='No signal. Changes are kept on this phone and will save when you are back online.';drawAcct();dirty(60000)});
-const q=new URLSearchParams(location.search),f=q.get('friend'),k=q.get('p');if(f||k){history.replaceState(null,'',here());if(k)QR.open(k);else openFriends(f)}}
+document.addEventListener('click',e=>{const b=e.target.closest('.gb');if(b)google(b)});
+// Google can finish in a second window of the app. Pick up the account it signed in to.
+addEventListener('storage',e=>{if(e.key==='dgc-sync'&&(!Y||Y.out)&&jget('dgc-sync',null)?.uid&&!jget('dgc-sync',null).out)location.reload()});
+const q=new URLSearchParams(location.search),f=q.get('friend'),k=q.get('p'),code=q.get('code'),back=code||q.get('error');if(f||k||back)history.replaceState(null,'',here());
+drawAcct();if(!Y||Y.out)askGoogle();if(back){fromGoogle(code);return}
+if(Y&&!Y.out)load().then(async()=>{if(!user){drawAcct();return}await sync();await account();loadHome()}).catch(()=>{note='No signal. Changes are kept on this phone and will save when you are back online.';drawAcct();dirty(60000)});
+if(f||k){if(!Y||Y.out)jset('dgc-link',{f,k,at:Date.now()});follow({f,k})}else askWelcome()}
 return{on,start,need,invBtn,goFriends,friendTap,openFind,invites:()=>user?invites(home):'',share,here,frErr,sync,openFriends,loadHome,open,pending,rpc:async(n,a)=>{await load();if(!user)throw new Error('sign_in');return ok(await sb.rpc(n,a))},get sb(){return sb},get acct(){return acct},get user(){return user},get home(){return home}}})();
 
 /* ---------- live scorecards ----------
