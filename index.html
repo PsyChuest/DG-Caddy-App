@@ -298,6 +298,9 @@ html.navc nav{background:color-mix(in srgb,var(--nav) 55%,transparent)}
 .rscz{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}.rscz summary{font-weight:700;font-size:17px;padding:8px 0;cursor:pointer}.rscz .rsrow select,.rscz .rsrow input:not(.sw){max-width:55%}
 .rscz .sw{appearance:none;-webkit-appearance:none;flex:none;width:51px;height:31px;border-radius:99px;background:var(--line);position:relative;margin:0;cursor:pointer}.rscz .sw::before{content:'';position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.3);transition:transform .2s}.rscz .sw:checked{background:var(--acc)}.rscz .sw:checked::before{transform:translateX(20px)}
 #rsGo{position:sticky;bottom:0;z-index:2;box-shadow:0 -8px 18px rgb(0 0 0/.18)}
+input.sw{appearance:none!important;-webkit-appearance:none!important;box-sizing:border-box!important;display:block;flex:none!important;width:51px!important;height:31px!important;min-width:51px!important;min-height:0!important;max-width:none!important;padding:0!important;margin:0!important;border:0!important;border-radius:16px!important;font-size:0!important;line-height:0;background:light-dark(#d9d9de,rgb(120 120 128/.36));position:relative;cursor:pointer;transition:background .2s;outline-offset:3px}
+input.sw::before{content:'';position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgb(0 0 0/.25);transition:transform .2s cubic-bezier(.3,.7,.4,1)}
+input.sw:checked{background:var(--acc)}input.sw:checked::before{transform:translateX(20px)}
 .gps{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
 .gps .b{flex:1 1 120px}
 #mapv{position:fixed;inset:0;z-index:20;background:#000;overflow:hidden}
@@ -434,6 +437,7 @@ body.nopen #rOB,body.nopen #rOBu,body.nopen #rOBn{display:none!important}
 body.hidetot #rRows .tot{visibility:hidden}
 .scr.off .qty{display:none}.scr.off .tot{visibility:visible!important}.scr.off{opacity:.6}
 .mmenu .mmrow>span,.mmenu .mtog>span{font-size:16px;opacity:1;font-weight:600}.mmenu .mtog small{font-size:12.5px}.mmrow select,.mmrow input{max-width:52%}
+.mmenu input.sw:not(:checked){background:rgb(120 120 128/.42)!important}
 #ov{z-index:80}#toast{z-index:90}
 .acct{display:flex;gap:12px;align-items:center;justify-content:space-between}
 .acct p{margin:2px 0 0}
