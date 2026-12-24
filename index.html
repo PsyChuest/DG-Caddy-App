@@ -2285,9 +2285,9 @@ const save=()=>{lsSave();if(L&&lsSave.full)return;L?jset('dgc-live',L):localStor
 const bound=()=>L&&S.round.rid===L.rid&&S.round.courseId===L.cid,okRound=()=>bound()&&S.round.active;
 const loc=p=>p===L.me?'me':p,key=(p,h)=>p+':'+h;
 const holes=()=>course()?.holes.length||0;
-// Live players need server-style ids. Their scores and team spots move with them.
+// Live players need server-style ids. Their scores, team spots and scores-off setting move with them.
 function reid(p){const id=newId();if(S.round.mates?.[p.id]){S.round.mates[id]=S.round.mates[p.id];delete S.round.mates[p.id]}
-S.round.teams=(S.round.teams||[]).map(t=>t.map(x=>x===p.id?id:x));return{...p,id}}
+const sw=x=>x===p.id?id:x;S.round.teams=(S.round.teams||[]).map(t=>t.map(sw));S.round.off=(S.round.off||[]).map(sw);return{...p,id}}
 // Note what changed on this phone since the server last heard from us.
 function diff(){const out=[];if(!bound())return out;const now=Date.now();
 S.round.players=(S.round.players||[]).map(p=>{if(UUID.test(p.id))return p;return reid(p)});
@@ -2465,7 +2465,7 @@ return{mine,scan,open,player,stop,safePic}})();
    The database only sends finished rounds with that friend's own scores, and only to accepted friends. */
 const Pal=(()=>{let cur=null,root;const q=k=>root.querySelector(`[data-id="${k}"]`);
 const nums=a=>Array.isArray(a)?a.slice(0,72).map(x=>Number.isFinite(+x)?+x:0):[],txt=(v,n=80)=>typeof v==='string'?v.slice(0,n):'',lvl=v=>['Easy','Moderate','Hard','Expert'].includes(v)?v:'';
-const plays=(L,name)=>(L||[]).map(r=>({id:String(r.id),courseId:txt(r.courseId),course:txt(r.course)||'A course',layout:txt(r.layout),started:+r.started||0,updated:+r.updated||0,done:true,...(r.teams===true?{teams:true}:{}),pars:nums(r.pars),dists:nums(r.dists),diff:lvl(r.diff),players:[{name,me:true,scores:nums(r.scores)}]})).filter(r=>r.players[0].scores.some(Boolean));
+const plays=(L,name)=>(L||[]).map(r=>({id:String(r.id),courseId:txt(r.courseId),course:txt(r.course)||'A course',layout:txt(r.layout),started:+r.started||0,updated:+r.updated||0,done:true,...(r.teams===true?{teams:true}:{}),...(r.noStats===true?{noStats:true}:{}),pars:nums(r.pars),dists:nums(r.dists),diff:lvl(r.diff),players:[{name,me:true,scores:nums(r.scores)}]})).filter(r=>r.players[0].scores.some(Boolean));
 // Runs the Profile code on the friend's rounds, inside the friend page, then puts yours back. Never waits in between.
 function as(fn){const own=[S.plays,S.courses,S.round],v=[pgF,pgSel,chartM,rnY,rnB];S.plays=cur.plays;S.courses=cur.courses;S.round={courseId:'',hole:1,quick:{}};[pgF,pgSel,chartM,rnY,rnB]=cur.v;FV=root;
 try{fn()}finally{cur.v=[pgF,pgSel,chartM,rnY,rnB];FV=null;[S.plays,S.courses,S.round]=own;[pgF,pgSel,chartM,rnY,rnB]=v}}
