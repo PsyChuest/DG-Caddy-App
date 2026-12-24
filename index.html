@@ -177,7 +177,8 @@ button.card.pgrow,div.card.pgrow{padding:14px}.pgic{font-size:22px;width:28px;te
 .near{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .play{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 0;color:inherit;font:inherit;cursor:pointer}
 .play:first-child{border-top:0}.pls{display:grid;justify-items:end;gap:1px;font-size:13px}.pls b{font-size:20px}.pls .sc-u{color:#1f8a4c}.pls .sc-o{color:#c2410c}
-.ov .card{width:min(640px,100%);max-height:92vh;overflow:auto;margin:0}
+.ov .card{width:min(640px,100%);max-height:92vh;max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.ov{padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}body:has(.ov:not([hidden])){overflow:hidden}
 .ht{width:100%;border-collapse:collapse;font-size:14px}
 .ht td,.ht th{padding:4px;border-bottom:1px solid var(--line);text-align:left}
 .ht input,.ht select{min-height:38px;padding:6px;font-size:16px}
@@ -331,7 +332,7 @@ html.navc nav{background:color-mix(in srgb,var(--nav) 55%,transparent)}
 .jfab{top:calc(70px + env(safe-area-inset-top));background:var(--acc);border-color:var(--acc);color:#1a0d04;width:52px;height:52px;box-shadow:0 6px 18px #0007}
 .jfab:not([hidden])~#mMe{top:calc(132px + env(safe-area-inset-top))}
 .mfab[hidden]{display:none}
-.rfoot{left:0;right:0;bottom:0;border-radius:24px 24px 0 0;padding:12px 14px calc(8px + env(safe-area-inset-bottom));max-height:62vh;overflow:auto;gap:8px}
+.rfoot{left:0;right:0;bottom:0;border-radius:24px 24px 0 0;padding:12px 14px calc(8px + env(safe-area-inset-bottom));max-height:62vh;max-height:62dvh;overflow:auto;overscroll-behavior:contain;gap:8px}
 .rhole{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.rh{font:600 16px var(--fb);color:#d6e4da}.rh b{font:700 30px var(--fh);color:#fff;margin-left:4px}
 .rft{color:#d6e4da}.rft b{font:700 30px var(--fh);color:#fff}
 .rpar{border:1.5px solid #ffb27f;color:#ffb27f;border-radius:99px;padding:2px 10px;font-weight:700;align-self:center}
@@ -1360,7 +1361,7 @@ $('addCourse').onclick=()=>courseForm();
 function holeRows(holes){return holes.map((h,i)=>`<tr><td>${i+1}</td><td><input data-k="par" data-i="${i}" type="number" value="${esc(h.par??'')}" style="width:56px"></td><td><input data-k="dist" data-i="${i}" type="number" value="${esc(h.dist??'')}" style="width:76px"></td><td><select data-k="bear" data-i="${i}"><option value="">—</option>${DIRS.map(d=>`<option ${d===h.bear?'selected':''}>${d}</option>`).join('')}</select></td><td><select data-k="elev" data-i="${i}">${['','Flat','Uphill','Downhill','Steep downhill'].map(e=>`<option value="${e}" ${e===(h.elev||'')?'selected':''}>${e||'—'}</option>`).join('')}</select></td><td><input data-k="notes" data-i="${i}" value="${esc(h.notes||'')}" style="min-width:140px"></td></tr>`).join('')}
 /* ---------- Add a previous round (Edgar, Dec 24): saved under the date it was played, hole by hole, no live/time/steps data ---------- */
 function pastRound(){const C=[...S.courses].sort((a,b)=>(a.name||'').localeCompare(b.name||''));const today=new Date();const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-let pars=[],sc=[];
+let pars=[],sc=[];const PM=typeof startPastMap==='function'&&!S.round.active;
 openOv(`<div class="row" style="justify-content:space-between"><h2>Add a previous round</h2><button class="b s" id="prX">Cancel</button></div>
 <p class="mute" style="margin:4px 0 8px">For a round you already played. It's saved under the day you played it.</p>
 <div class="f"><label>Course<select id="prC">${C.map(c=>`<option value="${esc(c.id)}">${esc(c.name||'Unnamed course')}${c.layout?' · '+esc(c.layout):''}</option>`).join('')}<option value="+">＋ New course…</option></select></label>
@@ -1369,10 +1370,10 @@ openOv(`<div class="row" style="justify-content:space-between"><h2>Add a previou
 <label>Layout (optional)<input id="prL"></label></div>
 <div id="prGrid"></div>
 <p class="mute" id="prTot" style="margin:6px 2px"></p>
-<button class="b" id="prGo" style="width:100%;margin-top:6px">Save round</button><button class="b s" id="prMap" style="width:100%;margin-top:8px" hidden>🗺️ Enter it on the map instead</button><p class="mute" id="prMapN" style="margin:6px 2px;font-size:13px" hidden></p>`);
+<button class="b" id="prGo" style="width:100%;margin-top:6px">Save round</button><button class="b" id="prMap" style="width:100%;margin-top:8px" hidden>Start entering scores</button><p class="mute" id="prMapN" style="margin:6px 2px;font-size:13px" hidden></p>`);
 const grid=()=>{const v=$('prC').value,c=S.courses.find(x=>x.id===v);$('prNew').hidden=v!=='+';const n=c?c.holes.length:+$('prH').value;
 pars=Array.from({length:n},(_,i)=>pars[i]??(c?+c.holes[i]?.par||3:3));pars.length=n;sc=Array.from({length:n},(_,i)=>sc[i]||0);if(!$('prL').dataset.t)$('prL').value=c?.layout||'';
-{const mp=typeof startPastMap==='function'&&c&&c.holes.some(h=>h.tee&&h.basket);$('prMap').hidden=!mp||!!S.round.active;$('prMapN').hidden=!mp||!S.round.active;$('prMapN').textContent='Finish or end your current round to enter this one on the map.'}
+{const ph=typeof startPastMap==='function';$('prMap').hidden=!PM;$('prGo').hidden=PM;$('prGrid').hidden=PM;$('prTot').hidden=PM;$('prMapN').hidden=!(ph&&S.round.active);$('prMapN').textContent='You have a round in progress, so this one uses the score list. End your current round to enter it on the round screen.'}
 $('prGrid').innerHTML=`<div class="prg"><b>Hole</b><b>Par</b><b>Score</b>${pars.map((p,i)=>`<span>${i+1}</span><input type="number" inputmode="numeric" min="1" max="9" data-p="${i}" value="${p}"><input type="number" inputmode="numeric" min="1" max="20" data-s="${i}" value="${sc[i]||''}" placeholder="–">`).join('')}</div>`;tot()};
 const tot=()=>{const k=sc.filter(Boolean).length,t=sc.reduce((a,b)=>a+(b||0),0),vp=sc.reduce((a,b,i)=>a+(b?b-pars[i]:0),0);$('prTot').textContent=k?`${t} (${sgn(vp)}) through ${k} of ${pars.length} holes${k<9?' · 9 or more holes needed for a rating':''}`:'Enter your score for each hole you played.'};
 $('prGrid').oninput=e=>{const t=e.target;if(t.dataset.p!=null)pars[+t.dataset.p]=+t.value||3;if(t.dataset.s!=null)sc[+t.dataset.s]=Math.max(0,Math.min(20,+t.value||0));tot()};
@@ -1380,7 +1381,10 @@ $('prC').onchange=()=>{pars=[];sc=[];$('prL').dataset.t='';grid()};$('prH').onch
 if(!C.length)$('prC').value='+';grid();$('prX').onclick=closeOv;
 $('prMap').onclick=()=>{const dv=$('prD').value;if(!dv){toast('Pick the date you played');$('prD').focus();return}
 const [y,m,d]=dv.split('-').map(Number),when=new Date(y,m-1,d,12).getTime();if(when>Date.now()){toast('That date is in the future');return}
-const c=S.courses.find(x=>x.id===$('prC').value);if(!c||S.round.active)return;const st={};sc.forEach((v,i)=>{if(v)st[c.id+':'+(i+1)]=v});
+if(S.round.active)return;let c=S.courses.find(x=>x.id===$('prC').value);
+if(!c){const nm=$('prN').value.trim();if(!nm){toast('Name the course');$('prN').focus();return}
+c={id:uid(),name:nm,city:$('prCity').value.trim(),layout:$('prL').value.trim(),holes:pars.map(p=>({par:p})),src:'past round'};S.courses=[c,...S.courses];put('course-'+c.id,{kind:'course',...c})}
+const st={};sc.forEach((v,i)=>{if(v)st[c.id+':'+(i+1)]=v});
 closeOv();startPastMap(c.id,when,$('prL').value.trim(),st)};
 $('prGo').onclick=()=>{const dv=$('prD').value;if(!dv){toast('Pick the date you played');$('prD').focus();return}
 const [y,m,d]=dv.split('-').map(Number),when=new Date(y,m-1,d,12).getTime();if(when>Date.now()){toast('That date is in the future');return}
