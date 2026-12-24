@@ -355,7 +355,7 @@ input.sw:checked{background:var(--acc)}input.sw:checked::before{transform:transl
 .rfoot{left:0;right:0;bottom:0;border-radius:24px 24px 0 0;padding:12px 14px calc(8px + env(safe-area-inset-bottom));max-height:62vh;max-height:62dvh;overflow:auto;overscroll-behavior:contain;gap:8px}
 .rhole{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.rh{font:600 16px var(--fb);color:#d6e4da}.rh b{font:700 30px var(--fh);color:#fff;margin-left:4px}
 .rft{color:#d6e4da}.rft b{font:700 30px var(--fh);color:#fff}
-.rpar{border:1.5px solid #ffb27f;color:#ffb27f;border-radius:99px;padding:2px 10px;font-weight:700;align-self:center}
+.rpar{font:inherit;background:none;cursor:pointer;min-height:36px;border:1.5px solid #ffb27f;color:#ffb27f;border-radius:99px;padding:2px 10px;font-weight:700;align-self:center}
 .rtools{margin-left:auto;display:flex;gap:6px;align-self:center}
 .rnote{background:rgb(255 59 48/.18);border:1px solid rgb(255 59 48/.45);border-radius:12px;padding:8px 10px;font-size:14px}.rnote[hidden]{display:none}
 .rdist{font-size:15px;color:#fff;font-weight:600;text-align:center}
@@ -806,13 +806,13 @@ nav button,.ptog button{position:relative}.ptog.three{grid-template-columns:repe
 <div class="big2" id="sHead">Mark the tee pad</div>
 <div class="mmsg" id="sMsg">Stand on the tee pad and tap Use my spot. Or tap Place on map, then tap the tee in the satellite photo.</div>
 <div class="row"><button class="b pp" id="sGps">Use my spot</button><button class="b" id="sTap" aria-pressed="false">Place on map</button></div>
-<div class="row"><button class="b lite" id="sBack" hidden>Back</button><button class="b lite" id="sSkip" hidden>Keep the old one</button></div>
+<div class="row"><button class="b lite" id="sBack" hidden>Back</button><button class="b lite" id="sSkip" hidden>Keep the old one</button><button class="b" data-parb>Set par</button></div>
 </div>
 
 <div class="mfoot" id="mFootNav" hidden>
 <svg id="arrow" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="rgb(255 255 255/.12)" stroke="rgb(255 255 255/.5)" stroke-width="2"/><path d="M50 8L72 62L50 52L28 62Z" fill="#ff6b1a"/></svg>
 <div><div class="big" id="mDist">— ft</div><div class="mmsg" id="mMsg"></div>
-<div class="row"><button class="b pp" id="mScore">Score</button><button class="b" id="mHead" aria-pressed="false">Follow me</button><button class="b" id="mDraw">Draw OB &amp; bends</button><button class="b lite" id="mRemark">Re-mark tee &amp; basket</button></div></div>
+<div class="row"><button class="b pp" id="mScore">Score</button><button class="b" id="mHead" aria-pressed="false">Follow me</button><button class="b" data-parb>Set par</button><button class="b" id="mDraw">Draw OB &amp; bends</button><button class="b lite" id="mRemark">Re-mark tee &amp; basket</button></div></div>
 </div>
 
 <div class="mfoot alt" id="mFootDraw" hidden>
@@ -823,7 +823,7 @@ nav button,.ptog button{position:relative}.ptog.three{grid-template-columns:repe
 </div>
 
 <div class="mfoot alt rfoot" id="mFootRound" hidden>
-<div class="rhole"><span class="rh">Hole <b id="rNum">1</b></span><span class="rft"><b id="rFt">—</b> ft</span><span class="rpar" id="rPar">Par —</span><button class="rwx" id="rWx" hidden aria-label="Live weather, tap to refresh"></button><span class="rtools"><button class="b s" id="rFollow" aria-pressed="false">Follow</button></span></div>
+<div class="rhole"><span class="rh">Hole <b id="rNum">1</b></span><span class="rft"><b id="rFt">—</b> ft</span><button class="rpar" id="rPar">Set par</button><button class="rwx" id="rWx" hidden aria-label="Live weather, tap to refresh"></button><span class="rtools"><button class="b s" id="rFollow" aria-pressed="false">Follow</button></span></div>
 <div class="rnote" id="rNote" hidden></div>
 <div class="rdist" id="rDist"></div>
 <button class="b s rmapit" id="rMapIt" hidden>📍 This hole isn't mapped yet · Map it now</button>
@@ -1939,7 +1939,7 @@ $('mBack').hidden=!(inR&&p!=='round');if(inR&&p!=='round')$('mMin').hidden=true;
 if(inR){$('mCourse').hidden=true;$('mPrev').hidden=$('mNext').hidden=p==='round';if(p==='round'){$('mTitle').textContent=c.name;$('mSub').textContent=c.layout||c.city||''}}
 if(p==='round')drawRound();
 if(p==='setup')drawSetup();sizeWrap();featKey='';fitView();drawMap();requestAnimationFrame(()=>{sizeWrap();fitView();drawMap()});setTimeout(()=>{sizeWrap();fitView()},400)}
-function drawSetup(){const h=curHole(),isTee=step==='tee';
+function drawSetup(){drawPar();const h=curHole(),isTee=step==='tee';
 $('sStep').textContent=`Step ${isTee?1:2} of 2`;$('sHead').textContent=isTee?'Mark the tee pad':'Mark the basket';
 $('sMsg').textContent=tapPlace?`Now tap the ${isTee?'tee pad':'basket'} on the satellite photo. Pinch to zoom in close first.`:isTee?'Stand on the tee pad and tap Use my spot. Or tap Place on map and tap the tee in the satellite photo.':'Walk to the basket and tap Use my spot. Or tap Place on map and tap the basket in the photo.';
 $('sGps').textContent='Use my spot';$('sBack').hidden=isTee;$('sSkip').hidden=!(isTee?h.tee:h.basket)}
@@ -2012,8 +2012,8 @@ const showMe=me;keep('acc',showMe&&[me.lat,me.lon],p=>Lf.circle(p,{radius:me.acc
 keep('me',showMe&&[me.lat,me.lon],p=>Lf.marker(p,{icon:pin(meSvg(),64),interactive:false,zIndexOffset:1000}));const el=lay.me?.getElement();if(el)el.innerHTML=meSvg();
 const toB=mode==='hole'&&(panel==='hole'||panel==='round')&&me&&h.basket&&distFt(me,h.basket)<1500;if(toB){const L=[[me.lat,me.lon],ll(h.basket)];if(lay.m2b)lay.m2b.setLatLngs(L);else lay.m2b=Lf.polyline(L,{color:'#ff6b1a',weight:3,opacity:.9,interactive:false}).addTo(map)}else{lay.m2b?.remove();delete lay.m2b}
 $('mapwrap').style.transform=rotDeg()?`rotate(${-rotDeg()}deg)`:'';$('mapwrap').style.setProperty('--rot',rotDeg()+'deg');syncDrag();drawFinder()}
-function drawFinder(){if(panel==='round'){drawRoundDist();return}if(panel!=='hole')return;const h=curHole(),c=course(),t=h.basket,par=c?.holes[S.round.hole-1]?.par;let msg='';
-$('mDist').innerHTML=`${h.dist||'—'} ft${par?` <small style="font-size:20px;opacity:.8">Par ${par}</small>`:''}`;
+function drawFinder(){if(panel==='round'){drawRoundDist();return}if(panel!=='hole')return;drawPar();const h=curHole(),c=course(),t=h.basket,par=c?.holes[S.round.hole-1]?.par;let msg='';
+$('mDist').innerHTML=`${h.dist||'—'} ft`;
 if(!me)msg='Tee to basket. Finding you…';else{const d=Math.round(distFt(me,t)),b=brg(me,t),rel=b-(heading??rotDeg()),n=((rel%360)+540)%360-180;$('arrow').style.transform=`rotate(${rel}deg)`;
 msg=`You're ${d} ft from the basket. `+(heading==null?'':Math.abs(n)<12?'It is straight ahead.':`It is ${Math.round(Math.abs(n))}° to your ${n>0?'right':'left'}.`)+` GPS ±${ft(me.acc)} ft.`}
 $('mMsg').textContent=msg}
@@ -2065,7 +2065,7 @@ el.innerHTML=`${w.temp!==''&&w.temp!=null?`<b>${w.temp}°</b>`:''}${s?`${arr}<sp
 const wi=windInfo();el.title=wi.text;el.setAttribute('aria-label',`${w.temp}°F, ${wi.text}. Tap to refresh.`)}
 function drawRound(){checkTurn();drawTrk();drawRWx();$('rAsk').textContent='💬 '+caddyName();const c=course(),h=curHole(),i=S.round.hole,par=parOf(i),mapped=h.tee&&h.basket;
 {const n=c?c.holes.length:0;let k=0;const sp=scorers()[0]?.id||'me';for(let x=1;x<=n;x++)if(getSc(sp,x))k++;$('rSave').hidden=!(n&&k===n)}
-$('rNum').textContent=i;$('rFt').textContent=h.dist||'—';$('rPar').textContent='Par '+(par||'—');
+$('rNum').textContent=i;$('rFt').textContent=h.dist||'—';drawPar();
 const OB=h.ob||[],lbs=[...new Set(OB.map(o=>o.label).filter(Boolean))],ob=OB.filter(o=>!o.label).length,M=h.mandos||[],notes=[h.notes,lbs.length?'OB: '+lbs.join(', '):'',ob?`${ob}${lbs.length?' more':''} OB ${ob>1?'zones':'zone'} drawn`:'',M.length?(M.length>1?M.map((m,j)=>`Mando ${j+1}: pass ${mSide(m)}`).join(' · '):`Mando: pass ${mSide(M[0])}`):''].filter(Boolean).join(' · ');$('rNote').hidden=!notes;$('rNote').textContent=notes?'⚠ '+notes:'';
 $('rFollow').hidden=!mapped;$('rFollow').setAttribute('aria-pressed',headUp);
 const OFF=S.round.off||[];let RP=players().filter(p=>!OFF.includes(p.id));if(S.round.opt?.tee){const nh=course()?.holes.length||18,st=S.round.start||1,prev=[];for(let x=i,g=0;g<nh;g++){if(x===st)break;x=x>1?x-1:nh;prev.push(x)}RP=RP.map((p,k)=>({p,k})).sort((a,b)=>{for(const x of prev){const A=getSc(a.p.id,x),B=getSc(b.p.id,x);if(A&&B&&A!==B)return A-B}return a.k-b.k}).map(o=>o.p)}
@@ -2080,6 +2080,12 @@ let t=`Tee to basket ${h.dist} ft`;if(me&&distFt(me,h.basket)<1500){t+=` · You 
 $('rRows').addEventListener('click',e=>{const b=e.target.closest('button[data-sc]');if(!b)return;const pid=b.dataset.sc,cur=getSc(pid),d=+b.dataset.d,par=parOf(S.round.hole);
 stepSc(pid,d);drawRound();if(pid==='me')drawStrokes()});
 $('rTabs').addEventListener('click',e=>{const v=e.target.closest('[data-rv]');if(v){roundReview(v.dataset.rv==='final');return}const b=e.target.closest('[data-h]');if(!b)return;const to=+b.dataset.h,from=S.round.hole;if(to===from)return;if(to===from+1)holeQuip(getSc('me',from),parOf(from));goHole(to)});
+// Tap the par badge to fix a hole's par mid-round (Edgar, Dec 24). It is saved on the course, and scores stay as they are.
+function drawPar(){const par=parOf(S.round.hole);document.querySelectorAll('#rPar,[data-parb]').forEach(b=>{b.textContent=par?`Par ${par} ✎`:'Set par';b.setAttribute('aria-label',par?`Par ${par}, tap to change`:'Set par')})}
+function pickPar(){const i=S.round.hole,cur=parOf(i);openOv(`<h2>Par for hole ${i}</h2><p class="mute">Saved on this course. Your scores don't change, only how they count against par.</p>
+<div class="row" id="pkP" style="gap:8px;flex-wrap:nowrap">${[2,3,4,5,6].map(p=>`<button class="b${p===cur?' p':''}" data-pk="${p}" aria-pressed="${p===cur}" style="flex:1;font-size:20px;min-height:52px;padding:0">${p}</button>`).join('')}</div><div class="row" style="margin-top:12px"><button class="b" id="pkX">Cancel</button></div>`);
+$('pkX').onclick=closeOv;$('pkP').onclick=e=>{const b=e.target.closest('[data-pk]');if(!b)return;setHoleField('par',+b.dataset.pk);saveRound();closeOv();if(course())drawRound();drawPar();drawFinder();toast(`Hole ${i} is now par ${b.dataset.pk}`)}}
+document.querySelectorAll('#rPar,[data-parb]').forEach(b=>b.onclick=pickPar);
 $('rAddB').onclick=()=>{$('rAddB').hidden=true;$('rName').hidden=$('rAddGo').hidden=false;$('rName').focus()};
 const addMate=()=>{const v=$('rName').value.trim();if(v){S.round.players=[...(S.round.players||[]),{id:uid(),name:v}];saveRound()}$('rName').value='';$('rName').hidden=$('rAddGo').hidden=true;$('rAddB').hidden=false;drawRound()};
 $('rAddGo').onclick=addMate;$('rName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addMate()}});
