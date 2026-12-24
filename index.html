@@ -109,6 +109,7 @@ button:disabled{opacity:.55;cursor:default}
 .scgrid td.cur{background:color-mix(in srgb,var(--acc) 18%,transparent);font-weight:700}
 .scgrid .b2{color:#1f8a4c;font-weight:700}.scgrid .bo{color:#c2410c}
 .ov[hidden]{display:none}
+.prg{display:grid;grid-template-columns:3em 1fr 1fr;gap:6px 8px;align-items:center;margin-top:10px}.prg b{font-size:13px;color:var(--mute)}.prg span{font-weight:700;text-align:center}.prg input{width:100%;box-sizing:border-box;text-align:center}
 .fbl{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}#ovc textarea,#fbC{width:100%;box-sizing:border-box}#fbTy,#fbIm{display:flex;flex-wrap:wrap}#fbTy button,#fbIm button{flex:1 1 auto}
 #hGame{grid-template-columns:repeat(2,1fr)}.rtg{font-weight:800;font-size:20px;color:var(--ink)}.rtgb{border:1px solid var(--tag);color:var(--tag);border-radius:99px;padding:2px 10px;font-weight:700;font-size:14px;white-space:nowrap}
 .stabrow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}.stabrow output{min-width:40px;text-align:center;font-weight:700;font-size:18px}
@@ -527,6 +528,7 @@ nav button,.ptog button{position:relative}.ptog.three{grid-template-columns:repe
 <div id="pt-rounds" hidden>
 <div class="ptog sm" id="rnYr"><button data-y="all" aria-selected="true">All-time</button><button data-y="y" aria-selected="false" id="rnYrB">This year</button></div>
 <div class="pseg two" id="rnBy"><button data-b="date" aria-pressed="true">Date</button><button data-b="course" aria-pressed="false">Courses</button></div>
+<button class="b s" id="rnAdd" style="width:100%;margin:4px 0 10px">＋ Add a previous round</button>
 <div id="plays"></div>
 </div>
 <div id="pt-throw" hidden>
@@ -787,7 +789,8 @@ S.plays=[rec,...S.plays.filter(x=>x.id!==rec.id)];put('play-'+rec.id,{kind:'play
 const plTot=(pl,pars)=>{let t=0,vp=0,k=0;pl.scores.forEach((x,i)=>{if(x){t+=x;k++;if(pars[i])vp+=x-pars[i]}});return{t,vp,k}};
 const plDate=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
 let rnY='all',rnB='date';
-function renderPlays(){if(!FV){renderStats();renderHome()}const el=$('plays');if(!el)return;const yr=new Date().getFullYear();$('rnYrB').textContent=yr;
+document.addEventListener('click',e=>{if(e.target.closest('#rnAdd'))pastRound()});
+function renderPlays(){if(!FV){renderStats();renderHome()}{const ab=$('rnAdd');if(ab)ab.hidden=typeof FV!=='undefined'&&!!FV}const el=$('plays');if(!el)return;const yr=new Date().getFullYear();$('rnYrB').textContent=yr;
 const all=[...S.plays].sort((a,b)=>a.started-b.started);const meOf=r=>r.players.find(x=>x.me)||r.players[0];
 const notes={};const bestC={},cntC={};all.forEach((r,k)=>{const T=plTot(meOf(r),r.pars),full=T.k===r.pars.length;cntC[r.courseId]=(cntC[r.courseId]||0)+1;
 const n=k+1;let t='';if([5,10,25,50,100,150,200,250,500].includes(n))t=`🏅 That was your ${n}th round with DG Caddy!`;
@@ -800,7 +803,7 @@ document.querySelectorAll('#rnYr [data-y]').forEach(b=>b.setAttribute('aria-sele
 if(!L.length){el.innerHTML='<p class="mute" style="margin:14px 2px">No rounds yet. Pick a course and tap Play.</p>';return}
 const card=r=>{const live=S.round.rid===r.id&&!r.done,dt=new Date(r.started);
 return`<button class="rcard2" data-pl="${esc(r.id)}"><div class="rc2h"><strong>${esc(r.course)}</strong>${live?'<span class="livep">Live</span>':(()=>{const v=roundRating(r);return v!=null?`<span class="rtgb">✦ ${rtx(v)}</span>`:''})()}</div>
-<div class="mute rc2m">${r.layout?`<span>▪ ${esc(r.layout)}</span>`:''}<span>🕒 ${dt.toLocaleDateString(undefined,{month:'short',day:'numeric'})} at ${dt.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}</span>${r.city?`<span>📍 ${esc(r.city)}</span>`:''}</div>
+<div class="mute rc2m">${r.layout?`<span>▪ ${esc(r.layout)}</span>`:''}<span>🕒 ${r.past||r.updated===r.started?dt.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):`${dt.toLocaleDateString(undefined,{month:'short',day:'numeric'})} at ${dt.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}`}</span>${r.city?`<span>📍 ${esc(r.city)}</span>`:''}</div>
 <div class="rc2p">${r.players.map(pl=>{const T=plTot(pl,r.pars);return`<span class="rc2pl"><span class="fav">${esc(pl.name.slice(0,1).toUpperCase())}</span><span><b>${esc(pl.name)}</b><br><span class="mute">${T.k?`${vpTxt(T.vp)} (${T.t})`:'–'}</span></span></span>`}).join('')}</div>
 ${notes[r.id]?`<div class="rc2n">${esc(notes[r.id])}</div>`:''}</button>`};
 if(rnB==='course'){const G={};L.forEach(r=>{(G[r.course]=G[r.course]||[]).push(r)});el.innerHTML=Object.entries(G).sort((a,b)=>b[1].length-a[1].length).map(([c,rs])=>`<h3 class="rgh">${esc(c)} <span class="mute">· ${rs.length} round${rs.length>1?'s':''}</span></h3>${rs.map(card).join('')}`).join('')}
@@ -1257,12 +1260,12 @@ document.querySelectorAll('#pgSeg [data-f]').forEach(b=>b.setAttribute('aria-pre
 if(!R.length){$('pgStats').innerHTML='<p class="mute">No rounds in this range yet.</p>';return}
 const F=R.filter(x=>x.full),avg=a=>a.length?sgn(Math.round(a.reduce((s,x)=>s+x.T.vp,0)/a.length*100)/100):'–';
 const best=(F.length?F:R).slice().sort((a,b)=>a.T.vp-b.T.vp)[0];
-let mins=0,walk=0,bd=0,pa=0,bo=0,db=0,aces=0;R.forEach(x=>{const t=(x.r.updated||x.r.started)-x.r.started;if(t>0)mins+=Math.min(t,6*36e5)/6e4;walk+=x.r.walk||0;
+let mins=0,walk=0,bd=0,pa=0,bo=0,db=0,aces=0;R.forEach(x=>{const t=x.r.past?0:(x.r.updated||x.r.started)-x.r.started;if(t>0)mins+=Math.min(t,6*36e5)/6e4;walk+=x.r.walk||0;
 x.me.scores.forEach((v,i)=>{if(!v)return;if(v===1)aces++;const p=x.r.pars[i];if(!p)return;const d=v-p;if(d<0)bd++;else if(d===0)pa++;else if(d===1)bo++;else db++})});
 const n=bd+pa+bo+db,mx=Math.max(1,bd,pa,bo,db),bar=(l,v,c)=>`<div class="pbar"><span>${l}</span><div><i style="width:${v/mx*100}%;background:${c}"></i><b>${v}</b></div></div>`;
 $('pgStats').innerHTML=`<h3 style="margin:14px 2px 8px">My rounds</h3><div class="card" style="padding:0"><div class="pgtwo"><div class="pit"><b>${F.length}</b><span>Full rounds<br>(${avg(F)} avg.)</span></div><div class="pit"><b>${R.length}</b><span>Total rounds<br>(${avg(R)} avg.)</span></div></div>
 <button class="pgrow pgbest" data-pl="${esc(best.r.id)}"><b>${sgn(best.T.vp)} Best</b><span><strong>${esc(best.r.course)}</strong><br><span class="mute">${plDate(best.r.started)}</span></span><span class="chev">›</span></button></div>
-<h3 style="margin:14px 2px 8px">My activity</h3><div class="card" style="padding:0"><div class="pgrow" style="border:0;padding:14px;border-radius:14px"><span>🕒 Time played</span><b style="margin-left:auto;font-size:22px">${mins>=60?r1(mins/60)+' hrs':Math.round(mins)+' min'}</b></div>
+<h3 style="margin:14px 2px 8px">My activity</h3><div class="card" style="padding:0"><div class="pgrow" style="border:0;padding:14px;border-radius:14px"><span>🕒 Time played</span><b style="margin-left:auto;font-size:22px">${!mins?'–':mins>=60?r1(mins/60)+' hrs':Math.round(mins)+' min'}</b></div>
 <div class="pgtwo" style="border-top:1px solid var(--line)"><div class="pit"><b>👟 ${Math.round(walk/2.5).toLocaleString()}</b><span>Steps (est.)</span></div><div class="pit"><b>📏 ${walk>=5280?r1(walk/5280)+' mi':Math.round(walk)+' ft'}</b><span>Distance walked</span></div></div></div>
 <h3 style="margin:14px 2px 2px">Par performance</h3><p class="mute" style="margin:0 2px 8px">${pct(bd,n)} birdie or better</p><div class="card">${bar('Birdie+',bd,'#2f6fd6')}${bar('Par',pa,'#5b6b62')}${bar('Bogey',bo,'#e0a380')}${bar('2+ Bogey',db,'#c2410c')}</div>
 <div class="card aces"><b>${aces} ace${aces===1?'':'s'}</b><span>${aces?'Nice!':'Your first one is coming.'}</span></div>
@@ -1346,6 +1349,34 @@ $('courses').addEventListener('click',e=>{const fv=e.target.closest('[data-fav]'
 if(p)playCourse(p);if(ed)courseForm(S.courses.find(c=>c.id===ed))});
 $('addCourse').onclick=()=>courseForm();
 function holeRows(holes){return holes.map((h,i)=>`<tr><td>${i+1}</td><td><input data-k="par" data-i="${i}" type="number" value="${esc(h.par??'')}" style="width:56px"></td><td><input data-k="dist" data-i="${i}" type="number" value="${esc(h.dist??'')}" style="width:76px"></td><td><select data-k="bear" data-i="${i}"><option value="">—</option>${DIRS.map(d=>`<option ${d===h.bear?'selected':''}>${d}</option>`).join('')}</select></td><td><select data-k="elev" data-i="${i}">${['','Flat','Uphill','Downhill','Steep downhill'].map(e=>`<option value="${e}" ${e===(h.elev||'')?'selected':''}>${e||'—'}</option>`).join('')}</select></td><td><input data-k="notes" data-i="${i}" value="${esc(h.notes||'')}" style="min-width:140px"></td></tr>`).join('')}
+/* ---------- Add a previous round (Edgar, Dec 24): saved under the date it was played, hole by hole, no live/time/steps data ---------- */
+function pastRound(){const C=[...S.courses].sort((a,b)=>(a.name||'').localeCompare(b.name||''));const today=new Date();const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+let pars=[],sc=[];
+openOv(`<div class="row" style="justify-content:space-between"><h2>Add a previous round</h2><button class="b s" id="prX">Cancel</button></div>
+<p class="mute" style="margin:4px 0 8px">For a round you already played. It's saved under the day you played it.</p>
+<div class="f"><label>Course<select id="prC">${C.map(c=>`<option value="${esc(c.id)}">${esc(c.name||'Unnamed course')}${c.layout?' · '+esc(c.layout):''}</option>`).join('')}<option value="+">＋ New course…</option></select></label>
+<div id="prNew" class="f" style="grid-column:1/-1;margin:0" hidden><label>Course name<input id="prN" placeholder="e.g. Harmony Hill"></label><label>City, state (optional)<input id="prCity"></label><label>Holes<select id="prH"><option>9</option><option selected>18</option><option>21</option><option>24</option><option>27</option></select></label></div>
+<label>Date played<input type="date" id="prD" max="${ymd(today)}"></label>
+<label>Layout (optional)<input id="prL"></label></div>
+<div id="prGrid"></div>
+<p class="mute" id="prTot" style="margin:6px 2px"></p>
+<button class="b" id="prGo" style="width:100%;margin-top:6px">Save round</button>`);
+const grid=()=>{const v=$('prC').value,c=S.courses.find(x=>x.id===v);$('prNew').hidden=v!=='+';const n=c?c.holes.length:+$('prH').value;
+pars=Array.from({length:n},(_,i)=>pars[i]??(c?+c.holes[i]?.par||3:3));pars.length=n;sc=Array.from({length:n},(_,i)=>sc[i]||0);if(!$('prL').dataset.t)$('prL').value=c?.layout||'';
+$('prGrid').innerHTML=`<div class="prg"><b>Hole</b><b>Par</b><b>Score</b>${pars.map((p,i)=>`<span>${i+1}</span><input type="number" inputmode="numeric" min="1" max="9" data-p="${i}" value="${p}"><input type="number" inputmode="numeric" min="1" max="20" data-s="${i}" value="${sc[i]||''}" placeholder="–">`).join('')}</div>`;tot()};
+const tot=()=>{const k=sc.filter(Boolean).length,t=sc.reduce((a,b)=>a+(b||0),0),vp=sc.reduce((a,b,i)=>a+(b?b-pars[i]:0),0);$('prTot').textContent=k?`${t} (${sgn(vp)}) through ${k} of ${pars.length} holes${k<9?' · 9 or more holes needed for a rating':''}`:'Enter your score for each hole you played.'};
+$('prGrid').oninput=e=>{const t=e.target;if(t.dataset.p!=null)pars[+t.dataset.p]=+t.value||3;if(t.dataset.s!=null)sc[+t.dataset.s]=Math.max(0,Math.min(20,+t.value||0));tot()};
+$('prC').onchange=()=>{pars=[];sc=[];$('prL').dataset.t='';grid()};$('prH').onchange=grid;$('prL').oninput=()=>$('prL').dataset.t='1';
+if(!C.length)$('prC').value='+';grid();$('prX').onclick=closeOv;
+$('prGo').onclick=()=>{const dv=$('prD').value;if(!dv){toast('Pick the date you played');$('prD').focus();return}
+const [y,m,d]=dv.split('-').map(Number),when=new Date(y,m-1,d,12).getTime();if(when>Date.now()){toast('That date is in the future');return}
+if(!sc.some(Boolean)){toast('Enter at least one hole score');return}
+let c=S.courses.find(x=>x.id===$('prC').value);
+if(!c){const nm=$('prN').value.trim();if(!nm){toast('Name the course');$('prN').focus();return}
+c={id:uid(),name:nm,city:$('prCity').value.trim(),layout:$('prL').value.trim(),holes:pars.map(p=>({par:p})),src:'past round'};S.courses=[c,...S.courses];put('course-'+c.id,{kind:'course',...c})}
+const rec={id:uid(),courseId:c.id,course:c.name,layout:$('prL').value.trim(),city:c.city||'',started:when,updated:when,done:true,past:true,pars:[...pars],
+players:[{name:S.profile.name||'You',me:true,scores:sc.map(v=>v||0)}],st:pars.map(()=>null),shots:pars.map(()=>null),tees:c.holes.map(h=>h.tee||null),dists:c.holes.map(h=>+h.dist||0),diff:c.diff||'',walk:0};
+S.plays=[rec,...S.plays];put('play-'+rec.id,{kind:'play',...rec});closeOv();renderPlays();toast(`Round from ${plDate(when)} added`)}}
 function courseForm(c){const n=!c;c=c?JSON.parse(JSON.stringify(c)):{id:uid(),name:'',city:'',layout:'',holes:Array.from({length:18},()=>({})),src:''};
 openOv(`<h2>${n?'Add a course':'Edit course'}</h2>
 <div class="f" style="margin-top:10px"><label>Course name<input id="cName" value="${esc(c.name)}"></label><label>City, state<input id="cCity" value="${esc(c.city)}"></label><label>Layout<input id="cLay" value="${esc(c.layout)}" placeholder="e.g. Blue tees"></label><label>Holes<input id="cN" type="number" value="${c.holes.length}"></label><label>Your rating<select id="cRate">${['','1','2','3','4','5'].map(v=>`<option value="${v}" ${String(c.rate||'')===v?'selected':''}>${v?'★'.repeat(+v):'Not rated'}</option>`).join('')}</select></label></div>
