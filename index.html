@@ -450,6 +450,8 @@ body.hidetot #rRows .tot{visibility:hidden}
 #rTap[aria-pressed=true]{background:var(--acc);color:#1a0d04;border-color:var(--acc)}.rtrk .b:disabled{opacity:.5}
 .rwho{display:flex;gap:6px;overflow-x:auto}.rwho[hidden]{display:none}.rwho button{flex:none;padding:6px 12px;border-radius:99px;border:1px solid rgb(255 255 255/.3);background:rgb(255 255 255/.08);color:#fff;font:600 13px inherit}.rwho button[aria-pressed=true]{background:#fff;color:#12372a}
 body.noTrk #rThrow,body.noTrk #rUndoT,body.noTrk #rLie,body.noTrk #rShots{display:none!important}
+
+#mapv .leaflet-control-attribution{display:none}#mCred{position:absolute;left:8px;top:calc(env(safe-area-inset-top,0px) + 56px);z-index:5;font-size:10px;line-height:1.3;padding:2px 6px;border-radius:6px;background:rgba(0,0,0,.45);color:#fff;pointer-events:none;max-width:70%}
 #ov{z-index:80}#toast{z-index:90}
 .acct{display:flex;gap:12px;align-items:center;justify-content:space-between}
 .acct p{margin:2px 0 0}
@@ -740,6 +742,7 @@ nav button,.ptog button{position:relative}.ptog.three{grid-template-columns:repe
 
 <div id="mapv" hidden role="dialog" aria-label="Hole map">
 <div id="mapwrap"><div id="map"></div></div>
+<div id="mCred" aria-label="Map credit"></div>
 <div class="mbar">
 <button class="b s" id="mClose">Close</button><button class="b s" id="mMin" hidden aria-label="Minimize round">⌄ Hide</button><button class="b s" id="mBack" hidden aria-label="Back to your round">‹ Round</button>
 <div class="mtitle"><button class="mnav" id="mPrev" aria-label="Previous hole">‹</button><div class="mtt"><h3 id="mTitle">Hole</h3><span id="mSub" hidden></span></div><button class="mnav" id="mNext" aria-label="Next hole">›</button></div>
@@ -764,7 +767,7 @@ nav button,.ptog button{position:relative}.ptog.three{grid-template-columns:repe
 <button role="menuitem" class="go" id="mRev">Review card<span>Check every score before you save</span></button>
 <button role="menuitem" class="go" id="mmCourse">All holes<span>Course map with every hole</span></button>
 <button role="menuitem" class="go" id="mmMap">Map this hole<span id="mmMapS">This hole is not mapped yet</span></button>
-<button role="menuitem" class="go" id="mmOff">Save map for offline<span id="mmOffS">Keep this course's satellite photos on your phone</span></button>
+
 <button role="menuitem" class="go" id="mFb">Send feedback<span>Something broken or confusing? Tell the developer</span></button>
 </div>
 <div class="mmfoot"><button role="menuitem" class="end save" id="mEnd">Save round<span>Review your card, then save</span></button><button role="menuitem" class="end" id="mDiscard">Discard round<span>Delete this round</span></button></div>
@@ -810,7 +813,7 @@ nav button,.ptog button{position:relative}.ptog.three{grid-template-columns:repe
 <div class="mfoot alt" id="mFootCourse" hidden>
 <div class="big2" id="cHead">Course map</div>
 <div class="mmsg" id="cMsg">Tap a hole number to open that hole.</div>
-<div class="row"><button class="b pp" id="cNextUn">Map the next hole</button><button class="b" id="cOff">Save for offline</button></div>
+<div class="row"><button class="b pp" id="cNextUn">Map the next hole</button></div>
 </div>
 </div>
 <div class="jsheet" id="jSheet" hidden role="dialog" aria-label="Jarvis">
@@ -1802,7 +1805,7 @@ function setMark(k,pt){const h=holeObj();h[k]={lat:+pt.lat.toFixed(7),lon:+pt.lo
 if(h.tee?.alt!=null&&h.basket?.alt!=null){const d=Math.round((h.basket.alt-h.tee.alt)*3.28084);h.elevFt=d;h.elev=d<=-25?'Steep downhill':d<=-8?'Downhill':d>=8?'Uphill':'Flat'}
 recalc(h);saveHole();renderCaddy();if(map&&!$('mapv').hidden){featKey='';drawMap()}
 if(h.tee&&h.basket)autoSaveTiles([h.tee,h.basket,...(h.path||[])])}
-function autoSaveTiles(P){if(offBusy){setTimeout(()=>autoSaveTiles(P),4000);return}saveOffline(P,true)}
+function autoSaveTiles(){}
 function recalc(h){if(!(h.tee&&h.basket))return;const P=[h.tee,...(h.path||[]),h.basket];let d=0;for(let i=1;i<P.length;i++)d+=distFt(P[i-1],P[i]);
 h.dist=Math.round(d);h.bearDeg=Math.round(brg(P[0],P[1]));h.bear=toDir(h.bearDeg)}
 function drawGpsInfo(){const h=curHole(),el=$('gpsInfo');if(!el)return;
@@ -1972,7 +1975,7 @@ const IMG=[['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/
 ['https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}','Imagery: USGS The National Map',16]];
 let imgLayer=null,imgIdx=0,imgOk=0,imgBad=0,imgTimer=0;
 function addImagery(i){imgIdx=i;imgOk=0;imgBad=0;imgLayer?.remove();const [u,a,nz]=IMG[i];
-imgLayer=Lf.tileLayer(u,{maxNativeZoom:nz,maxZoom:21,attribution:a,crossOrigin:false}).addTo(map);imgLayer.bringToBack();
+imgLayer=Lf.tileLayer(u,{maxNativeZoom:nz,maxZoom:21,attribution:a,crossOrigin:false}).addTo(map);$('mCred').textContent=a+' · Leaflet';imgLayer.bringToBack();
 imgLayer.on('tileload',()=>{imgOk++});imgLayer.on('tileerror',()=>{imgBad++;if(!imgOk&&imgBad>=4&&imgIdx<IMG.length-1)addImagery(imgIdx+1);else if(!imgOk&&imgBad>=4)toast('Satellite photos could not load. Check your signal.')});
 clearTimeout(imgTimer);imgTimer=setTimeout(()=>{if(!imgOk&&imgIdx<IMG.length-1&&!$('mapv').hidden)addImagery(imgIdx+1)},6000)}
 const locTried=new Set();
@@ -2077,7 +2080,7 @@ $('rWx').onclick=()=>{wxT=Date.now();toast('Updating weather…');liveWx(false).
 /* ⋯ round menu */
 function closeMenu(){$('mMenu').hidden=true;$('mMore').setAttribute('aria-expanded','false');const b=$('mEnd');b.dataset.sure='';b.firstChild.textContent='Save round';const x=$('mDiscard');x.dataset.sure='';x.firstChild.textContent='Discard round'}
 $('mMore').onclick=e=>{e.stopPropagation();if(!$('mMenu').hidden){closeMenu();return}const h=curHole(),m=h.tee&&h.basket;
-$('mmMap').firstChild.textContent=m?'Edit map':'Map this hole';const co=course();$('mmOffS').textContent=co?.offline?'Saved '+new Date(co.offline).toLocaleDateString()+'. Tap to refresh':"Keep this course's satellite photos on your phone";$('mmMapS').textContent=m?'Move the tee or basket, draw OB and bends':'This hole is not mapped yet';
+$('mmMap').firstChild.textContent=m?'Edit map':'Map this hole';$('mmMapS').textContent=m?'Move the tee or basket, draw OB and bends':'This hole is not mapped yet';
 fillRoundOpts();$('mmScP').hidden=true;$('mMenu').hidden=false;$('mMore').setAttribute('aria-expanded','true')};
 /* round settings */
 const RO=()=>S.round.opt||(S.round.opt={});
@@ -2102,19 +2105,8 @@ $('mmScore').onclick=e=>{e.stopPropagation();drawScoring();$('mmScP').hidden=fal
 $('mmScB').onclick=e=>{e.stopPropagation();$('mmScP').hidden=true;fillRoundOpts()};
 $('mmScL').onclick=e=>{e.stopPropagation();const b=e.target.closest('[data-off]');if(!b)return;const id=b.dataset.off,set=new Set(S.round.off||[]);b.dataset.v==='1'?set.add(id):set.delete(id);S.round.off=[...set];optChanged();drawScoring()};
 document.addEventListener('click',e=>{if(!$('mMenu').hidden&&!e.target.closest('#mMenu,#mMore'))closeMenu()});
-/* offline satellite photos for a course */
-let offBusy=false;
-async function saveOffline(only,silent){const c=course();if(!c||offBusy)return;const P=[];if(Array.isArray(only))only.forEach(p=>p&&P.push(p));else c.holes.forEach(h=>[h.tee,h.basket,...(h.path||[])].forEach(p=>p&&P.push(p)));
-if(!P.length){toast('Map at least one hole first, so the app knows where the course is');return}
-const pad=.0012,la=P.map(p=>p.lat),lo=P.map(p=>p.lon),N=Math.max(...la)+pad,Sx=Math.min(...la)-pad,E=Math.max(...lo)+pad,W=Math.min(...lo)-pad;
-const tx=(lon,z)=>Math.floor((lon+180)/360*2**z),ty=(lat,z)=>{const r=lat*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z)};
-const src=IMG[Math.min(imgIdx||0,1)][0],urls=[];for(let z=15;z<=19;z++)for(let x=tx(W,z);x<=tx(E,z);x++)for(let y=ty(N,z);y<=ty(Sx,z);y++)urls.push(src.replace('{z}',z).replace('{y}',y).replace('{x}',x));
-if(urls.length>2500){if(silent)return;toast('This course is too spread out to save in one go');return}
-offBusy=true;const cache=await caches.open('dgc-tiles');let done=0,bad=0;if(!silent)toast(`Saving ${urls.length} map pieces…`);
-const work=async()=>{while(urls.length){const u=urls.pop();try{if(!(await cache.match(u))){const r=await fetch(u,{mode:'no-cors'});await cache.put(u,r)}}catch(e){bad++}done++;if(!silent&&done%40===0)toast(`Saving map… ${done} saved`)}};
-await Promise.all(Array.from({length:6},work));offBusy=false;
-if(silent)return;c.offline=Date.now();saveCourse(c);toast(bad?`Saved most of the map (${bad} pieces failed). Try again with better signal.`:`${c.name} is saved for offline play.`)}
-$('mmOff').onclick=()=>{closeMenu();saveOffline()};$('cOff').onclick=saveOffline;
+/* Esri's terms don't allow keeping its satellite photos on the phone, so nothing is saved for offline. Clear copies older versions kept. */
+if(self.caches)caches.delete('dgc-tiles').catch(()=>{});
 $('mmCourse').onclick=()=>{closeMenu();openMapView('course')};
 $('mmMap').onclick=()=>{closeMenu();const h=curHole();if(h.tee&&h.basket)showPanel('hole');else{step=h.tee?'basket':'tee';remark=false;showPanel('setup')}};
 $('rFollow').onclick=()=>setHead(!headUp).then(()=>{$('rFollow').setAttribute('aria-pressed',headUp)});
