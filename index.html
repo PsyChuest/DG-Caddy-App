@@ -1081,14 +1081,14 @@ openOv(`<div class="row" style="justify-content:space-between"><h2>Send feedback
 <label class="fbl">What is it? (pick all that fit)</label><div class="pseg" id="fbTy">${['Bug','Confusing','Idea','I like this'].map(t=>`<button data-v="${t}" aria-pressed="${ty.has(t)}">${t}</button>`).join('')}</div>
 <label class="fbl" for="fbA">What happened, or what would you like?</label><textarea id="fbA" rows="3"></textarea>
 <label class="fbl" for="fbB">What were you trying to do? What did you expect?</label><textarea id="fbB" rows="2"></textarea>
-<label class="fbl">How much did it affect you?</label><div class="pseg" id="fbIm">${["Couldn't keep playing",'Annoying','Minor'].map(t=>`<button data-v="${t}" aria-pressed="false">${t}</button>`).join('')}</div>
+<label class="fbl">How much did it affect you?</label><div class="pseg" id="fbIm">${['Improvement','No effect','Minor','Annoying',"Couldn't keep playing"].map(t=>`<button data-v="${t}" aria-pressed="false">${t}</button>`).join('')}</div>
 <label class="fbl" for="fbC">Name and number (optional, only if you're OK being contacted)</label><input id="fbC" autocomplete="off">
 <details style="margin-top:10px"><summary class="mute">Also sent automatically</summary><pre class="mute" style="white-space:pre-wrap;font-size:12px;margin:6px 0 0">${esc(fbAuto(scr))}</pre><p class="mute" style="font-size:12px;margin:4px 0 0">Which screen you were on, the app version, your phone type and, during a round, the course and hole. Never your rounds, discs or API key.</p></details>
 <button class="b" id="fbGo" style="width:100%;margin-top:12px">Send</button>`);
 const seg=(id,set)=>$(id).onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;$(id).querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));set(b.dataset.v)};
 $('fbTy').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=b.dataset.v;if(ty.has(v)&&ty.size>1)ty.delete(v);else ty.add(v);$('fbTy').querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',ty.has(x.dataset.v)))};seg('fbIm',v=>im=v);$('fbX').onclick=closeOv;
 $('fbGo').onclick=async()=>{const a=$('fbA').value.trim(),b=$('fbB').value.trim();if(!a&&!b){toast('Tell us what happened first');$('fbA').focus();return}
-const ct=$('fbC').value.trim(),vals=[`${[...ty].map(t=>'['+t+']').join(' ')} ${a}`,b,im==="Couldn't keep playing"?"Couldn't keep playing.":im,fbAuto(scr)+(ct?'\nContact: '+ct:''),ct];
+const ct=$('fbC').value.trim(),vals=[`${[...ty].map(t=>'['+t+']').join(' ')} ${a}`,b,({"Couldn't keep playing":"Couldn't keep playing.",'No effect':'No Effect'})[im]||im,fbAuto(scr)+(ct?'\nContact: '+ct:''),ct];
 if(!FBK.url){toast('Feedback isn\'t set up yet');return}
 const fd=new URLSearchParams();FBK.e.forEach((id,i)=>{if(vals[i])fd.append('entry.'+id,vals[i])});$('fbGo').disabled=true;$('fbGo').textContent='Sending…';
 try{await fetch(FBK.url,{method:'POST',mode:'no-cors',body:fd});closeOv();toast('Thanks! Feedback sent 🙌')}
