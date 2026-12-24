@@ -2035,13 +2035,13 @@ $('unF').onsubmit=async e=>{e.preventDefault();$('unG').disabled=true;const nn=$
 /* Google sign-in. The button shows once Google is switched on in Supabase. Google sends people back here with a one-time code. */
 let gOn=!!jget('dgc-ggl',0);
 const G='<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
-const gBtn=()=>`<div class="ggl" ${gOn?'':'hidden'}><button type="button" class="gb">${G}<span>Continue with Google</span></button><p class="gor">or use your email</p></div>`;
-async function askGoogle(){try{const r=await fetch(SB.url+'/auth/v1/settings',{headers:{apikey:SB.key}});if(!r.ok)return;gOn=!!(await r.json()).external?.google;jset('dgc-ggl',gOn?1:0);document.querySelectorAll('.ggl').forEach(b=>b.hidden=!gOn)}catch(e){}}
+const gBtn=(or='or use your email')=>`<div class="ggl" ${gOn?'':'hidden'}><button type="button" class="gb">${G}<span>Continue with Google</span></button>${or?`<p class="gor">${or}</p>`:''}</div>`;
+async function askGoogle(){try{const r=await fetch(SB.url+'/auth/v1/settings',{headers:{apikey:SB.key}});if(!r.ok)return;const was=gOn;gOn=!!(await r.json()).external?.google;jset('dgc-ggl',gOn?1:0);if(gOn===was)return;document.querySelectorAll('.ggl').forEach(b=>b.hidden=!gOn);if($('wSkip'))welcome(!$('welc').hidden)}catch(e){}}
 async function google(b){b.disabled=true;setTimeout(()=>b.disabled=false,6000);
 try{try{await load()}catch(e){if(!sb)throw e}ok(await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:here(),queryParams:{prompt:'select_account'}}}))}catch(e){b.disabled=false;toast(authMsg(e))}}
-async function fromGoogle(code){welcome(true,'Signing you in…');
+async function fromGoogle(code,err){welcome(true,'Signing you in…');
 const fail=t=>{if(Y&&!Y.out)welcome(false);else welcome(true);toast(t)};
-if(!code){fail('Google sign-in was cancelled.');return}
+if(!code){fail(err==='access_denied'?'Google sign-in was cancelled.':'Google sign-in is not working right now. Try again later, or sign in with email.');return}
 let u;try{await load();u=ok(await sb.auth.exchangeCodeForSession(code)).user}
 catch(e){fail(/verifier|flow.?state|pkce/i.test((e.name||'')+(e.code||'')+(e.message||''))?'Google sign-in did not finish. Try it again from DG Caddy.':authMsg(e));return}
 const go=async()=>{try{if(chan){sb.removeChannel(chan);chan=null}acct=home=null;const m=u.user_metadata||{};await adopt(u,m.full_name||m.name||'');
@@ -2056,8 +2056,8 @@ const follow=l=>{if(l.k)QR.open(l.k);else if(l.f)openFriends(l.f)};
 function welcome(show,busy=''){const w=$('welc');w.hidden=!show;document.body.classList.toggle('welcomed',!!show);
 for(const e of document.body.children)if(!['welc','ov','toast'].includes(e.id)&&e.tagName!=='SCRIPT')e.inert=!!show;
 if(!show)return;w.innerHTML=`<div class="wbox"><img src="icon-192.png" alt="" width="88" height="88"><h1>DG Caddy</h1>${busy?`<p role="status">${esc(busy)}</p>`:`<p>Sign in to back up your discs and rounds, add friends and score live rounds together. It's free.</p>
-<div class="wbtn">${gBtn()}<button class="b p" id="wUp">Create account with email</button><button class="b" id="wIn">Sign in with email</button></div><button class="wskip" id="wSkip">Use without an account</button><p class="wfine">Without an account, everything stays on this phone only.</p>`}</div>`;
-if(busy)return;$('wUp').onclick=()=>form('up');$('wIn').onclick=()=>form('in');$('wSkip').onclick=()=>{jset('dgc-welc',1);jset('dgc-noacct',1);drawAcct();welcome(false);scrollTo(0,0)}}
+<div class="wbtn">${gBtn('')}${gOn?'':'<button class="b p" id="wUp">Create account with email</button>'}<button class="b" id="wIn">Sign in with email</button></div><button class="wskip" id="wSkip">Use without an account</button><p class="wfine">Without an account, everything stays on this phone only.</p>`}</div>`;
+if(busy)return;if($('wUp'))$('wUp').onclick=()=>form('up');$('wIn').onclick=()=>form('in');$('wSkip').onclick=()=>{jset('dgc-welc',1);jset('dgc-noacct',1);drawAcct();welcome(false);scrollTo(0,0)}}
 // Never in the way of a round someone is playing.
 const askWelcome=()=>welcome((!Y||!!Y.out)&&!jget('dgc-welc',0)&&!S.round.active);
 
@@ -2067,7 +2067,11 @@ function drawAcct(){if($('cAcS'))$('cAcS').textContent=saved();if(!$('saveNote')
 $('saveNote').textContent=s?`Signed in as ${Y.email}. ${saved()}`:'Everything is saved on this phone only. Make an account to back it up and use it on another phone.';
 $('hAcct').hidden=!on||!!s||!!jget('dgc-noacct',0);$('acB').textContent=s?'Account':'Create account or sign in';drawHome()}
 function open(mode='up',after){if(Y&&!Y.out&&user)return openMine();if(Y)mode='in';form(mode,after)}
+// New accounts come from Google, which has already checked the email. Email sign-up is only offered while Google is off.
 function form(mode,after,keep={}){const up=mode==='up',back=Y?Y.email:'';
+if(up&&gOn){openOv(`<div class="row" style="justify-content:space-between"><h2>Create your account</h2><button class="b s" id="cX">Cancel</button></div>
+<p class="mute" style="margin:4px 0 12px">Your discs, courses, rounds and settings save to your account. What is on this phone now goes with you.</p>${gBtn('')}<button class="b" id="cSw" style="width:100%;margin-top:10px">I already have an email account</button>`);
+$('cX').onclick=closeOv;$('cSw').onclick=()=>form('in',after);return}
 openOv(`<div class="row" style="justify-content:space-between"><h2>${up?'Create your account':'Sign in'}</h2><button class="b s" id="cX">Cancel</button></div>
 <p class="mute" style="margin:4px 0 0">${up?'Your discs, courses, rounds and settings save to your account. What is on this phone now goes with you.':'Your discs, courses and rounds come back on this phone.'}</p>
 <div style="margin-top:12px">${gBtn()}</div><form class="cform" id="cF">${up?`<label>Your name<input id="cN" autocomplete="name" maxlength="40" value="${esc(keep.n??S.profile.name??'')}" placeholder="What friends will see"></label><label>Username<input id="cU" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="21" value="${esc(keep.u||'')}" placeholder="How friends find you"></label>`:''}
@@ -2075,7 +2079,7 @@ openOv(`<div class="row" style="justify-content:space-between"><h2>${up?'Create 
 <label>Password<input id="cP" type="password" autocomplete="${up?'new-password':'current-password'}" minlength="8" placeholder="${up?'At least 8 characters':''}"></label>
 <p class="cerr" id="cM" role="alert" hidden></p>
 <button class="b p" type="submit" id="cGo">${up?'Create account':'Sign in'}</button></form>
-<p class="mute" style="font-size:13px;margin:10px 0">${up?'Save this password in your phone. There is no reset by email yet.':'Forgot your password? There is no reset by email yet. Tap Send feedback in the Profile menu and leave your contact info.'}</p>
+<p class="mute" style="font-size:13px;margin:10px 0">${up?'Save this password in your phone. There is no reset by email yet.':gOn?'Forgot your password? If you signed up with a Google email, Continue with Google opens the same account.':'Forgot your password? There is no reset by email yet. Tap Send feedback in the Profile menu and leave your contact info.'}</p>
 <button class="b s" id="cSw">${up?'I already have an account':'Create a new account'}</button>`);
 $('cX').onclick=closeOv;$('cSw').onclick=()=>form(up?'in':'up',after,{e:$('cE').value,n:$('cN')?.value,u:$('cU')?.value});
 const say=t=>{$('cM').textContent=t;$('cM').hidden=!t};let sure='';
@@ -2167,7 +2171,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.gb');if(b)googl
 // Google can finish in a second window of the app. Pick up the account it signed in to.
 addEventListener('storage',e=>{if(e.key==='dgc-sync'&&(!Y||Y.out)&&jget('dgc-sync',null)?.uid&&!jget('dgc-sync',null).out)location.reload()});
 const q=new URLSearchParams(location.search),f=q.get('friend'),k=q.get('p'),code=q.get('code'),back=code||q.get('error');if(f||k||back)history.replaceState(null,'',here());
-drawAcct();if(!Y||Y.out)askGoogle();if(back){fromGoogle(code);return}
+drawAcct();askGoogle();if(back){fromGoogle(code,q.get('error'));return}
 if(Y&&!Y.out)load().then(async()=>{if(!user){drawAcct();return}await sync();await account();loadHome()}).catch(()=>{note='No signal. Changes are kept on this phone and will save when you are back online.';drawAcct();dirty(60000)});
 if(f||k){if(!Y||Y.out)jset('dgc-link',{f,k,at:Date.now()});follow({f,k})}else askWelcome()}
 return{on,start,need,invBtn,goFriends,friendTap,openFind,invites:()=>user?invites(home):'',share,here,frErr,sync,openFriends,loadHome,open,pending,rpc:async(n,a)=>{await load();if(!user)throw new Error('sign_in');return ok(await sb.rpc(n,a))},get sb(){return sb},get acct(){return acct},get user(){return user},get home(){return home}}})();
