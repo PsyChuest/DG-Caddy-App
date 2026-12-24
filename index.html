@@ -394,6 +394,7 @@ body.pastmode #rThrow,body.pastmode #rUndoT,body.pastmode #rAsk,body.pastmode #r
 .mando-ic{background:none;border:0}.mdo{position:relative;width:40px;height:40px}.mdo svg{display:block}.mdo b{position:absolute;left:0;top:0;width:40px;height:40px;display:grid;place-items:center;font:800 12px Barlow,sans-serif;color:#1a1a1a}
 .oblbl-ic{background:none;border:0}.oblbl{position:absolute;left:0;top:0;transform:translate(-50%,-50%) rotate(var(--rot,0deg));white-space:nowrap;background:#ff3b30;color:#fff;font:700 11px Barlow,sans-serif;padding:2px 7px;border-radius:7px;border:1.5px solid #fff;box-shadow:0 1px 4px rgb(0 0 0/.35)}
 .obin{display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:10px 12px;border-radius:10px;border:1px solid rgb(255 255 255/.25);background:rgb(0 0 0/.25);color:inherit;font-size:16px}.obin[hidden]{display:none}
+.mbar #mMe{position:static;flex:none;width:40px;height:36px;border-radius:10px;top:auto;right:auto;background:rgb(255 255 255/.16);border-color:rgb(255 255 255/.3)}
 #ov{z-index:80}#toast{z-index:90}
 .acct{display:flex;gap:12px;align-items:center;justify-content:space-between}
 .acct p{margin:2px 0 0}
@@ -685,7 +686,7 @@ nav button,.ptog button{position:relative}.ptog.three{grid-template-columns:repe
 <div class="mbar">
 <button class="b s" id="mClose">Close</button><button class="b s" id="mMin" hidden aria-label="Minimize round">⌄ Hide</button><button class="b s" id="mBack" hidden aria-label="Back to your round">‹ Round</button>
 <div class="mtitle"><button class="mnav" id="mPrev" aria-label="Previous hole">‹</button><div class="mtt"><h3 id="mTitle">Hole</h3><span id="mSub" hidden></span></div><button class="mnav" id="mNext" aria-label="Next hole">›</button></div>
-<button class="b s" id="mCourse">All holes</button><button class="b s mmore" id="mMore" hidden aria-label="More options" aria-haspopup="menu" aria-expanded="false">⋯</button>
+<button class="mfab" id="mMe" aria-label="Center on me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg></button><button class="b s" id="mCourse">All holes</button><button class="b s mmore" id="mMore" hidden aria-label="More options" aria-haspopup="menu" aria-expanded="false">⋯</button>
 </div>
 <div class="mmenu" id="mMenu" hidden role="menu">
 <button role="menuitem" id="mmCourse">All holes<span>Course map with every hole</span></button>
@@ -698,7 +699,6 @@ nav button,.ptog button{position:relative}.ptog.three{grid-template-columns:repe
 <button role="menuitem" class="end" id="mDiscard">Discard round<span>Delete this round. Your scores won't be saved</span></button>
 </div>
 <button class="mfab jfab" id="mJarvis" hidden aria-label="Ask Jarvis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg></button>
-<button class="mfab" id="mMe" aria-label="Center on me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg></button>
 
 <div class="mfoot alt" id="mFootSetup" hidden>
 <div class="step" id="sStep">Step 1 of 2</div>
