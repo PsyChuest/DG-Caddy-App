@@ -401,6 +401,32 @@ body.pastmode #rThrow,body.pastmode #rUndoT,body.pastmode #rAsk,body.pastmode #r
 .rhole{flex-wrap:nowrap;gap:8px}.rhole .rpar,.rhole .rwx{flex:none;white-space:nowrap}.rwx{margin-left:0;font-size:13px;padding:3px 8px;gap:4px}.rtools #rFollow{padding:4px 10px;min-height:32px}
 .radd .b{white-space:nowrap}.robn{font-size:13px;margin-top:-2px}.robn:empty{display:none}
 .rhole{flex-wrap:wrap;row-gap:4px}.rh,.rft{white-space:nowrap;flex:none}
+/* round settings pop-up (⋯) */
+#mapv .mmenu{position:fixed;left:0;right:0;bottom:0;top:calc(10px + env(safe-area-inset-top));min-width:0;display:flex;flex-direction:column;padding:0;border-radius:22px 22px 0 0;background:rgb(12 20 15/.97);z-index:1003}
+#mapv .mmenu[hidden],.mmsub[hidden]{display:none!important}
+.mmhd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 14px 6px;color:#fff}.mmhd b{font:700 20px var(--fh,inherit)}
+.mmenu .mmx{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;padding:0;background:rgb(255 255 255/.12);font-size:18px;font-weight:700}
+.mmscroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 8px 12px;display:grid;align-content:start}
+.mmsec{font-weight:700;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:#fff;opacity:.55;padding:18px 12px 6px}
+.mmenu button.go{position:relative;padding-right:34px}.mmenu button.go::after{content:'›';position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:24px;opacity:.5}
+.mmenu .mmsec+button,.mmenu .mmsec+.mmrow,.mmenu .mmsec+.mtog{border-top:0}
+.mmrow,.mtog{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border-top:1px solid rgb(255 255 255/.1);color:#fff;font-weight:600;font-size:16px;cursor:pointer}
+.mtog small{display:block;font-weight:400;font-size:12.5px;opacity:.7;margin-top:2px}
+.mmrow select,.mmrow input{background:rgb(255 255 255/.12);color:#fff;border:1px solid rgb(255 255 255/.25);border-radius:10px;padding:6px 10px;font:600 16px inherit;max-width:58%;min-height:36px;color-scheme:dark}
+.sw{appearance:none;-webkit-appearance:none;flex:none;width:51px;height:31px;border-radius:99px;background:rgb(255 255 255/.25);position:relative;margin:0;cursor:pointer;transition:background .2s}
+.sw::before{content:'';position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.3);transition:transform .2s}
+.sw:checked{background:var(--acc)}.sw:checked::before{transform:translateX(20px)}
+.mmfoot{display:flex;gap:8px;padding:10px 12px calc(12px + env(safe-area-inset-bottom));border-top:1px solid rgb(255 255 255/.12)}
+.mmenu .mmfoot button{flex:1 1 0;border:1.5px solid #ff8a65;text-align:center;justify-items:center}.mmenu .mmfoot button+button{border-top:1.5px solid #ff8a65}
+.mmenu .mmfoot .save{background:var(--acc);border-color:var(--acc);color:#1a0d04}.mmenu .mmfoot .save span{opacity:.75}
+.mmsub{position:absolute;inset:0;display:flex;flex-direction:column;background:rgb(12 20 15);border-radius:inherit;z-index:2}
+.scp{border:1px solid rgb(255 255 255/.18);border-radius:16px;padding:12px;margin:6px 4px;display:grid;gap:10px;color:#fff}.scp b{font-size:17px}
+.scp .row{display:flex;gap:8px}.scp .row button{flex:1;display:block;text-align:center;border:1px solid rgb(255 255 255/.25);border-radius:99px;padding:10px;font-weight:700}
+.scp .row button[aria-pressed=true]{background:rgb(255 255 255/.16);border-color:var(--acc);color:var(--acc)}
+body.nopen #rOB,body.nopen #rOBu,body.nopen #rOBn{display:none!important}
+body.hidetot #rRows .tot{visibility:hidden}
+.scr.off .qty{display:none}.scr.off .tot{visibility:visible!important}.scr.off{opacity:.6}
+.mmenu .mmrow>span,.mmenu .mtog>span{font-size:16px;opacity:1;font-weight:600}.mmenu .mtog small{font-size:12.5px}.mmrow select,.mmrow input{max-width:52%}
 #ov{z-index:80}#toast{z-index:90}
 .acct{display:flex;gap:12px;align-items:center;justify-content:space-between}
 .acct p{margin:2px 0 0}
@@ -694,15 +720,28 @@ nav button,.ptog button{position:relative}.ptog.three{grid-template-columns:repe
 <div class="mtitle"><button class="mnav" id="mPrev" aria-label="Previous hole">‹</button><div class="mtt"><h3 id="mTitle">Hole</h3><span id="mSub" hidden></span></div><button class="mnav" id="mNext" aria-label="Next hole">›</button></div>
 <button class="mfab" id="mMe" aria-label="Center on me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg></button><button class="b s" id="mCourse">All holes</button><button class="b s mmore" id="mMore" hidden aria-label="More options" aria-haspopup="menu" aria-expanded="false">⋯</button>
 </div>
-<div class="mmenu" id="mMenu" hidden role="menu">
-<button role="menuitem" id="mmCourse">All holes<span>Course map with every hole</span></button>
-<button role="menuitem" id="mmMap">Map this hole<span id="mmMapS">This hole is not mapped yet</span></button>
-<button role="menuitem" id="mmOff">Save map for offline<span id="mmOffS">Keep this course's satellite photos on your phone</span></button>
-<button role="menuitem" id="mPl">Players and teams<span>Add a guest, remove a player or change teams</span></button>
-<button role="menuitem" id="mFb">Send feedback<span>Something broken or confusing? Tell the developer</span></button>
-<button role="menuitem" id="mRev">Review card<span>Check every score before you save</span></button>
-<button role="menuitem" class="end" id="mEnd">Save round<span>Review your card, then save it to your rounds</span></button>
-<button role="menuitem" class="end" id="mDiscard">Discard round<span>Delete this round. Your scores won't be saved</span></button>
+<div class="mmenu" id="mMenu" hidden role="dialog" aria-label="Round settings">
+<div class="mmhd"><b>Round</b><button class="mmx" id="mmX" aria-label="Close">✕</button></div>
+<div class="mmscroll">
+<div class="mmsec">Setup</div>
+<button role="menuitem" class="go" id="mPl">Add or remove players<span>Create a guest, invite friends or change teams</span></button>
+<button role="menuitem" class="go" id="mmScore">Scoring<span id="mmScoreS">Everyone's scores are on</span></button>
+<div class="mmrow"><span>Starting hole</span><select id="mmStart" aria-label="Starting hole"></select></div>
+<div class="mmrow"><span>Date and time</span><input type="datetime-local" id="mmDate" aria-label="Round date and time"></div>
+<div class="mmsec">Customize</div>
+<label class="mtog"><span>Include in my stats<small>Counts toward your rating, handicap and progress</small></span><input type="checkbox" class="sw" id="moStats"></label>
+<label class="mtog"><span>Track penalties<small>Shows the OB buttons</small></span><input type="checkbox" class="sw" id="moPen"></label>
+<label class="mtog"><span>Hide overall score<small>Only this hole's score shows while you play</small></span><input type="checkbox" class="sw" id="moHide"></label>
+<label class="mtog"><span>Order players by tee position<small>Best score on the last hole tees first</small></span><input type="checkbox" class="sw" id="moTee"></label>
+<div class="mmsec">Map and card</div>
+<button role="menuitem" class="go" id="mRev">Review card<span>Check every score before you save</span></button>
+<button role="menuitem" class="go" id="mmCourse">All holes<span>Course map with every hole</span></button>
+<button role="menuitem" class="go" id="mmMap">Map this hole<span id="mmMapS">This hole is not mapped yet</span></button>
+<button role="menuitem" class="go" id="mmOff">Save map for offline<span id="mmOffS">Keep this course's satellite photos on your phone</span></button>
+<button role="menuitem" class="go" id="mFb">Send feedback<span>Something broken or confusing? Tell the developer</span></button>
+</div>
+<div class="mmfoot"><button role="menuitem" class="end save" id="mEnd">Save round<span>Review your card, then save</span></button><button role="menuitem" class="end" id="mDiscard">Discard round<span>Delete this round</span></button></div>
+<div class="mmsub" id="mmScP" hidden><div class="mmhd"><button class="mmx" id="mmScB" aria-label="Back">‹</button><b>Scoring</b><span></span></div><div class="mmscroll" id="mmScL"></div></div>
 </div>
 <button class="mfab jfab" id="mJarvis" hidden aria-label="Ask Jarvis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg></button>
 
@@ -814,11 +853,11 @@ function normBags(){if(!S.bags?.list?.length)S.bags={list:[{id:'main',name:'Bag 
 S.discs.forEach(d=>{if(!Array.isArray(d.bags))d.bags=d.inBag===false?[]:[S.bags.list[0].id];delete d.inBag})}
 let rt;const saveRound=()=>{clearTimeout(rt);rt=setTimeout(()=>{put('round',{kind:'round',round:S.round,weather:S.weather});archiveRound()},600)};
 /* ---------- previous rounds (play history) ---------- */
-function archiveRound(done){const c=course();if(!c)return;const n=c.holes.length,P=players();
+function archiveRound(done){const c=course();if(!c)return;const n=c.holes.length,P=scorers();
 const ps=P.map(pl=>({name:pl.name,me:pl.id==='me',scores:Array.from({length:n},(_,k)=>getSc(pl.id,k+1))}));if(!ps.some(x=>x.scores.some(Boolean)))return;
 if(!S.round.rid){S.round.rid=uid();S.round.started=S.round.started||Date.now()}
 const old=S.plays.find(x=>x.id===S.round.rid);
-const rec={id:S.round.rid,courseId:c.id,course:c.name,layout:S.round.layout||c.layout||'',city:c.city||'',started:S.round.started||Date.now(),updated:S.round.past||old?.past?S.round.started:Date.now(),...(S.round.past||old?.past?{past:true}:{}),...(P.some(p=>p.team)?{teams:true}:{}),done:!!(done||old?.done),pars:c.holes.map(h=>+h.par||0),players:ps,st:Array.from({length:n},(_,k)=>(S.round.st||{})[sKey(k+1)]||null),shots:Array.from({length:n},(_,k)=>(S.round.shots||{})[sKey(k+1)]||null),tees:c.holes.map(h=>h.tee||null),dists:c.holes.map(h=>+h.dist||0),diff:c.diff||'',walk:Math.round(S.round.walk||0)};
+const rec={id:S.round.rid,courseId:c.id,course:c.name,layout:S.round.layout||c.layout||'',city:c.city||'',started:S.round.started||Date.now(),updated:S.round.past||old?.past?S.round.started:Date.now(),...(S.round.past||old?.past?{past:true}:{}),...(P.some(p=>p.team)?{teams:true}:{}),...(S.round.noStats?{noStats:true}:{}),done:!!(done||old?.done),pars:c.holes.map(h=>+h.par||0),players:ps,st:Array.from({length:n},(_,k)=>(S.round.st||{})[sKey(k+1)]||null),shots:Array.from({length:n},(_,k)=>(S.round.shots||{})[sKey(k+1)]||null),tees:c.holes.map(h=>h.tee||null),dists:c.holes.map(h=>+h.dist||0),diff:c.diff||'',walk:Math.round(S.round.walk||0)};
 S.plays=[rec,...S.plays.filter(x=>x.id!==rec.id)];put('play-'+rec.id,{kind:'play',...rec});renderPlays()}
 const plTot=(pl,pars)=>{let t=0,vp=0,k=0;pl.scores.forEach((x,i)=>{if(x){t+=x;k++;if(pars[i])vp+=x-pars[i]}});return{t,vp,k}};
 const plDate=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
@@ -886,6 +925,8 @@ const myName=()=>(S.profile.name||'').trim().split(' ')[0]||'You';
 const players=()=>{const base=[{id:'me',name:myName()},...(S.round.players||[])],T=(S.round.teams||[]).filter(t=>t.length>1);if(!T.length)return base;const used=new Set(),out=[];
 for(const t of T){const ms=t.map(id=>base.find(b=>b.id===id)).filter(Boolean);if(ms.length<2)continue;ms.forEach(m=>used.add(m.id));const lead=ms.find(m=>m.id==='me')||ms[0];out.push({id:lead.id,name:ms.map(m=>m.name).join(' & '),team:ms.map(m=>m.id)})}
 base.forEach(b=>{if(!used.has(b.id))out.push(b)});return out.sort((a,b)=>(b.id==='me')-(a.id==='me'))};
+/* players whose scores are kept (Scores off players stay on the card without scores) */
+const scorers=()=>players().filter(p=>!(S.round.off||[]).includes(p.id));
 function getSc(pid,h=S.round.hole){return pid==='me'?(S.round.strokes||{})[sKey(h)]||0:((S.round.mates||{})[pid]||{})[sKey(h)]||0}
 function setSc(pid,v,h=S.round.hole){v=Math.max(0,v);if(pid==='me'){S.round.strokes=S.round.strokes||{};S.round.strokes[sKey(h)]=v}else{S.round.mates=S.round.mates||{};(S.round.mates[pid]=S.round.mates[pid]||{})[sKey(h)]=v}saveRound()}
 /* +/-: first + sets par, first − sets birdie, on every hole for every player (par 3 if the hole has no par) */
@@ -897,13 +938,13 @@ let scEdit=false;
 function drawCard(){const c=course(),i=S.round.hole,par=parOf(i),h=curHole();
 $('scTitle').textContent=`Hole #${i}`;$('scSub').textContent=[par?'Par '+par:'',h.dist?h.dist+' ft':'',c?c.name:''].filter(Boolean).join(' · ');
 $('scPrev').hidden=$('scNext').hidden=!c;
-$('scRows').innerHTML=players().map(pl=>{const n=getSc(pl.id),T=totals(pl.id);
+$('scRows').innerHTML=scorers().map(pl=>{const n=getSc(pl.id),T=totals(pl.id);
 return`<div class="scr"><div><div class="nm">${esc(pl.name)}</div><div class="tot">${T.k?`${T.t} thru ${T.k} · <span class="${T.vp<0?'sc-u':T.vp>0?'sc-o':''}">${vpTxt(T.vp)}</span>`:'No score yet'}</div></div>
 ${scEdit&&pl.id!=='me'&&!pl.team?`<button class="b s x" data-rm="${esc(pl.id)}" aria-label="Remove ${esc(pl.name)}">×</button>`:'<span></span>'}
 <div class="row qty" style="gap:0;flex-wrap:nowrap"><button class="b s" data-sc="${esc(pl.id)}" data-d="-1" aria-label="${n?'One fewer':'Birdie'} for ${esc(pl.name)}">−</button><output>${n||'–'}</output><button class="b s" data-sc="${esc(pl.id)}" data-d="1" aria-label="One more for ${esc(pl.name)}">+</button></div></div>`}).join('');
 $('scEdit').setAttribute('aria-pressed',scEdit);$('scEdit').hidden=!(S.round.players||[]).length;
 if(!$('scGrid').hidden)drawGrid()}
-function drawGrid(){const c=course(),n=c?c.holes.length:1,P=players();let hd='<th></th>',pr='<td>Par</td>';
+function drawGrid(){const c=course(),n=c?c.holes.length:1,P=scorers();let hd='<th></th>',pr='<td>Par</td>';
 for(let i=1;i<=n;i++){hd+=`<th>${i}</th>`;pr+=`<td>${parOf(i)||'–'}</td>`}hd+='<th>Tot</th><th>±</th>';pr+=`<td>${c?c.holes.reduce((a,x)=>a+(+x.par||0),0)||'–':'–'}</td><td></td>`;
 const rows=P.map(pl=>{let r=`<td>${esc(pl.name)}</td>`;for(let i=1;i<=n;i++){const x=getSc(pl.id,i),p=parOf(i);r+=`<td class="${i===S.round.hole?'cur ':''}${x&&p?(x<p?'b2':x>p?'bo':''):''}">${x||''}</td>`}const T=totals(pl.id);return`<tr>${r}<td><b>${T.t||''}</b></td><td>${T.k?vpTxt(T.vp):''}</td></tr>`}).join('');
 $('scGrid').innerHTML=`<div class="scgrid"><table><thead><tr>${hd}</tr></thead><tbody><tr class="mute">${pr}</tr>${rows}</tbody></table></div>`}
@@ -918,7 +959,7 @@ $('plDel').onclick=e=>{const b=e.currentTarget;if(b.dataset.sure!=='1'){b.datase
 S.plays=S.plays.filter(x=>x.id!==plOpen);if(S.round.rid===plOpen)S.round.rid='';del('play-'+plOpen);$('playSheet').hidden=true;renderPlays();toast('Round deleted')};
 /* ---------- stats ---------- */
 const hav=(a,b)=>{const R=20902231,t=Math.PI/180,dl=(b.lat-a.lat)*t,dn=(b.lon-a.lon)*t,x=Math.sin(dl/2)**2+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
-function calcStats(){const L=[...S.plays].filter(r=>!r.teams).sort((a,b)=>a.started-b.started);let holes=0,bd=0,pa=0,bo=0,db=0,stH=0,fh=0,c1=0,ob=0,obR=0,drives=[],longest=0;const rounds=[];
+function calcStats(){const L=[...S.plays].filter(r=>!r.teams&&!r.noStats).sort((a,b)=>a.started-b.started);let holes=0,bd=0,pa=0,bo=0,db=0,stH=0,fh=0,c1=0,ob=0,obR=0,drives=[],longest=0;const rounds=[];
 L.forEach(r=>{const me=r.players.find(x=>x.me)||r.players[0];if(!me)return;const T=plTot(me,r.pars);if(!T.k)return;let any=false,rob=0;
 me.scores.forEach((x,i)=>{if(!x)return;holes++;const p=r.pars[i];if(p){const d=x-p;if(d<0)bd++;else if(d===0)pa++;else if(d===1)bo++;else db++}
 const st=r.st?.[i];if(st){any=true;stH++;if(st.fh)fh++;if(st.c1)c1++;if(st.ob){ob++;rob++}}
@@ -1252,13 +1293,13 @@ const DADJ={Easy:-.05,Moderate:0,Hard:.1,Expert:.2},RT_AVG=12;
 function holeExp(r,i){const c=S.courses.find(x=>x.id===r.courseId),d=+(r.dists?.[i]||c?.holes?.[i]?.dist||0),par=+(r.pars[i]||3);
 const base=d>0?Math.min(1.75+d/500,par+.2):par-RT_AVG/18;return base+(DADJ[r.diff||c?.diff]||0)}
 function rate10(d){const v=d<=0?5+.1163*Math.pow(-d,1.25):5-d*4/36;return Math.round(Math.max(1,Math.min(10,v))*10)/10}
-function roundRating(r,pl){if(r.teams)return null;pl=pl||r.players.find(x=>x.me)||r.players[0];if(!pl)return null;let k=0,sc=0,ex=0;pl.scores.forEach((v,i)=>{if(v){k++;sc+=v;ex+=holeExp(r,i)}});
+function roundRating(r,pl){if(r.teams||r.noStats)return null;pl=pl||r.players.find(x=>x.me)||r.players[0];if(!pl)return null;let k=0,sc=0,ex=0;pl.scores.forEach((v,i)=>{if(v){k++;sc+=v;ex+=holeExp(r,i)}});
 if(k<9)return null;return rate10((sc-ex)*18/k-RT_AVG)}
 const rtx=v=>(+v).toFixed(1);
 function ratingAt(R,i){const now=R[i].r.started,L=R.slice(0,i+1).filter(x=>x.rt!=null&&now-x.r.started<365*864e5).slice(-20);if(!L.length)return null;
 const nd=Math.max(1,Math.ceil(L.length/4));let w=0,t=0;L.forEach((x,j)=>{const ww=j>=L.length-nd?2:1;w+=ww;t+=x.rt*ww});return Math.round(t/w*10)/10}
 function playerRating(){const R=myRounds();for(let i=R.length-1;i>=0;i--){const v=ratingAt(R,i);if(v!=null)return{v,prev:i>0?ratingAt(R,i-1):null}}return null}
-function myRounds(){return[...S.plays].filter(r=>!r.teams).sort((a,b)=>a.started-b.started).map(r=>{const me=r.players.find(x=>x.me)||r.players[0];if(!me)return null;const T=plTot(me,r.pars);return T.k?{r,me,T,diff:T.vp*18/T.k,full:T.k===r.pars.length,rt:roundRating(r,me)}:null}).filter(Boolean)}
+function myRounds(){return[...S.plays].filter(r=>!r.teams&&!r.noStats).sort((a,b)=>a.started-b.started).map(r=>{const me=r.players.find(x=>x.me)||r.players[0];if(!me)return null;const T=plTot(me,r.pars);return T.k?{r,me,T,diff:T.vp*18/T.k,full:T.k===r.pars.length,rt:roundRating(r,me)}:null}).filter(Boolean)}
 function hcpAt(R,i){const last=R.slice(Math.max(0,i-9),i+1).map(x=>x.diff).sort((a,b)=>a-b);const b=last.slice(0,Math.max(1,Math.ceil(last.length/2)));return b.reduce((a,x)=>a+x,0)/b.length}
 const r1=v=>Math.round(v*10)/10;
 function renderProg(){const R=myRounds();
@@ -1413,7 +1454,7 @@ $('rsX').onclick=()=>{if(edit){S.round.teams=apply();saveRound();refreshRound()}
 if(!edit)$('rsGo').onclick=()=>{const t=apply();S.round.nextTeams=t;closeOv();playCourse(cid);
 if(inv.size)setTimeout(async()=>{let ok=0;for(const id of inv){try{await Live.invite(id);ok++}catch(x){}}toast(ok?`Invited ${ok} friend${ok>1?'s':''}. It shows up in their app.`:'Could not send the invites. Tap Live to try again.')},600)}}
 function refreshRound(){try{if(!$('cardSheet').hidden)drawCard()}catch(e){}try{typeof drawRound==='function'&&drawRound()}catch(e){}renderPlays()}
-function playCourse(p){S.round.courseId=p;S.round.hole=1;S.round.strokes={};S.round.mates={};S.round.shots={};S.round.st={};S.round.walk=0;S.round.rid=uid();S.round.started=Date.now();S.round.past=false;S.round.layout='';S.round.teams=S.round.nextTeams||[];S.round.turn=false;delete S.round.nextTeams;S.chat=[];saveRound();tab(typeof startPhoneRound==='function'?'home':'caddy');startRound()}
+function playCourse(p){S.round.courseId=p;S.round.hole=1;S.round.strokes={};S.round.mates={};S.round.shots={};S.round.st={};S.round.walk=0;S.round.rid=uid();S.round.started=Date.now();S.round.past=false;S.round.layout='';S.round.teams=S.round.nextTeams||[];S.round.turn=false;S.round.off=[];S.round.opt={};S.round.noStats=false;delete S.round.nextTeams;S.chat=[];saveRound();tab(typeof startPhoneRound==='function'?'home':'caddy');startRound()}
 $('courses').addEventListener('click',e=>{const fv=e.target.closest('[data-fav]');if(fv){const c=S.courses.find(x=>x.id===fv.dataset.fav);c.fav=!c.fav;saveCourse(c);renderCourses();return}const p=e.target.dataset.play,ed=e.target.dataset.ec;if(e.target.dataset.cmap){openCourseMap(e.target.dataset.cmap);return}
 if(p)roundSetup(p);if(ed)courseForm(S.courses.find(c=>c.id===ed))});
 $('addCourse').onclick=()=>courseForm();
@@ -1842,11 +1883,13 @@ const arr=s&&f!=null?`<svg class="rwa" viewBox="0 0 16 16" style="transform:rota
 el.innerHTML=`${w.temp!==''&&w.temp!=null?`<b>${w.temp}°</b>`:''}${s?`${arr}<span>${s}${w.gust?'–'+w.gust:''} mph</span>`:'<span>Calm</span>'}`;
 const wi=windInfo();el.title=wi.text;el.setAttribute('aria-label',`${w.temp}°F, ${wi.text}. Tap to refresh.`)}
 function drawRound(){checkTurn();drawRWx();$('rAsk').textContent='💬 '+caddyName();const c=course(),h=curHole(),i=S.round.hole,par=parOf(i),mapped=h.tee&&h.basket;
-{const n=c?c.holes.length:0;let k=0;for(let x=1;x<=n;x++)if(getSc('me',x))k++;$('rSave').hidden=!(n&&k===n)}
+{const n=c?c.holes.length:0;let k=0;const sp=scorers()[0]?.id||'me';for(let x=1;x<=n;x++)if(getSc(sp,x))k++;$('rSave').hidden=!(n&&k===n)}
 $('rNum').textContent=i;$('rFt').textContent=h.dist||'—';$('rPar').textContent='Par '+(par||'—');
 const OB=h.ob||[],lbs=[...new Set(OB.map(o=>o.label).filter(Boolean))],ob=OB.filter(o=>!o.label).length,M=h.mandos||[],notes=[h.notes,lbs.length?'OB: '+lbs.join(', '):'',ob?`${ob}${lbs.length?' more':''} OB ${ob>1?'zones':'zone'} drawn`:'',M.length?(M.length>1?M.map((m,j)=>`Mando ${j+1}: pass ${mSide(m)}`).join(' · '):`Mando: pass ${mSide(M[0])}`):''].filter(Boolean).join(' · ');$('rNote').hidden=!notes;$('rNote').textContent=notes?'⚠ '+notes:'';
 $('rFollow').hidden=!mapped;$('rFollow').setAttribute('aria-pressed',headUp);
-$('rRows').innerHTML=players().map(pl=>{const n=getSc(pl.id),T=totals(pl.id);
+const OFF=S.round.off||[];let RP=players().filter(p=>!OFF.includes(p.id));if(S.round.opt?.tee){const nh=course()?.holes.length||18,st=S.round.start||1,prev=[];for(let x=i,g=0;g<nh;g++){if(x===st)break;x=x>1?x-1:nh;prev.push(x)}RP=RP.map((p,k)=>({p,k})).sort((a,b)=>{for(const x of prev){const A=getSc(a.p.id,x),B=getSc(b.p.id,x);if(A&&B&&A!==B)return A-B}return a.k-b.k}).map(o=>o.p)}
+document.body.classList.toggle('nopen',!!S.round.opt?.noPen);document.body.classList.toggle('hidetot',!!S.round.opt?.hideTot);
+$('rRows').innerHTML=players().filter(p=>OFF.includes(p.id)).map(pl=>`<div class="scr off"><div><div class="nm">${esc(pl.name)}</div><div class="tot">Scores off</div></div></div>`).join('')+RP.map(pl=>{const n=getSc(pl.id),T=totals(pl.id);
 return`<div class="scr"><div><div class="nm">${esc(pl.name)}</div><div class="tot">${T.k?`${T.t} thru ${T.k} · <span class="${T.vp<0?'sc-u':T.vp>0?'sc-o':''}">${vpTxt(T.vp)}</span>`:'E (0)'}</div></div><span></span>
 <div class="row qty" style="gap:6px;flex-wrap:nowrap"><button class="b" data-sc="${esc(pl.id)}" data-d="-1" aria-label="${n?'One fewer':'Birdie'} for ${esc(pl.name)}">−</button><output>${n||'–'}</output><button class="b" data-sc="${esc(pl.id)}" data-d="1" aria-label="One more for ${esc(pl.name)}">+</button></div></div>`}).join('');
 const n=c.holes.length;$('rTabs').innerHTML=Array.from({length:n},(_,k)=>`<button data-h="${k+1}" class="${getSc('me',k+1)?'done':''}" aria-current="${k+1===i}" aria-label="Hole ${k+1}">${k+1}</button>${n>=18&&k===8?'<button class="rvtab" data-rv="half">Review</button>':''}`).join('')+'<button class="rvtab" data-rv="final">Review</button>';
@@ -1894,7 +1937,28 @@ $('rWx').onclick=()=>{wxT=Date.now();toast('Updating weather…');liveWx(false).
 function closeMenu(){$('mMenu').hidden=true;$('mMore').setAttribute('aria-expanded','false');const b=$('mEnd');b.dataset.sure='';b.firstChild.textContent='Save round';const x=$('mDiscard');x.dataset.sure='';x.firstChild.textContent='Discard round'}
 $('mMore').onclick=e=>{e.stopPropagation();if(!$('mMenu').hidden){closeMenu();return}const h=curHole(),m=h.tee&&h.basket;
 $('mmMap').firstChild.textContent=m?'Edit map':'Map this hole';const co=course();$('mmOffS').textContent=co?.offline?'Saved '+new Date(co.offline).toLocaleDateString()+'. Tap to refresh':"Keep this course's satellite photos on your phone";$('mmMapS').textContent=m?'Move the tee or basket, draw OB and bends':'This hole is not mapped yet';
-$('mMenu').hidden=false;$('mMore').setAttribute('aria-expanded','true')};
+fillRoundOpts();$('mmScP').hidden=true;$('mMenu').hidden=false;$('mMore').setAttribute('aria-expanded','true')};
+/* round settings */
+const RO=()=>S.round.opt||(S.round.opt={});
+const pad2=x=>String(x).padStart(2,'0'),dtLocal=ms=>{const d=new Date(ms);return`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`};
+function fillRoundOpts(){const c=course(),n=c?c.holes.length:18,st=S.round.start||1;
+$('mmStart').innerHTML=Array.from({length:n},(_,k)=>`<option value="${k+1}"${k+1===st?' selected':''}>Hole ${k+1}</option>`).join('');
+$('mmDate').value=dtLocal(S.round.started||Date.now());$('mmDate').max=dtLocal(Date.now()+6e4);
+$('moStats').checked=!S.round.noStats;$('moPen').checked=!RO().noPen;$('moHide').checked=!!RO().hideTot;$('moTee').checked=!!RO().tee;
+const off=(S.round.off||[]).length;$('mmScoreS').textContent=off?`Scores off for ${off} player${off>1?'s':''}`:"Everyone's scores are on"}
+function optChanged(){saveRound();if(S.round.rid&&S.plays.some(x=>x.id===S.round.rid))archiveRound();drawRound()}
+$('mmX').onclick=e=>{e.stopPropagation();closeMenu()};
+$('moStats').onchange=e=>{S.round.noStats=!e.target.checked;optChanged();toast(e.target.checked?'This round counts in your stats':'This round won\'t count in your stats or rating')};
+$('moPen').onchange=e=>{RO().noPen=!e.target.checked;optChanged()};
+$('moHide').onchange=e=>{RO().hideTot=e.target.checked;optChanged()};
+$('moTee').onchange=e=>{RO().tee=e.target.checked;optChanged()};
+$('mmStart').onchange=e=>{const v=+e.target.value;S.round.start=v;S.round.turn=false;saveRound();closeMenu();goHole(v);toast('Starting on hole '+v)};
+$('mmDate').onchange=e=>{const v=new Date(e.target.value).getTime();if(!v)return;if(v>Date.now()+6e4){toast("The date can't be in the future");e.target.value=dtLocal(S.round.started||Date.now());return}S.round.started=v;optChanged();toast('Round date updated')};
+function drawScoring(){const off=S.round.off||[],base=[{id:'me',name:myName()},...(S.round.players||[])];
+$('mmScL').innerHTML=base.map((p,k)=>{const o=off.includes(p.id);return`<div class="scp"><b>${k+1}. ${esc(p.name)}</b><div class="row"><button data-off="${esc(p.id)}" data-v="1" aria-pressed="${o}">✕ Scores off</button><button data-off="${esc(p.id)}" data-v="0" aria-pressed="${!o}">✓ Scores on</button></div></div>`}).join('')}
+$('mmScore').onclick=e=>{e.stopPropagation();drawScoring();$('mmScP').hidden=false};
+$('mmScB').onclick=e=>{e.stopPropagation();$('mmScP').hidden=true;fillRoundOpts()};
+$('mmScL').onclick=e=>{e.stopPropagation();const b=e.target.closest('[data-off]');if(!b)return;const id=b.dataset.off,set=new Set(S.round.off||[]);b.dataset.v==='1'?set.add(id):set.delete(id);S.round.off=[...set];optChanged();drawScoring()};
 document.addEventListener('click',e=>{if(!$('mMenu').hidden&&!e.target.closest('#mMenu,#mMore'))closeMenu()});
 /* offline satellite photos for a course */
 let offBusy=false;
@@ -1933,7 +1997,7 @@ function syncPast(){document.body.classList.toggle('pastmode',!!(S.round.active&
 function startPastMap(cid,when,layout,strokes){if(S.round.active)return;S.round={...S.round,courseId:cid,hole:1,strokes:strokes||{},mates:{},shots:{},st:{},walk:0,rid:'',started:when,active:true,past:true,layout:layout||''};
 saveRound();if(Object.keys(S.round.strokes).length)archiveRound();openMapView('round');toast(`Entering your ${plDate(when)} round. Tap ⋯ then End when you're done.`)}
 /* Round review (Edgar, Dec 24): halfway check at the turn (9 -> 10) and the final card before Save round / Discard round */
-function roundReview(final){const c=course();if(!c)return;const n=c.holes.length,P=players(),half=!final&&n>=18,H=half?9:n,par=i=>parOf(i);
+function roundReview(final){const c=course();if(!c)return;const n=c.holes.length,P=scorers(),half=!final&&n>=18,H=half?9:n,par=i=>parOf(i);
 const tot=pid=>{let t=0,vp=0,k=0;for(let i=1;i<=H;i++){const x=getSc(pid,i);if(x){t+=x;k++;vp+=x-(par(i)||x)}}return{t,vp,k}};
 const st=P.map(p=>({p,T:tot(p.id)})).sort((a,b)=>(a.T.k&&b.T.k?a.T.vp-b.T.vp:b.T.k-a.T.k));
 let bd=0,pa=0,bo=0,best=null,worst=null;for(let i=1;i<=H;i++){const x=getSc('me',i),p=par(i);if(!x||!p)continue;const d=x-p;if(d<0)bd++;else if(d===0)pa++;else bo++;if(!best||d<best.d)best={i,d};if(!worst||d>worst.d)worst={i,d}}
