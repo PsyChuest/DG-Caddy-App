@@ -438,6 +438,11 @@ body.hidetot #rRows .tot{visibility:hidden}
 .scr.off .qty{display:none}.scr.off .tot{visibility:visible!important}.scr.off{opacity:.6}
 .mmenu .mmrow>span,.mmenu .mtog>span{font-size:16px;opacity:1;font-weight:600}.mmenu .mtog small{font-size:12.5px}.mmrow select,.mmrow input{max-width:52%}
 .mmenu input.sw:not(:checked){background:rgb(120 120 128/.42)!important}
+
+.rtrk{display:grid;gap:6px;margin:4px 0}.rtrk[hidden]{display:none}.rtrk .row{display:flex;gap:8px}.rtrk .row .b{flex:1 1 0;white-space:nowrap}
+#rTap[aria-pressed=true]{background:var(--acc);color:#1a0d04;border-color:var(--acc)}.rtrk .b:disabled{opacity:.5}
+.rwho{display:flex;gap:6px;overflow-x:auto}.rwho[hidden]{display:none}.rwho button{flex:none;padding:6px 12px;border-radius:99px;border:1px solid rgb(255 255 255/.3);background:rgb(255 255 255/.08);color:#fff;font:600 13px inherit}.rwho button[aria-pressed=true]{background:#fff;color:#12372a}
+body.noTrk #rThrow,body.noTrk #rUndoT,body.noTrk #rLie,body.noTrk #rShots{display:none!important}
 #ov{z-index:80}#toast{z-index:90}
 .acct{display:flex;gap:12px;align-items:center;justify-content:space-between}
 .acct p{margin:2px 0 0}
@@ -741,6 +746,8 @@ nav button,.ptog button{position:relative}.ptog.three{grid-template-columns:repe
 <div class="mmrow"><span>Starting hole</span><select id="mmStart" aria-label="Starting hole"></select></div>
 <div class="mmrow"><span>Date and time</span><input type="datetime-local" id="mmDate" aria-label="Round date and time"></div>
 <div class="mmsec">Customize</div>
+<div class="mmrow"><span>Record stats</span><select id="mmTrk" aria-label="Record stats"><option value="me">Throw tracker for me</option><option value="all">Throw tracker for everyone</option><option value="scores">Scores only</option></select></div>
+<div class="mmrow"><span>Enter throws</span><select id="mmEnt" aria-label="Enter throws"><option value="each">After each throw</option><option value="hole">After the hole</option></select></div>
 <label class="mtog"><span>Include in my stats<small>Counts toward your rating, handicap and progress</small></span><input type="checkbox" class="sw" id="moStats"></label>
 <label class="mtog"><span>Track penalties<small>Shows the OB buttons</small></span><input type="checkbox" class="sw" id="moPen"></label>
 <label class="mtog"><span>Hide overall score<small>Only this hole's score shows while you play</small></span><input type="checkbox" class="sw" id="moHide"></label>
@@ -782,6 +789,7 @@ nav button,.ptog button{position:relative}.ptog.three{grid-template-columns:repe
 <div class="rhole"><span class="rh">Hole <b id="rNum">1</b></span><span class="rft"><b id="rFt">—</b> ft</span><span class="rpar" id="rPar">Par —</span><button class="rwx" id="rWx" hidden aria-label="Live weather, tap to refresh"></button><span class="rtools"><button class="b s" id="rFollow" aria-pressed="false">Follow</button></span></div>
 <div class="rnote" id="rNote" hidden></div>
 <div class="rdist" id="rDist"></div>
+<div class="rtrk" id="rTrk" hidden><div class="rwho" id="rWho" hidden></div><div class="row"><button class="b s" id="rTap" aria-pressed="false">📍 Mark throw on map</button><button class="b s" id="rIn">🥏 In the basket</button></div></div>
 <div class="row rthrow"><button class="b pp" id="rThrow">My disc is here</button><button class="b s" id="rUndoT" hidden>Undo</button><button class="b s" id="rAsk">What to throw?</button></div>
 <div class="rlie" id="rLie" hidden></div>
 <div class="rshots" id="rShots" hidden></div>
@@ -866,7 +874,7 @@ S.discs.forEach(d=>{if(!Array.isArray(d.bags))d.bags=d.inBag===false?[]:[S.bags.
 let rt;const saveRound=()=>{clearTimeout(rt);rt=setTimeout(()=>{put('round',{kind:'round',round:S.round,weather:S.weather});archiveRound()},600)};
 /* ---------- previous rounds (play history) ---------- */
 function archiveRound(done){const c=course();if(!c)return;const n=c.holes.length,P=scorers();
-const ps=P.map(pl=>({name:pl.name,me:pl.id==='me',scores:Array.from({length:n},(_,k)=>getSc(pl.id,k+1))}));if(!ps.some(x=>x.scores.some(Boolean)))return;
+const ps=P.map(pl=>({name:pl.name,me:pl.id==='me',scores:Array.from({length:n},(_,k)=>getSc(pl.id,k+1)),...(pl.id!=='me'&&S.round.pshots?.[pl.id]?{shots:Array.from({length:n},(_,k)=>S.round.pshots[pl.id][sKey(k+1)]||null)}:{})}));if(!ps.some(x=>x.scores.some(Boolean)))return;
 if(!S.round.rid){S.round.rid=uid();S.round.started=S.round.started||Date.now()}
 const old=S.plays.find(x=>x.id===S.round.rid);
 const rec={id:S.round.rid,courseId:c.id,course:c.name,layout:S.round.layout||c.layout||'',city:c.city||'',started:S.round.started||Date.now(),updated:S.round.past||old?.past?S.round.started:Date.now(),...(S.round.past||old?.past?{past:true}:{}),...(P.some(p=>p.team)?{teams:true}:{}),...(S.round.noStats||(S.round.off||[]).includes('me')?{noStats:true}:{}),done:!!(done||old?.done),pars:c.holes.map(h=>+h.par||0),players:ps,st:Array.from({length:n},(_,k)=>(S.round.st||{})[sKey(k+1)]||null),shots:Array.from({length:n},(_,k)=>(S.round.shots||{})[sKey(k+1)]||null),tees:c.holes.map(h=>h.tee||null),dists:c.holes.map(h=>+h.dist||0),diff:c.diff||'',walk:Math.round(S.round.walk||0)};
@@ -1345,6 +1353,12 @@ const x=R[sel];
 $('pgPick').innerHTML=`<button class="pgrow pgpick" data-pl="${esc(x.r.id)}"><span><strong>${esc(x.r.course)}</strong><br><span class="mute">${plDate(x.r.started)} · ${x.T.t} (${sgn(x.T.vp)}) thru ${x.T.k}</span></span><span class="pgbad"><b>${rt?'✦ '+rtx(D[sel]):sgn(r1(D[sel]))}</b><span class="mute">${rt?'Round rating':'Round per 18'}</span></span><span class="pgbad"><b>${rt?rtx(H[sel]):sgn(r1(H[sel]))}</b><span class="mute">${rt?'Your rating':'Handicap'}</span></span></button>`;
 $('pgPick').querySelector('[data-pl]').onclick=e=>openPlay(e.currentTarget.dataset.pl)}
 $('pgCM').onclick=e=>{const b=e.target.closest('[data-cm]');if(!b)return;chartM=b.dataset.cm;pgSel=-1;renderProg()};
+/* throw tracker stats from marked throws: drives, C1/C2 putting, C1 in regulation */
+function throwStats(rs){const o={drives:[],longest:0,c1a:0,c1m:0,c2a:0,c2m:0,c1r:0,holes:0};
+rs.forEach(x=>{const r=x.r;(r.shots||[]).forEach((sh,i)=>{if(!sh?.length)return;const tee=r.tees?.[i],par=r.pars?.[i],P=[tee,...sh],end=sh.at(-1),bk=end?.in?end:null;o.holes++;
+for(let j=1;j<P.length;j++){if(!P[j-1]||!P[j])continue;const d=Math.round(hav(P[j-1],P[j]));if(j===1&&tee&&!P[j].in)o.drives.push(d);if(!P[j].in&&d>o.longest)o.longest=d;
+if(bk&&j>1){const f=hav(P[j-1],bk);if(f<=33){o.c1a++;if(j===P.length-1)o.c1m++}else if(f<=66){o.c2a++;if(j===P.length-1)o.c2m++}}}
+if(bk&&par){for(let j=0;j<sh.length&&j+1<=par-2;j++)if(!sh[j].in&&hav(sh[j],bk)<=33||sh[j].in){o.c1r++;break}}})});return o}
 function drawProgStats(All){const yr=new Date().getFullYear();$('pgYr').textContent=yr;
 const R=pgF==='all'?All:pgF==='y'?All.filter(x=>new Date(x.r.started).getFullYear()===yr):All.slice(-(+pgF));
 document.querySelectorAll('#pgSeg [data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===pgF));
@@ -1358,6 +1372,7 @@ $('pgStats').innerHTML=`<h3 style="margin:14px 2px 8px">My rounds</h3><div class
 <button class="pgrow pgbest" data-pl="${esc(best.r.id)}"><b>${sgn(best.T.vp)} Best</b><span><strong>${esc(best.r.course)}</strong><br><span class="mute">${plDate(best.r.started)}</span></span><span class="chev">›</span></button></div>
 <h3 style="margin:14px 2px 8px">My activity</h3><div class="card" style="padding:0"><div class="pgrow" style="border:0;padding:14px;border-radius:14px"><span>🕒 Time played</span><b style="margin-left:auto;font-size:22px">${!mins?'–':mins>=60?r1(mins/60)+' hrs':Math.round(mins)+' min'}</b></div>
 <div class="pgtwo" style="border-top:1px solid var(--line)"><div class="pit"><b>👟 ${Math.round(walk/2.5).toLocaleString()}</b><span>Steps (est.)</span></div><div class="pit"><b>📏 ${walk>=5280?r1(walk/5280)+' mi':Math.round(walk)+' ft'}</b><span>Distance walked</span></div></div></div>
+${(()=>{const Q=throwStats(R);if(!Q.holes)return'';const ad=Q.drives.length?Math.round(Q.drives.reduce((a,b)=>a+b,0)/Q.drives.length):0;return`<h3 style="margin:14px 2px 8px">Throw stats</h3><div class="card" style="padding:0"><div class="pgtwo"><div class="pit"><b>${ad||'–'}${ad?' ft':''}</b><span>Avg drive</span></div><div class="pit"><b>${Q.longest||'–'}${Q.longest?' ft':''}</b><span>Longest throw</span></div></div><div class="pgtwo" style="border-top:1px solid var(--line)"><div class="pit"><b>${pct(Q.c1m,Q.c1a)}</b><span>C1 putting<br>(${Q.c1m}/${Q.c1a})</span></div><div class="pit"><b>${pct(Q.c2m,Q.c2a)}</b><span>C2 putting<br>(${Q.c2m}/${Q.c2a})</span></div></div><div class="pgtwo" style="border-top:1px solid var(--line)"><div class="pit"><b>${pct(Q.c1r,Q.holes)}</b><span>C1 in regulation</span></div><div class="pit"><b>${Q.holes}</b><span>Holes tracked</span></div></div></div>`})()}
 <h3 style="margin:14px 2px 2px">Par performance</h3><p class="mute" style="margin:0 2px 8px">${pct(bd,n)} birdie or better</p><div class="card">${bar('Birdie+',bd,'#2f6fd6')}${bar('Par',pa,'#5b6b62')}${bar('Bogey',bo,'#e0a380')}${bar('2+ Bogey',db,'#c2410c')}</div>
 <div class="card aces"><b>${aces} ace${aces===1?'':'s'}</b><span>${aces?'Nice!':'Your first one is coming.'}</span></div>
 <p class="mute" style="font-size:12.5px">Steps and distance are counted from GPS while the app is open during a round, about 2.5 ft per step. Floors climbed and Apple Health steps need a native iPhone app.</p>`;
@@ -1456,13 +1471,15 @@ ${canInv?`<h3 class="rsh">Invite friends</h3><p class="mute" style="margin:0 0 6
 ${edit?'':`<details class="rscz"><summary>Customize your round</summary>
 <label class="rsrow"><span>Starting hole</span><select id="rsSt">${Array.from({length:nH},(_,k)=>`<option value="${k+1}">Hole ${k+1}</option>`).join('')}</select></label>
 <label class="rsrow"><span>Start date and time</span><input type="datetime-local" id="rsDt"></label>
+<label class="rsrow"><span>Record stats</span><select id="rsTr"><option value="me">Throw tracker for me</option><option value="all">Throw tracker for everyone</option><option value="scores">Scores only</option></select></label>
+<label class="rsrow"><span>Enter throws</span><select id="rsEn"><option value="each">After each throw</option><option value="hole">After the hole</option></select></label>
 <label class="rsrow"><span>Include in my stats</span><input type="checkbox" class="sw" id="rsS" checked></label>
 <label class="rsrow"><span>Track penalties</span><input type="checkbox" class="sw" id="rsPn" checked></label>
 <label class="rsrow"><span>Hide overall score</span><input type="checkbox" class="sw" id="rsH"></label>
 <label class="rsrow"><span>Order players by tee position</span><input type="checkbox" class="sw" id="rsTe"></label></details>
 <button class="b" id="rsGo" style="width:100%;margin-top:12px">Start my round</button>`}`);
 draw();
-const apply=()=>{S.round.players=P;if(S.round.mates)for(const k of Object.keys(S.round.mates))if(!P.some(p=>p.id===k))delete S.round.mates[k];return teamOn?T.filter(t=>t.length>1):[]};
+const apply=()=>{S.round.players=P;if(S.round.mates)for(const k of Object.keys(S.round.mates))if(!P.some(p=>p.id===k))delete S.round.mates[k];if(S.round.pshots)for(const k of Object.keys(S.round.pshots))if(!P.some(p=>p.id===k))delete S.round.pshots[k];return teamOn?T.filter(t=>t.length>1):[]};
 $('rsG').onclick=()=>{$('rsG').hidden=true;$('rsF').hidden=false;$('rsN').focus()};
 $('rsF').onsubmit=e=>{e.preventDefault();const n=$('rsN').value.trim();if(!n){$('rsN').focus();return}$('rsF').hidden=true;$('rsG').hidden=false;const p={id:uid(),name:n.slice(0,30)};P.push(p);if(teamOn){const i=T.findIndex(t=>t.length<2);if(i>=0)T[i].push(p.id);else T.push([p.id])}$('rsN').value='';draw()};
 $('rsP').onclick=e=>{const rm=e.target.closest('[data-rmp]'),tm=e.target.closest('[data-tm]');
@@ -1474,7 +1491,7 @@ $('rsX').onclick=()=>{if(edit){S.round.teams=apply();saveRound();refreshRound()}
 if(!edit){const p2=x=>String(x).padStart(2,'0'),dl=ms=>{const d=new Date(ms);return`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`};$('rsDt').value=dl(Date.now());$('rsDt').max=dl(Date.now()+6e4);
 $('rsP').addEventListener('click',e=>{const b=e.target.closest('[data-so]');if(!b)return;b.dataset.v==='1'?RS.off.add(b.dataset.so):RS.off.delete(b.dataset.so);draw()});
 if($('rsB'))$('rsB').onclick=()=>{closeOv();startFlow()}}
-if(!edit)$('rsGo').onclick=()=>{const t=apply(),st=+$('rsSt').value||1,dt=new Date($('rsDt').value).getTime(),o={noPen:!$('rsPn').checked,hideTot:$('rsH').checked,tee:$('rsTe').checked},ns=!$('rsS').checked,off=[...RS.off].filter(id=>id==='me'||P.some(p=>p.id===id));S.round.nextTeams=t;closeOv();playCourse(cid);
+if(!edit)$('rsGo').onclick=()=>{const t=apply(),st=+$('rsSt').value||1,dt=new Date($('rsDt').value).getTime(),o={noPen:!$('rsPn').checked,hideTot:$('rsH').checked,tee:$('rsTe').checked,track:$('rsTr').value,enter:$('rsEn').value},ns=!$('rsS').checked,off=[...RS.off].filter(id=>id==='me'||P.some(p=>p.id===id));S.round.nextTeams=t;closeOv();playCourse(cid);
 S.round.opt=o;S.round.noStats=ns;S.round.off=off;S.round.start=st;if(dt&&dt<Date.now()-6e4)S.round.started=dt;if(st>1)S.round.hole=st;saveRound();refreshRound();if(st>1&&typeof goHole==='function')goHole(st);
 if(inv.size)setTimeout(async()=>{let ok=0;for(const id of inv){try{await Live.invite(id);ok++}catch(x){}}toast(ok?`Invited ${ok} friend${ok>1?'s':''}. It shows up in their app.`:'Could not send the invites. Tap Live to try again.')},600)}}
 /* Start a round: pick a course (Nearby / Recent / Custom), then Round setup */
@@ -1492,7 +1509,7 @@ $('sfL').innerHTML=L.length?L.map(row).join(''):`<p class="mute">${sfTab==='rece
 draw();$('sfT').onclick=e=>{const b=e.target.closest('[data-sf]');if(b){sfTab=b.dataset.sf;draw()}};$('sfX').onclick=closeOv;
 $('sfL').onclick=e=>{const b=e.target.closest('[data-sfc]');if(b){closeOv();roundSetup(b.dataset.sfc,false,{back:true})}}}
 function refreshRound(){try{if(!$('cardSheet').hidden)drawCard()}catch(e){}try{typeof drawRound==='function'&&drawRound()}catch(e){}renderPlays()}
-function playCourse(p){S.round.courseId=p;S.round.hole=1;S.round.strokes={};S.round.mates={};S.round.shots={};S.round.st={};S.round.walk=0;S.round.rid=uid();S.round.started=Date.now();S.round.past=false;S.round.layout='';S.round.teams=S.round.nextTeams||[];S.round.turn=false;S.round.off=[];S.round.opt={};S.round.noStats=false;delete S.round.nextTeams;S.chat=[];saveRound();tab(typeof startPhoneRound==='function'?'home':'caddy');startRound()}
+function playCourse(p){S.round.courseId=p;S.round.hole=1;S.round.strokes={};S.round.mates={};S.round.shots={};S.round.st={};S.round.walk=0;S.round.rid=uid();S.round.started=Date.now();S.round.past=false;S.round.layout='';S.round.teams=S.round.nextTeams||[];S.round.turn=false;S.round.off=[];S.round.opt={};S.round.pshots={};S.round.noStats=false;delete S.round.nextTeams;S.chat=[];saveRound();tab(typeof startPhoneRound==='function'?'home':'caddy');startRound()}
 $('courses').addEventListener('click',e=>{const fv=e.target.closest('[data-fav]');if(fv){const c=S.courses.find(x=>x.id===fv.dataset.fav);c.fav=!c.fav;saveCourse(c);renderCourses();return}const p=e.target.dataset.play,ed=e.target.dataset.ec;if(e.target.dataset.cmap){openCourseMap(e.target.dataset.cmap);return}
 if(p)roundSetup(p);if(ed)courseForm(S.courses.find(c=>c.id===ed))});
 $('addCourse').onclick=()=>courseForm();
@@ -1905,13 +1922,18 @@ addImagery(0);
 initRotDrag();
 map.on('click',e=>{const p={lat:+e.latlng.lat.toFixed(7),lon:+e.latlng.lng.toFixed(7)};
 if(panel==='setup'&&tapPlace){setMark(step==='tee'?'tee':'basket',p);toast((step==='tee'?'Tee':'Basket')+' placed');tapPlace=false;afterMark();return}
-if(panel==='draw'&&tool)drawTap(p)})}
+if(panel==='draw'&&tool)drawTap(p);
+if(panel==='round'&&trkArm&&TRK()!=='scores')addThrow(p)})}
 const h=curHole();try{if(m==='course')showPanel('course');else if(rd)showPanel('round');else if(h.tee&&h.basket)showPanel('hole');else{step=h.tee?'basket':'tee';remark=false;showPanel('setup')}}catch(e){toast('Map problem: '+e.message);$('mFootSetup').hidden=false;panel='setup';drawSetup()}}
 $('openMap').onclick=()=>openMapView('hole');
 function openCourseMap(id){if(S.round.courseId!==id){S.round.courseId=id;S.round.hole=1;S.round.strokes={};S.round.mates={};saveRound();renderCaddy()}openMapView('course')}
 
 /* ---------- round screen ---------- */
 const back=()=>S.round.active&&course()?'round':'hole';
+function drawTrk(){const el=$('rTrk');if(!el)return;const md=TRK(),on=md!=='scores';document.body.classList.toggle('noTrk',!on);
+const SP=scorers();if(md!=='all'||!SP.some(p=>p.id===trkP))trkP=md==='all'&&SP.length&&!SP.some(p=>p.id==='me')?SP[0].id:'me';if(!on){trkArm=false;el.hidden=true;return}el.hidden=false;
+$('rWho').hidden=md!=='all'||SP.length<2;$('rWho').innerHTML=SP.map(p=>{const s=shotsOf(S.round.hole,p.id);return`<button data-tp="${esc(p.id)}" aria-pressed="${p.id===trkP}">${esc(p.name.split(' ')[0])}${s.length?` · ${s.at(-1)?.in?'✓':s.length}`:''}</button>`}).join('');
+const fin=shotsOf().at(-1)?.in;$('rTap').setAttribute('aria-pressed',trkArm);$('rTap').textContent=trkArm?'Tap where it landed…':'📍 Mark throw on map';$('rTap').disabled=!!fin;$('rIn').disabled=!!fin;$('rIn').textContent=fin?'✓ Holed out':'🥏 In the basket'}
 /* live weather beside par: temp + wind with an arrow showing where it blows on this hole */
 let wxT=0;function drawRWx(){const el=$('rWx');if(!el)return;const w=S.weather||{},past=document.body.classList.contains('pastmode');
 if(!past&&navigator.onLine&&Date.now()-wxT>15*60e3){wxT=Date.now();const t0=toast;toast=()=>{};liveWx(false).finally(()=>{toast=t0;if(!$('mapv').hidden)drawRWx()})}
@@ -1920,7 +1942,7 @@ const h=curHole(),hb=h.bearDeg??deg(h.bear),f=deg(w.dir),s=+w.spd||0;
 const arr=s&&f!=null?`<svg class="rwa" viewBox="0 0 16 16" style="transform:rotate(${Math.round(f+180-(hb??0))}deg)"><path d="M8 1.5L13 9H9.6V14.5H6.4V9H3Z" fill="currentColor"/></svg>`:'';
 el.innerHTML=`${w.temp!==''&&w.temp!=null?`<b>${w.temp}°</b>`:''}${s?`${arr}<span>${s}${w.gust?'–'+w.gust:''} mph</span>`:'<span>Calm</span>'}`;
 const wi=windInfo();el.title=wi.text;el.setAttribute('aria-label',`${w.temp}°F, ${wi.text}. Tap to refresh.`)}
-function drawRound(){checkTurn();drawRWx();$('rAsk').textContent='💬 '+caddyName();const c=course(),h=curHole(),i=S.round.hole,par=parOf(i),mapped=h.tee&&h.basket;
+function drawRound(){checkTurn();drawTrk();drawRWx();$('rAsk').textContent='💬 '+caddyName();const c=course(),h=curHole(),i=S.round.hole,par=parOf(i),mapped=h.tee&&h.basket;
 {const n=c?c.holes.length:0;let k=0;const sp=scorers()[0]?.id||'me';for(let x=1;x<=n;x++)if(getSc(sp,x))k++;$('rSave').hidden=!(n&&k===n)}
 $('rNum').textContent=i;$('rFt').textContent=h.dist||'—';$('rPar').textContent='Par '+(par||'—');
 const OB=h.ob||[],lbs=[...new Set(OB.map(o=>o.label).filter(Boolean))],ob=OB.filter(o=>!o.label).length,M=h.mandos||[],notes=[h.notes,lbs.length?'OB: '+lbs.join(', '):'',ob?`${ob}${lbs.length?' more':''} OB ${ob>1?'zones':'zone'} drawn`:'',M.length?(M.length>1?M.map((m,j)=>`Mando ${j+1}: pass ${mSide(m)}`).join(' · '):`Mando: pass ${mSide(M[0])}`):''].filter(Boolean).join(' · ');$('rNote').hidden=!notes;$('rNote').textContent=notes?'⚠ '+notes:'';
@@ -1943,16 +1965,28 @@ $('rAddGo').onclick=addMate;$('rName').addEventListener('keydown',e=>{if(e.key==
 $('rCard').onclick=()=>{openCard();$('scFull').click()};
 /* shot tracking + hole stats */
 function lieOf(d){d=Math.round(d);if(d<=33)return{k:'c1',txt:`C1 putt from ${d} ft.`,html:`<b>C1</b> putt · ${d} ft`};if(d<=66)return{k:'c2',txt:`C2 putt from ${d} ft.`,html:`<b>C2</b> putt · ${d} ft`};return{k:'far',txt:`${d} ft to the basket.`,html:`<b>${d} ft</b> to the basket`}}
-function shotsOf(i=S.round.hole){return((S.round.shots||{})[sKey(i)])||[]}
+/* throw tracker: shots per player (me in S.round.shots, others in S.round.pshots[pid]) */
+let trkP='me',trkArm=false;const TRK=()=>S.round.opt?.track||'me';
+function shotsOf(i=S.round.hole,pid=trkP){return(pid==='me'?(S.round.shots||{})[sKey(i)]:((S.round.pshots||{})[pid]||{})[sKey(i)])||[]}
+function setShots(sh,pid=trkP,i=S.round.hole){if(pid==='me'){S.round.shots=S.round.shots||{};S.round.shots[sKey(i)]=sh}else{S.round.pshots=S.round.pshots||{};(S.round.pshots[pid]=S.round.pshots[pid]||{})[sKey(i)]=sh}}
+function scoreFromShots(sh,fin){const pid=trkP,ob=pid==='me'?+(((S.round.st||{})[sKey()]||{}).ob||0):0,n=sh.length+ob;if(fin||getSc(pid)<n)setSc(pid,n);else saveRound()}
+function addThrow(p,inB){const h=curHole();let sh=shotsOf();if(sh.at(-1)?.in){toast('This hole is finished. Undo to change it.');return}
+if(inB){if(!h.basket){scoreFromShots([...sh,{in:true}],true);setShots([...sh]);toast('Hole finished. Map the basket to track putting.');trkArm=false;featKey='';drawRound();drawMap();drawStrokes();return}p={lat:h.basket.lat,lon:h.basket.lon,in:true}}
+sh=[...sh,p];setShots(sh);scoreFromShots(sh,!!inB);
+const prev=sh.length>1?sh.at(-2):h.tee,fl=prev?Math.round(distFt(prev,p)):0,d2b=h.basket&&!inB?Math.round(distFt(p,h.basket)):null,lz=d2b!=null?lieOf(d2b):null,par=parOf(S.round.hole);
+if(trkP==='me'&&lz&&lz.k==='c1'&&par&&sh.length<=par-2){S.round.st=S.round.st||{};S.round.st[sKey()]={...(S.round.st[sKey()]||{}),c1:true};saveRound()}
+const who=trkP==='me'?'':(players().find(x=>x.id===trkP)?.name||'')+': ';
+toast(inB?`${who}In the basket on throw ${sh.length}${fl?` from ${fl} ft`:''}.`:`${who}Throw ${sh.length}${fl?` went ${fl} ft`:''}. `+(lz?lz.txt:''));
+if(inB||TRK()!=='scores'&&S.round.opt?.enter!=='hole')trkArm=false;featKey='';drawRound();drawMap();drawStrokes()}
 function drawShots(){const sh=shotsOf(),h=curHole();$('rUndoT').hidden=!sh.length;$('rShots').hidden=!sh.length;
-const last=sh.at(-1),lz=last&&h.basket?lieOf(distFt(last,h.basket)):null;$('rLie').hidden=!lz;if(lz){$('rLie').className='rlie '+lz.k;$('rLie').innerHTML=lz.html}
+const last=sh.at(-1),lz=last&&!last.in&&h.basket?lieOf(distFt(last,h.basket)):null;$('rLie').hidden=!lz;if(lz){$('rLie').className='rlie '+lz.k;$('rLie').innerHTML=lz.html}
 if(sh.length){const P=[h.tee,...sh];$('rShots').innerHTML=sh.map((p,i)=>{const a=P[i];return`<span>${i+1}: <b>${a?Math.round(distFt(a,p)):'–'}</b> ft</span>`}).join('')}
 const st=((S.round.st||{})[sKey()])||{},ob=+st.ob||0;$('rOBu').hidden=!ob;$('rOBn').textContent=ob?`${ob} OB on this hole · +${ob} in your score`:''}
 function markLie(){if(!me)return null;
-S.round.shots=S.round.shots||{};const k=sKey(),sh=[...shotsOf(),{lat:me.lat,lon:me.lon}];S.round.shots[k]=sh;
-const h=curHole(),prev=sh.length>1?sh.at(-2):h.tee;if(getSc('me')<sh.length)setSc('me',sh.length);else saveRound();
+const k=sKey();if(shotsOf().at(-1)?.in){toast('This hole is finished. Undo to change it.');return null}const sh=[...shotsOf(),{lat:me.lat,lon:me.lon}];setShots(sh);
+const h=curHole(),prev=sh.length>1?sh.at(-2):h.tee;scoreFromShots(sh);
 const fl=prev?Math.round(distFt(prev,sh.at(-1))):0,d2b=h.basket?Math.round(distFt(sh.at(-1),h.basket)):null,lz=d2b!=null?lieOf(d2b):null,par=parOf(S.round.hole);
-if(lz&&lz.k==='c1'&&par&&sh.length<=par-2){S.round.st=S.round.st||{};S.round.st[k]={...(S.round.st[k]||{}),c1:true};saveRound()}
+if(trkP==='me'&&lz&&lz.k==='c1'&&par&&sh.length<=par-2){S.round.st=S.round.st||{};S.round.st[k]={...(S.round.st[k]||{}),c1:true};saveRound()}
 const acc=me.acc>5?` (GPS ±${Math.round(me.acc*3.28)} ft)`:'';
 toast((fl?`Throw ${sh.length} flew ${fl} ft. `:`Throw ${sh.length} marked. `)+(lz?lz.txt:'')+acc);featKey='';drawRound();drawMap();drawStrokes();
 return{n:sh.length,fl,d2b,lz,from:sh.length>1?'last lie':'tee',noTee:!h.tee,acc:Math.round(me.acc*3.28)}}
@@ -1962,14 +1996,17 @@ const LIE_RE=/\b(this is|that'?s|here'?s|here is)\b[^.?!]*\b(throw|shot|drive|di
 const _ask0=ask;
 ask=async function(q,show){if(S.round?.active&&course()&&LIE_RE.test(q)){
 if(!me){toast('Finding your spot… say it again in a moment');startWatch()}
-else{const m=markLie();if(m){const info=`[Live GPS from my round, hole ${S.round.hole}: I just marked throw ${m.n} where my disc is. `+(m.fl?`It flew ${m.fl} ft from the ${m.from}. `:m.noTee?'The tee is not mapped, so the distance of this throw is unknown. ':'')+(m.d2b!=null?`I'm now ${m.d2b} ft from the basket${m.lz.k==='c1'?', inside Circle 1 (a C1 putt)':m.lz.k==='c2'?', in Circle 2 (a C2 putt)':''}. `:'')+`GPS accuracy is about ±${m.acc} ft. Start your answer by telling me how far that throw went and where I am (C1, C2 or how far out), then tell me what to throw next.]`;
+else{trkP='me';const m=markLie();if(m){const info=`[Live GPS from my round, hole ${S.round.hole}: I just marked throw ${m.n} where my disc is. `+(m.fl?`It flew ${m.fl} ft from the ${m.from}. `:m.noTee?'The tee is not mapped, so the distance of this throw is unknown. ':'')+(m.d2b!=null?`I'm now ${m.d2b} ft from the basket${m.lz.k==='c1'?', inside Circle 1 (a C1 putt)':m.lz.k==='c2'?', in Circle 2 (a C2 putt)':''}. `:'')+`GPS accuracy is about ±${m.acc} ft. Start your answer by telling me how far that throw went and where I am (C1, C2 or how far out), then tell me what to throw next.]`;
 return _ask0(q+'\n\n'+info,show||q)}}}
 return _ask0(q,show)};
-$('rUndoT').onclick=()=>{const k=sKey(),sh=shotsOf().slice(0,-1);S.round.shots[k]=sh;if(getSc('me')>sh.length&&getSc('me')===sh.length+1)setSc('me',sh.length);else saveRound();featKey='';drawRound();drawMap();drawStrokes()};
+$('rUndoT').onclick=()=>{const old=shotsOf(),sh=old.slice(0,-1),pid=trkP,ob=pid==='me'?+(((S.round.st||{})[sKey()]||{}).ob||0):0;setShots(sh);if(getSc(pid)===old.length+ob)setSc(pid,sh.length?sh.length+ob:0);else saveRound();featKey='';drawRound();drawMap();drawStrokes()};
 /* OB (Edgar, Dec 24): each tap adds a 1-throw penalty to your score on this hole; if no score yet, it's added when you first tap + or − */
 const obSet=d=>{S.round.st=S.round.st||{};const k=sKey(),o={...(S.round.st[k]||{})},ob=Math.max(0,(+o.ob||0)+d);if(ob===(+o.ob||0))return;o.ob=ob;S.round.st[k]=o;const cur=getSc('me');if(cur>0)setSc('me',Math.max(1,cur+d));else saveRound();drawRound();drawStrokes();if(d>0)toast(cur>0?'OB: 1 penalty throw added':'OB noted. The penalty is added when you enter your score')};
 $('rOB').onclick=()=>obSet(1);$('rOBu').onclick=()=>obSet(-1);
 $('rAsk').onclick=()=>openJarvis();
+$('rWho').onclick=e=>{const b=e.target.closest('[data-tp]');if(!b)return;trkP=b.dataset.tp;trkArm=false;featKey='';drawRound();drawMap()};
+$('rTap').onclick=()=>{trkArm=!trkArm;drawTrk();if(trkArm)toast('Tap the map where the disc landed')};
+$('rIn').onclick=()=>addThrow(null,true);
 $('rWx').onclick=()=>{wxT=Date.now();toast('Updating weather…');liveWx(false).then(()=>{drawRWx();toast(windInfo().text)})};
 /* ⋯ round menu */
 function closeMenu(){$('mMenu').hidden=true;$('mMore').setAttribute('aria-expanded','false');const b=$('mEnd');b.dataset.sure='';b.firstChild.textContent='Save round';const x=$('mDiscard');x.dataset.sure='';x.firstChild.textContent='Discard round'}
@@ -1982,11 +2019,12 @@ const pad2=x=>String(x).padStart(2,'0'),dtLocal=ms=>{const d=new Date(ms);return
 function fillRoundOpts(){const c=course(),n=c?c.holes.length:18,st=S.round.start||1;
 $('mmStart').innerHTML=Array.from({length:n},(_,k)=>`<option value="${k+1}"${k+1===st?' selected':''}>Hole ${k+1}</option>`).join('');
 $('mmDate').value=dtLocal(S.round.started||Date.now());$('mmDate').max=dtLocal(Date.now()+6e4);
-$('moStats').checked=!S.round.noStats;$('moPen').checked=!RO().noPen;$('moHide').checked=!!RO().hideTot;$('moTee').checked=!!RO().tee;
+$('mmTrk').value=TRK();$('mmEnt').value=RO().enter||'each';$('moStats').checked=!S.round.noStats;$('moPen').checked=!RO().noPen;$('moHide').checked=!!RO().hideTot;$('moTee').checked=!!RO().tee;
 const off=(S.round.off||[]).length;$('mmScoreS').textContent=off?`Scores off for ${off} player${off>1?'s':''}`:"Everyone's scores are on"}
 function optChanged(){saveRound();if(S.round.rid&&S.plays.some(x=>x.id===S.round.rid))archiveRound();drawRound()}
 $('mmX').onclick=e=>{e.stopPropagation();closeMenu()};
 $('moStats').onchange=e=>{S.round.noStats=!e.target.checked;optChanged();toast(e.target.checked?'This round counts in your stats':'This round won\'t count in your stats or rating')};
+$('mmTrk').onchange=e=>{RO().track=e.target.value;optChanged()};$('mmEnt').onchange=e=>{RO().enter=e.target.value;optChanged()};
 $('moPen').onchange=e=>{RO().noPen=!e.target.checked;optChanged()};
 $('moHide').onchange=e=>{RO().hideTot=e.target.checked;optChanged()};
 $('moTee').onchange=e=>{RO().tee=e.target.checked;optChanged()};
@@ -2325,6 +2363,7 @@ const loc=p=>p===L.me?'me':p,key=(p,h)=>p+':'+h;
 const holes=()=>course()?.holes.length||0;
 // Live players need server-style ids. Their scores, team spots and scores-off setting move with them.
 function reid(p){const id=newId();if(S.round.mates?.[p.id]){S.round.mates[id]=S.round.mates[p.id];delete S.round.mates[p.id]}
+if(S.round.pshots?.[p.id]){S.round.pshots[id]=S.round.pshots[p.id];delete S.round.pshots[p.id]}
 const sw=x=>x===p.id?id:x;S.round.teams=(S.round.teams||[]).map(t=>t.map(sw));S.round.off=(S.round.off||[]).map(sw);return{...p,id}}
 // Note what changed on this phone since the server last heard from us.
 function diff(){const out=[];if(!bound())return out;const now=Date.now();
