@@ -390,6 +390,10 @@ body.pastmode #rThrow,body.pastmode #rUndoT,body.pastmode #rAsk,body.pastmode #r
 #rAddB,#rName,#rAddGo,#cardSheet .scadd{display:none!important}
 
 #mJarvis{display:none!important}
+
+.mando-ic{background:none;border:0}.mdo{position:relative;width:40px;height:40px}.mdo svg{display:block}.mdo b{position:absolute;left:0;top:0;width:40px;height:40px;display:grid;place-items:center;font:800 12px Barlow,sans-serif;color:#1a1a1a}
+.oblbl-ic{background:none;border:0}.oblbl{position:absolute;left:0;top:0;transform:translate(-50%,-50%) rotate(var(--rot,0deg));white-space:nowrap;background:#ff3b30;color:#fff;font:700 11px Barlow,sans-serif;padding:2px 7px;border-radius:7px;border:1.5px solid #fff;box-shadow:0 1px 4px rgb(0 0 0/.35)}
+.obin{display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:10px 12px;border-radius:10px;border:1px solid rgb(255 255 255/.25);background:rgb(0 0 0/.25);color:inherit;font-size:16px}.obin[hidden]{display:none}
 #ov{z-index:80}#toast{z-index:90}
 .acct{display:flex;gap:12px;align-items:center;justify-content:space-between}
 .acct p{margin:2px 0 0}
@@ -713,6 +717,7 @@ nav button,.ptog button{position:relative}.ptog.three{grid-template-columns:repe
 <div class="mfoot alt" id="mFootDraw" hidden>
 <div class="mmsg" id="dMsg">Pick what to draw, then tap the map.</div>
 <div class="row dtools"><button class="b" data-tool="path" aria-pressed="false">Bend</button><button class="b" data-tool="ob" aria-pressed="false">OB line</button><button class="b" data-tool="zone" aria-pressed="false">OB area</button><button class="b" data-tool="mando" aria-pressed="false">Mando</button><button class="b" data-tool="drop" aria-pressed="false">Drop zone</button></div>
+<input id="dObL" class="obin" hidden maxlength="40" placeholder="What is OB here? e.g. Curb and beyond" aria-label="OB label">
 <div class="row"><button class="b" id="dFinish" hidden>Finish this line</button><button class="b lite" id="dUndo">Undo</button><button class="b lite" id="dClear">Clear drawings</button><button class="b pp" id="dDone">Done</button></div>
 </div>
 
@@ -987,7 +992,7 @@ normBags();const bag=S.discs.filter(d=>inB(d));
 return`PLAYER: ${p.hand}-handed, mostly ${p.style}. Furthest backhand ${p.max?p.max+' ft':'unknown'}${p.fhMax?', furthest forehand '+p.fhMax+' ft':''}.${p.max||p.fhMax?' Power scale: '+[100,90,75,50].map(x=>x+'% = '+[p.max?Math.round(p.max*x/100)+' ft BH':'',p.fhMax?Math.round(p.fhMax*x/100)+' ft FH':''].filter(Boolean).join(' / ')).join(', ')+'.':''}${p.notes?' Notes: '+p.notes:''}
 BAG "${bagName()}" (name, type, speed/glide/turn/fade, stability adjustment, weight, notes). When a disc has a stability adjustment, trust it over the stock numbers when picking discs and lines:
 ${bag.length?bag.map(d=>`- ${d.brand} ${d.name} ${d.plastic||''} | ${d.type} | ${flight(d)}${+d.stab?` | flies ${Math.abs(d.stab)} point${Math.abs(d.stab)>1?'s':''} more ${d.stab>0?'OVERSTABLE':'UNDERSTABLE'} than these numbers (player's own disc)`:''}${d.weight?' | '+d.weight+'g':''}${d.wear?' | '+d.wear:''}${d.notes?' | '+d.notes:''}`).join('\n'):'(empty — say so and give generic advice by disc type)'}
-HOLE: ${c?`${c.name}${c.layout?' ('+c.layout+')':''}, hole ${S.round.hole}`:'single hole'}. ${h.dist?h.dist+' ft':'distance unknown'}, ${h.par?'par '+h.par:'par unknown'}, ${h.elev||'flat'}${h.bear?', throwing toward '+h.bear:''}.${h.notes?' Shape/hazards: '+h.notes:''}${S.round.strokes?.[sKey()]?` Player has thrown ${S.round.strokes[sKey()]} shot(s) on this hole so far.`:''}
+HOLE: ${c?`${c.name}${c.layout?' ('+c.layout+')':''}, hole ${S.round.hole}`:'single hole'}. ${h.dist?h.dist+' ft':'distance unknown'}, ${h.par?'par '+h.par:'par unknown'}, ${h.elev||'flat'}${h.bear?', throwing toward '+h.bear:''}.${h.notes?' Shape/hazards: '+h.notes:''}${(h.mandos||[]).length?' Mando'+(h.mandos.length>1?'s':'')+': '+h.mandos.map(m=>'must pass '+(m.side==='R'?'right':'left')+' of it').join('; ')+' (missing a mando is a penalty).':''}${(h.ob||[]).some(o=>o.label)?' OB: '+[...new Set(h.ob.map(o=>o.label).filter(Boolean))].join(', ')+'.':(h.ob||[]).length?' OB is drawn on this hole.':''}${S.round.strokes?.[sKey()]?` Player has thrown ${S.round.strokes[sKey()]} shot(s) on this hole so far.`:''}
 WEATHER: ${w.temp!==''&&w.temp!=null?w.temp+'°F, ':''}${w.spd?'wind '+w.spd+' mph from '+(w.dir||'?'):'calm or unknown wind'}${w.gust?', gusts '+w.gust:''}${w.cond?', '+w.cond:''}. Relative to the hole: ${wi.text}`}
 const SYS0=`You are an expert disc golf caddy. Recommend only discs from the player's BAG. Account for the player's hand and throw (for a right-hand backhand thrower turn goes right and fade goes left; mirror that for left-hand backhand and right-hand forehand). Wind rules: headwind makes discs play less stable (more turn) so go more stable; tailwind makes them more stable, so go less stable and add glide; crosswind from the right on a RHBH hyzer pushes the disc down, an anhyzer into the wind lifts. Cold air (under 50°F) costs distance, so club up. Wet conditions: favor grippy plastic and controlled throws.
 Answer in this shape, short, plain text, no tables:
@@ -1608,6 +1613,12 @@ function distFt(a,b){const dLa=rad(b.lat-a.lat),dLo=rad(b.lon-a.lon);const h=Mat
 function brg(a,b){const y=Math.sin(rad(b.lon-a.lon))*Math.cos(rad(b.lat)),x=Math.cos(rad(a.lat))*Math.sin(rad(b.lat))-Math.sin(rad(a.lat))*Math.cos(rad(b.lat))*Math.cos(rad(b.lon-a.lon));return(Math.atan2(y,x)*180/Math.PI+360)%360}
 const ft=m=>Math.round(m*3.28084);
 const toast2=t=>toast(t);
+function destPt(p,b,f){const d=f/3.28084/RE,br=rad(b),la=rad(p.lat),lo=rad(p.lon),la2=Math.asin(Math.sin(la)*Math.cos(d)+Math.cos(la)*Math.sin(d)*Math.cos(br)),lo2=lo+Math.atan2(Math.sin(br)*Math.sin(d)*Math.cos(la),Math.cos(d)-Math.sin(la)*Math.sin(la2));return{lat:la2*180/Math.PI,lon:lo2*180/Math.PI}}
+/* fairway direction at a point: bearing of the nearest tee-to-basket segment */
+function fwBrg(h,p){const P=[h.tee,...(h.path||[]),h.basket].filter(Boolean);if(P.length<2)return h.bearDeg||0;let bi=1,bd=1e18;for(let i=1;i<P.length;i++){const m={lat:(P[i-1].lat+P[i].lat)/2,lon:(P[i-1].lon+P[i].lon)/2},d=distFt(m,p);if(d<bd){bd=d;bi=i}}return brg(P[bi-1],P[bi])}
+const mSide=m=>m.side==='R'?'right':'left';
+function mandoIcon(fb,side){const ax=side==='R'?33:7;return Lf.divIcon({className:'mando-ic',iconSize:[40,40],iconAnchor:[20,20],html:`<div class="mdo" style="transform:rotate(${Math.round(fb)}deg)"><svg viewBox="0 0 40 40" width="40" height="40"><path d="M${ax} 31V12" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M${ax} 31V13" stroke="#f5c400" stroke-width="3.5" stroke-linecap="round"/><path d="M${ax-6} 15L${ax} 6L${ax+6} 15Z" fill="#f5c400" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/><circle cx="20" cy="20" r="9.5" fill="#f5c400" stroke="#fff" stroke-width="2.5"/></svg><b style="transform:rotate(calc(var(--rot,0deg) - ${Math.round(fb)}deg))">M</b></div>`})}
+function obLbl(o){const P=o.pts;let c;if(o.zone){c={lat:P.reduce((s,x)=>s+x.lat,0)/P.length,lon:P.reduce((s,x)=>s+x.lon,0)/P.length}}else{c=P[Math.floor((P.length-1)/2)];if(P.length%2===0){const d=P[P.length/2];c={lat:(c.lat+d.lat)/2,lon:(c.lon+d.lon)/2}}}return Lf.marker(ll(c),{interactive:false,icon:Lf.divIcon({className:'oblbl-ic',iconSize:[0,0],html:`<div class="oblbl">${esc(o.label)}</div>`})})}
 function gpsOnce(){return new Promise((res,rej)=>{if(!navigator.geolocation)return rej({code:2});navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,alt:p.coords.altitude}),rej,{enableHighAccuracy:true,timeout:15000,maximumAge:30000})})}
 // Collect fixes for a few seconds and average the best ones, weighted by accuracy.
 function gpsAverage(onTick){return new Promise((res,rej)=>{if(!navigator.geolocation)return rej({code:2});
@@ -1724,18 +1735,18 @@ sizeWrap();if(on){map.dragging.disable();if(me)map.setView([me.lat,me.lon],Math.
 $('mHead').onclick=()=>setHead(!headUp);
 $('mMe').onclick=()=>{if(!me){toast('Finding you…');startWatch();return}map.setView([me.lat,me.lon],Math.max(map.getZoom()||0,18))};
 /* drawing */
-const TOOLMSG={path:'Tap where the fairway bends, in order from the tee. The distance follows the bends.',ob:'Tap along the OB line, then tap Finish this line.',zone:'Tap around the OB area, then tap Finish this line.',mando:'Tap where the mando tree or pole is.',drop:'Tap where the drop zone is.'};
+const TOOLMSG={path:'Tap where the fairway bends, in order from the tee. The distance follows the bends.',ob:'Tap along the OB line, then tap Finish this line. Name it below if you like.',zone:'Tap around the OB area, then tap Finish this line. Name it below if you like.',mando:'Tap where the mando tree or pole is. Tap it again to switch the side to pass.',drop:'Tap where the drop zone is.'};
 function setTool(t){if(draft.length&&t!==tool)finishDraft();tool=tool===t?null:t;document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===tool));
-$('dMsg').textContent=tool?TOOLMSG[tool]:'Pick what to draw, then tap the map.';$('dFinish').hidden=true;featKey='';drawFeat()}
+$('dMsg').textContent=tool?TOOLMSG[tool]:'Pick what to draw, then tap the map.';$('dObL').hidden=!(tool==='ob'||tool==='zone');$('dFinish').hidden=true;featKey='';drawFeat()}
 function commit(){const h=holeObj();recalc(h);saveHole();renderCaddy();featKey='';drawMap()}
 function drawTap(p){const h=holeObj();
 if(tool==='path'){if(!h.tee||!h.basket){toast('Mark the tee and basket first');return}
 const P=[h.tee,...(h.path||[]),h.basket];let bi=0,bd=1e18;for(let i=1;i<P.length;i++){const m={lat:(P[i-1].lat+P[i].lat)/2,lon:(P[i-1].lon+P[i].lon)/2},d=distFt(m,p);if(d<bd){bd=d;bi=i-1}}
 const path=[...(h.path||[])];path.splice(bi,0,p);h.path=path;commit();$('dMsg').textContent=`Bend added. Hole is now ${h.dist} ft along the fairway.`}
-else if(tool==='mando'){h.mandos=[...(h.mandos||[]),p];commit();$('dMsg').textContent='Mando added.'}
+else if(tool==='mando'){const M=h.mandos||[],k=M.findIndex(m=>distFt(m,p)<25);if(k>=0){M[k]={...M[k],side:M[k].side==='R'?'L':'R'};h.mandos=[...M];commit();$('dMsg').textContent=`Mando: pass ${mSide(M[k])}. Tap it again to switch sides.`}else{h.mandos=[...M,{...p,side:'L'}];commit();$('dMsg').textContent='Mando added: pass left of it. Tap the mando again to switch to right.'}}
 else if(tool==='drop'){h.drops=[...(h.drops||[]),p];commit();$('dMsg').textContent='Drop zone added.'}
 else{draft.push(p);$('dFinish').hidden=draft.length<(tool==='zone'?3:2);featKey='';drawFeat()}}
-function finishDraft(){const t=tool,need=t==='zone'?3:2;if(draft.length>=need){const h=holeObj();h.ob=[...(h.ob||[]),{pts:draft,zone:t==='zone'}];draft=[];commit();toast(t==='zone'?'OB area saved':'OB line saved')}else draft=[];$('dFinish').hidden=true;featKey='';drawFeat()}
+function finishDraft(){const t=tool,need=t==='zone'?3:2;if(draft.length>=need){const h=holeObj();const lb=($('dObL').value||'').trim().slice(0,40);h.ob=[...(h.ob||[]),{pts:draft,zone:t==='zone',...(lb?{label:lb}:{})}];draft=[];commit();toast((t==='zone'?'OB area saved':'OB line saved')+(lb?': '+lb:''))}else draft=[];$('dFinish').hidden=true;featKey='';drawFeat()}
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
 $('dFinish').onclick=()=>{finishDraft();$('dMsg').textContent=TOOLMSG[tool]||''};
 $('dUndo').onclick=()=>{if(draft.length){draft.pop();$('dFinish').hidden=draft.length<(tool==='zone'?3:2);featKey='';drawFeat();return}
@@ -1751,7 +1762,8 @@ function holeFeat(g,h,n){const P=[h.tee,...(h.path||[]),h.basket].filter(Boolean
 (h.ob||[]).forEach(o=>{if(o.zone)Lf.polygon(o.pts.map(ll),{color:'#ff3b30',weight:2,fillColor:'#ff3b30',fillOpacity:.25,interactive:false}).addTo(g);else Lf.polyline(o.pts.map(ll),{color:'#ff3b30',weight:4,interactive:false}).addTo(g)});
 if(n&&P.length>1)Lf.polyline(P.map(ll),{color:'#fff',weight:2,dashArray:'6 8',opacity:.7,interactive:false}).addTo(g);
 if(!n)(h.path||[]).forEach(p=>Lf.circleMarker(ll(p),{radius:4,color:'#fff',weight:2,fillColor:'#2a6b52',fillOpacity:1,interactive:false}).addTo(g));
-(h.mandos||[]).forEach(p=>Lf.marker(ll(p),{icon:pin(MANDO_SVG,28),interactive:false}).addTo(g));
+(h.mandos||[]).forEach(p=>{const fb=fwBrg(h,p);if(!n)Lf.polyline([ll(p),ll(destPt(p,fb+(p.side==='R'?-90:90),60))],{color:'#ff3b30',weight:4,dashArray:'2 7',lineCap:'round',opacity:.9,interactive:false}).addTo(g);Lf.marker(ll(p),{icon:mandoIcon(fb,p.side),interactive:false}).addTo(g)});
+if(!n)(h.ob||[]).forEach(o=>{if(o.label)obLbl(o).addTo(g)});
 (h.drops||[]).forEach(p=>Lf.marker(ll(p),{icon:pin(DROP_SVG,30),interactive:false}).addTo(g));
 if(!n&&h.basket&&(panel==='round'||panel==='hole')){[[10.06,'C1'],[20.12,'C2']].forEach(([m])=>Lf.circle(ll(h.basket),{radius:m,color:'#fff',weight:1.5,opacity:.85,dashArray:'4 5',fill:false,interactive:false}).addTo(g))}
 if(!n&&panel==='round'){const sh=shotsOf(),P=[h.tee,...sh].filter(Boolean);if(P.length>1)Lf.polyline(P.map(ll),{color:'#ff6b1a',weight:3,interactive:false}).addTo(g);
@@ -1776,7 +1788,7 @@ const keep=(k,p,mk)=>{if(!p){lay[k]?.remove();delete lay[k];return}if(lay[k])lay
 const showMe=me;keep('acc',showMe&&[me.lat,me.lon],p=>Lf.circle(p,{radius:me.acc,color:'#2f8bff',weight:1,fillOpacity:.12,interactive:false}));if(lay.acc&&me)lay.acc.setRadius(me.acc);
 keep('me',showMe&&[me.lat,me.lon],p=>Lf.marker(p,{icon:pin(meSvg(),64),interactive:false,zIndexOffset:1000}));const el=lay.me?.getElement();if(el)el.innerHTML=meSvg();
 const toB=mode==='hole'&&(panel==='hole'||panel==='round')&&me&&h.basket&&distFt(me,h.basket)<1500;if(toB){const L=[[me.lat,me.lon],ll(h.basket)];if(lay.m2b)lay.m2b.setLatLngs(L);else lay.m2b=Lf.polyline(L,{color:'#ff6b1a',weight:3,opacity:.9,interactive:false}).addTo(map)}else{lay.m2b?.remove();delete lay.m2b}
-$('mapwrap').style.transform=rotDeg()?`rotate(${-rotDeg()}deg)`:'';syncDrag();drawFinder()}
+$('mapwrap').style.transform=rotDeg()?`rotate(${-rotDeg()}deg)`:'';$('mapwrap').style.setProperty('--rot',rotDeg()+'deg');syncDrag();drawFinder()}
 function drawFinder(){if(panel==='round'){drawRoundDist();return}if(panel!=='hole')return;const h=curHole(),c=course(),t=h.basket,par=c?.holes[S.round.hole-1]?.par;let msg='';
 $('mDist').innerHTML=`${h.dist||'—'} ft${par?` <small style="font-size:20px;opacity:.8">Par ${par}</small>`:''}`;
 if(!me)msg='Tee to basket. Finding you…';else{const d=Math.round(distFt(me,t)),b=brg(me,t),rel=b-(heading??rotDeg()),n=((rel%360)+540)%360-180;$('arrow').style.transform=`rotate(${rel}deg)`;
@@ -1818,7 +1830,7 @@ const back=()=>S.round.active&&course()?'round':'hole';
 function drawRound(){checkTurn();$('rAsk').textContent='💬 '+caddyName();const c=course(),h=curHole(),i=S.round.hole,par=parOf(i),mapped=h.tee&&h.basket;
 {const n=c?c.holes.length:0;let k=0;for(let x=1;x<=n;x++)if(getSc('me',x))k++;$('rSave').hidden=!(n&&k===n)}
 $('rNum').textContent=i;$('rFt').textContent=h.dist||'—';$('rPar').textContent='Par '+(par||'—');
-const ob=(h.ob||[]).length,notes=[h.notes,ob?`${ob} OB ${ob>1?'zones':'zone'} drawn`:''].filter(Boolean).join(' · ');$('rNote').hidden=!notes;$('rNote').textContent=notes?'⚠ '+notes:'';
+const OB=h.ob||[],lbs=[...new Set(OB.map(o=>o.label).filter(Boolean))],ob=OB.filter(o=>!o.label).length,M=h.mandos||[],notes=[h.notes,lbs.length?'OB: '+lbs.join(', '):'',ob?`${ob}${lbs.length?' more':''} OB ${ob>1?'zones':'zone'} drawn`:'',M.length?(M.length>1?M.map((m,j)=>`Mando ${j+1}: pass ${mSide(m)}`).join(' · '):`Mando: pass ${mSide(M[0])}`):''].filter(Boolean).join(' · ');$('rNote').hidden=!notes;$('rNote').textContent=notes?'⚠ '+notes:'';
 $('rFollow').hidden=!mapped;$('rFollow').setAttribute('aria-pressed',headUp);
 $('rRows').innerHTML=players().map(pl=>{const n=getSc(pl.id),T=totals(pl.id);
 return`<div class="scr"><div><div class="nm">${esc(pl.name)}</div><div class="tot">${T.k?`${T.t} thru ${T.k} · <span class="${T.vp<0?'sc-u':T.vp>0?'sc-o':''}">${vpTxt(T.vp)}</span>`:'E (0)'}</div></div><span></span>
