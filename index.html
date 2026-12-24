@@ -302,6 +302,12 @@ input.sw{appearance:none!important;-webkit-appearance:none!important;box-sizing:
 input.sw::before{content:'';position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgb(0 0 0/.25);transition:transform .2s cubic-bezier(.3,.7,.4,1)}
 input.sw:checked{background:var(--acc)}input.sw:checked::before{transform:translateX(20px)}
 .epgrid input.epn{width:38px;min-width:38px;min-height:34px;padding:4px 2px;text-align:center;font-size:16px;border-radius:8px}.epgrid td{padding:2px}.epname{display:flex;gap:4px;align-items:center;min-width:120px}.epname input{width:96px;min-height:34px;font-size:16px;padding:4px 6px}.epname .x{min-height:30px;padding:2px 8px}
+.pfl{line-height:1.6;margin:2px 0 8px}.pfk{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:14px;margin:6px 0;overflow:hidden}.pfk>div{display:grid;justify-items:center;padding:10px 6px;gap:2px}.pfk>div+div{border-left:1px solid var(--line)}.pfk b{font-size:22px}.pfk span{font-size:12.5px;color:var(--mute)}
+.pfw{display:flex;justify-content:space-between;font-size:13px;margin:4px 2px 8px}.plhl{display:grid;gap:6px;margin:8px 0}.plnotes{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0}.plnotes p{margin:4px 0 0;white-space:pre-wrap}
+.psl{display:flex;justify-content:space-between;font-weight:600;margin:4px 2px}#psN{width:100%;margin-bottom:8px}#psT{width:100%;font-size:16px}.psnote{background:color-mix(in srgb,var(--acc) 14%,transparent);border-radius:10px;padding:8px 10px;font-size:13.5px}
+.psfeel{display:flex;justify-content:space-between;gap:6px}.psfeel button{flex:1;aspect-ratio:1;max-width:56px;border-radius:50%;border:1.5px solid var(--line);background:none;font-size:26px;cursor:pointer;padding:0}.psfeel button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,transparent);transform:scale(1.08)}
+#psGo{position:sticky;bottom:0;z-index:2;box-shadow:0 -8px 18px rgb(0 0 0/.18)}
+.pscad button{font-size:24px;color:var(--mute)}.pscad button[aria-pressed=true]{color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}.pscadv{color:var(--acc);letter-spacing:2px}
 .gps{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
 .gps .b{flex:1 1 120px}
 #mapv{position:fixed;inset:0;z-index:20;background:#000;overflow:hidden}
@@ -726,8 +732,9 @@ nav button,.ptog button{position:relative}.ptog.three{grid-template-columns:repe
 <div class="ov" id="ov" hidden><div class="card" id="ovc" role="dialog" aria-modal="true"></div></div>
 <div class="ov" id="playSheet" hidden><div class="card">
 <div class="row" style="justify-content:space-between"><div><h2 id="plTitle">Round</h2><span class="mute" id="plSub"></span></div><button class="b s p" data-close>Done</button></div>
+<div id="plTop"></div>
 <div id="plGrid"></div>
-<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="b s" id="plEdit">Edit round</button><button class="b s" id="plShare">Share card</button><button class="b s" id="plDel">Delete this round</button></div>
+<div class="row" style="justify-content:flex-end;margin-top:12px;flex-wrap:wrap"><button class="b s" id="plPers">✎ Personalize</button><button class="b s" id="plEdit">Edit scores</button><button class="b s" id="plShare">Share card</button><button class="b s" id="plDel">Delete this round</button></div>
 </div></div>
 <div class="toast" id="toast" hidden></div>
 
@@ -878,7 +885,7 @@ function archiveRound(done){const c=course();if(!c)return;const n=c.holes.length
 const ps=P.map(pl=>({name:pl.name,me:pl.id==='me',scores:Array.from({length:n},(_,k)=>getSc(pl.id,k+1)),...(pl.id!=='me'&&S.round.pshots?.[pl.id]?{shots:Array.from({length:n},(_,k)=>S.round.pshots[pl.id][sKey(k+1)]||null)}:{})}));if(!ps.some(x=>x.scores.some(Boolean)))return;
 if(!S.round.rid){S.round.rid=uid();S.round.started=S.round.started||Date.now()}
 const old=S.plays.find(x=>x.id===S.round.rid);
-const rec={id:S.round.rid,courseId:c.id,course:c.name,layout:S.round.layout||c.layout||'',city:c.city||'',started:S.round.started||Date.now(),updated:S.round.past||old?.past?S.round.started:Date.now(),...(S.round.past||old?.past?{past:true}:{}),...(P.some(p=>p.team)?{teams:true}:{}),...(S.round.noStats||(S.round.off||[]).includes('me')?{noStats:true}:{}),done:!!(done||old?.done),pars:c.holes.map(h=>+h.par||0),players:ps,st:Array.from({length:n},(_,k)=>(S.round.st||{})[sKey(k+1)]||null),shots:Array.from({length:n},(_,k)=>(S.round.shots||{})[sKey(k+1)]||null),tees:c.holes.map(h=>h.tee||null),dists:c.holes.map(h=>+h.dist||0),diff:c.diff||'',walk:Math.round(S.round.walk||0)};
+const rec={id:S.round.rid,courseId:c.id,course:c.name,layout:S.round.layout||c.layout||'',city:c.city||'',started:S.round.started||Date.now(),updated:S.round.past||old?.past?S.round.started:Date.now(),...(S.round.past||old?.past?{past:true}:{}),...(P.some(p=>p.team)?{teams:true}:{}),...(S.round.noStats||(S.round.off||[]).includes('me')?{noStats:true}:{}),...(S.round.meta||{}),...(old?.wx?{wx:old.wx}:S.weather&&(S.weather.temp!==''&&S.weather.temp!=null||+S.weather.spd)?{wx:{t:S.weather.temp,s:S.weather.spd,d:S.weather.dir||''}}:{}),...(old?.ended?{ended:old.ended}:done&&!S.round.past?{ended:Date.now()}:{}),done:!!(done||old?.done),pars:c.holes.map(h=>+h.par||0),players:ps,st:Array.from({length:n},(_,k)=>(S.round.st||{})[sKey(k+1)]||null),shots:Array.from({length:n},(_,k)=>(S.round.shots||{})[sKey(k+1)]||null),tees:c.holes.map(h=>h.tee||null),dists:c.holes.map(h=>+h.dist||0),diff:c.diff||'',walk:Math.round(S.round.walk||0)};
 S.plays=[rec,...S.plays.filter(x=>x.id!==rec.id)];put('play-'+rec.id,{kind:'play',...rec});renderPlays()}
 const plTot=(pl,pars)=>{let t=0,vp=0,k=0;pl.scores.forEach((x,i)=>{if(x){t+=x;k++;if(pars[i])vp+=x-pars[i]}});return{t,vp,k}};
 const plDate=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
@@ -886,18 +893,20 @@ let rnY='all',rnB='date';
 document.addEventListener('click',e=>{if(e.target.closest('#rnAdd'))pastRound()});
 function renderPlays(){if(!FV){renderStats();renderHome()}{const ab=$('rnAdd');if(ab)ab.hidden=typeof FV!=='undefined'&&!!FV}const el=$('plays');if(!el)return;const yr=new Date().getFullYear();$('rnYrB').textContent=yr;
 const all=[...S.plays].sort((a,b)=>a.started-b.started);const meOf=r=>r.players.find(x=>x.me)||r.players[0];
-const notes={};const bestC={},cntC={};all.forEach((r,k)=>{const T=plTot(meOf(r),r.pars),full=T.k===r.pars.length;cntC[r.courseId]=(cntC[r.courseId]||0)+1;
+const notes={};PHL={};const bestC={},cntC={};all.forEach((r,k)=>{const hl=PHL[r.id]=[];const T=plTot(meOf(r),r.pars),full=T.k===r.pars.length;cntC[r.courseId]=(cntC[r.courseId]||0)+1;
 const n=k+1;let t='';if([5,10,25,50,100,150,200,250,500].includes(n))t=`🏅 That was your ${n}th round with DG Caddy!`;
 else if(cntC[r.courseId]===1)t=`📍 Your first round at ${r.course}.`;
 if(full){const b=bestC[r.courseId];if(b!=null&&T.vp<b)t=`📈 Your best round on this course! Excellent work.`;if(b==null||T.vp<b)bestC[r.courseId]=T.vp}
 const rv=roundRating(r);if(rv!=null){if(notes._hi!=null&&rv>notes._hi&&!t)t=`📊 Your highest rated round yet! ✦ ${rtx(rv)}`;notes._hi=Math.max(notes._hi??-1,rv)}
-if(t)notes[r.id]=t});
+if(t)notes[r.id]=t;
+{const me=meOf(r);let bo=0,bd=0,k2=0;me.scores.forEach((x,i)=>{if(!x||!r.pars[i])return;k2++;if(x>r.pars[i])bo++;if(x<r.pars[i])bd++});
+if(t)hl.push(t);if(full&&k2>=9&&!bo)hl.push('🧼 Bogey-free round!');if(bd>=3)hl.push(`🐦 ${bd} birdies this round.`);if(me.scores.some(x=>x===1))hl.push('🎯 You hit an ace!')}});
 let L=all.filter(r=>rnY==='all'||new Date(r.started).getFullYear()===yr).reverse();
 document.querySelectorAll('#rnYr [data-y]').forEach(b=>b.setAttribute('aria-selected',b.dataset.y===rnY));document.querySelectorAll('#rnBy [data-b]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===rnB));
 if(!L.length){el.innerHTML='<p class="mute" style="margin:14px 2px">No rounds yet. Pick a course and tap Play.</p>';return}
 const card=r=>{const live=S.round.rid===r.id&&!r.done,dt=new Date(r.started);
-return`<button class="rcard2" data-pl="${esc(r.id)}"><div class="rc2h"><strong>${esc(r.course)}</strong>${live?'<span class="livep">Live</span>':(()=>{const v=roundRating(r);return v!=null?`<span class="rtgb">✦ ${rtx(v)}</span>`:''})()}</div>
-<div class="mute rc2m">${r.layout?`<span>▪ ${esc(r.layout)}</span>`:''}<span>🕒 ${r.past||r.updated===r.started?dt.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):`${dt.toLocaleDateString(undefined,{month:'short',day:'numeric'})} at ${dt.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}`}</span>${r.city?`<span>📍 ${esc(r.city)}</span>`:''}</div>
+return`<button class="rcard2" data-pl="${esc(r.id)}"><div class="rc2h"><strong>${r.feel!=null?FEELS[r.feel]+' ':''}${esc(r.title||r.course)}${r.vis==='me'?' <span class="mute" title="Only me">🔒</span>':''}</strong>${live?'<span class="livep">Live</span>':(()=>{const v=roundRating(r);return v!=null?`<span class="rtgb">✦ ${rtx(v)}</span>`:''})()}</div>
+<div class="mute rc2m">${r.title?`<span>⛳ ${esc(r.course)}</span>`:''}${r.layout?`<span>▪ ${esc(r.layout)}</span>`:''}<span>🕒 ${r.past||r.updated===r.started?dt.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):`${dt.toLocaleDateString(undefined,{month:'short',day:'numeric'})} at ${dt.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}`}</span>${r.city?`<span>📍 ${esc(r.city)}</span>`:''}</div>
 <div class="rc2p">${r.players.map(pl=>{const T=plTot(pl,r.pars);return`<span class="rc2pl"><span class="fav">${esc(pl.name.slice(0,1).toUpperCase())}</span><span><b>${esc(pl.name)}</b><br><span class="mute">${T.k?`${vpTxt(T.vp)} (${T.t})`:'–'}</span></span></span>`}).join('')}</div>
 ${notes[r.id]?`<div class="rc2n">${esc(notes[r.id])}</div>`:''}</button>`};
 if(rnB==='course'){const G={};L.forEach(r=>{(G[r.course]=G[r.course]||[]).push(r)});el.innerHTML=Object.entries(G).sort((a,b)=>b[1].length-a[1].length).map(([c,rs])=>`<h3 class="rgh">${esc(c)} <span class="mute">· ${rs.length} round${rs.length>1?'s':''}</span></h3>${rs.map(card).join('')}`).join('')}
@@ -906,6 +915,34 @@ $('rnYr').onclick=e=>{const b=e.target.closest('[data-y]');if(b){rnY=b.dataset.y
 $('rnBy').onclick=e=>{const b=e.target.closest('[data-b]');if(b){rnB=b.dataset.b;renderPlays()}};
 let plOpen=null;
 /* edit a saved round: scores, par, players, date and time, include in stats (only this phone's own copy) */
+const FEELS=['😡','🙁','😐','🙂','😄','🥳'];const SHOW_VIS=true;const VISL=v=>(v==='me'?'Only you and the people on this card can see it.':'Your friends and the people on this card can see it. Nobody else can.')+' Your notes, fun factor and caddy meter stay private.';/* turn on once friends' pages filter vis:'me' */let PHL={};
+const fmtMin=m=>m>=60?`${Math.floor(m/60)} hr ${Math.round(m%60)} min`:`${Math.round(m)} min`;
+function playFacts(r){const me=r.players.find(x=>x.me)||r.players[0],T=plTot(me,r.pars),v=roundRating(r),dt=new Date(r.started);
+const when=r.past||r.updated===r.started?dt.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):`${dt.toLocaleDateString(undefined,{month:'short',day:'numeric'})} at ${dt.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}`;
+const mins=!r.past&&r.ended?(r.ended-r.started)/6e4:null,w=r.walk||0;
+return`<div class="mute pfl">⛳ ${esc(r.course)}${r.layout?' · '+esc(r.layout):''}<br>🕒 ${when}${r.city?' · 📍 '+esc(r.city):''}</div>
+<div class="pfk"><div><b class="${T.vp<0?'sc-u':''}">${T.k?vpTxt(T.vp)+' ('+T.t+')':'–'}</b><span>Round score</span></div><div><b>${v!=null?'✦ '+rtx(v):'–'}</b><span>Round rating</span></div></div>
+${w>50?`<div class="pfk"><div><b>👟 ${Math.round(w/2.5).toLocaleString()}</b><span>Steps (est.)</span></div><div><b>📏 ${w>=5280?(w/5280).toFixed(1)+' mi':Math.round(w)+' ft'}</b><span>Distance</span></div></div>`:''}
+${r.wx||mins>3?`<div class="mute pfw"><span>${r.wx?`${r.wx.t!==''&&r.wx.t!=null?r.wx.t+'°F · ':''}${+r.wx.s?'💨 '+r.wx.s+' mph '+(r.wx.d||''):'Calm'}`:''}</span><span>${mins>3&&mins<720?'⏱ '+fmtMin(mins):''}</span></div>`:''}`}
+/* Personalize: name, how it felt, private notes, who can see it. After Save round, its Save button is what finishes the round. */
+function personalize(r,{title='Personalize round',onSave,onBack,note=''}={}){const m={title:r.title||'',feel:r.feel??null,cad:r.cad??null,notes:r.notes||'',vis:r.vis||'public'};
+openOv(`<div class="row" style="justify-content:space-between"><button class="b s" id="psB" aria-label="Back">‹</button><h2 style="flex:1;text-align:center">${esc(title)}</h2><span style="width:40px"></span></div>
+<div class="psbody"><label class="psl"><span>Name your round</span><span class="mute" id="psC">0/80</span></label><input id="psN" maxlength="80" value="${esc(m.title)}" placeholder="${esc(r.course)}">
+${playFacts(r)}${note?`<p class="psnote">${esc(note)}</p>`:''}
+<h3 class="rsh">Fun factor</h3><p class="mute" style="margin:0 0 8px">How did that round feel?</p><div class="psfeel" id="psF">${FEELS.map((e,i)=>`<button data-fe="${i}" aria-pressed="${m.feel===i}" aria-label="Feeling ${i+1} of 6">${e}</button>`).join('')}</div>
+<h3 class="rsh">Caddy meter</h3><p class="mute" style="margin:0 0 8px">How did ${esc(caddyName())} do? <span style="font-size:12px">(only you see this)</span></p><div class="psfeel pscad" id="psK">${[1,2,3,4,5].map(i=>`<button data-ck="${i}" aria-pressed="${m.cad!=null&&i<=m.cad}" aria-label="${i} of 5">★</button>`).join('')}</div>
+<h3 class="rsh">Details</h3><textarea id="psT" rows="3" maxlength="2000" placeholder="Add notes (only you can see this)">${esc(m.notes)}</textarea>
+<div id="psVis" ${SHOW_VIS?'':'hidden'}><h3 class="rsh">Who can see this round?</h3><div class="pseg two" id="psV"><button data-v="me" aria-pressed="${m.vis==='me'}">🔒 Only me</button><button data-v="public" aria-pressed="${m.vis==='public'}">👥 Public</button></div>
+<p class="mute" id="psVl" style="font-size:12.5px;margin:4px 2px 0">${VISL(m.vis)}</p></div></div>
+<button class="b p" id="psGo" style="width:100%;margin-top:12px">Save</button>`);
+const cnt=()=>$('psC').textContent=$('psN').value.length+'/80';cnt();$('psN').oninput=cnt;
+$('psF').onclick=e=>{const b=e.target.closest('[data-fe]');if(!b)return;const v=+b.dataset.fe;m.feel=m.feel===v?null:v;$('psF').querySelectorAll('[data-fe]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.fe===m.feel))};
+$('psK').onclick=e=>{const b=e.target.closest('[data-ck]');if(!b)return;const v=+b.dataset.ck;m.cad=m.cad===v?null:v;$('psK').querySelectorAll('[data-ck]').forEach(x=>x.setAttribute('aria-pressed',m.cad!=null&&+x.dataset.ck<=m.cad))};
+$('psV').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;m.vis=b.dataset.v;$('psV').querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('psVl').textContent=VISL(m.vis)};
+$('psB').onclick=()=>{closeOv();onBack?.()};
+$('psGo').onclick=()=>{m.title=$('psN').value.trim().slice(0,80);m.notes=$('psT').value.trim().slice(0,2000);const out={};if(m.title)out.title=m.title;if(m.feel!=null)out.feel=m.feel;if(m.cad!=null)out.cad=m.cad;if(m.notes)out.notes=m.notes;if(SHOW_VIS)out.vis=m.vis;closeOv();onSave?.(out)}}
+function personalizePlay(id){const r=S.plays.find(x=>x.id===id);if(!r)return;$('playSheet').hidden=true;
+personalize(r,{onBack:()=>openPlay(id),onSave:o=>{const x={...r};delete x.title;delete x.feel;delete x.cad;delete x.notes;if(SHOW_VIS)delete x.vis;Object.assign(x,o);x.updated=x.past?x.started:Date.now();S.plays=S.plays.map(y=>y.id===id?x:y);put('play-'+id,{kind:'play',...x});renderPlays();openPlay(id);toast('Round saved')}})}
 function editPlay(id){const r0=S.plays.find(x=>x.id===id);if(!r0)return;
 if(S.round.active&&S.round.rid===id){toast('This round is still going. Edit it on the round screen, or save it first.');return}
 const r=JSON.parse(JSON.stringify(r0)),n=r.pars.length;$('playSheet').hidden=true;
@@ -932,7 +969,8 @@ r.players.forEach(p=>{if(!p.me&&!p.name.trim())p.name='Player'});
 if(d&&d!==r.started)r.started=d;r.updated=r.past?r.started:Date.now();
 if(!r.teams){if($('epS').checked)delete r.noStats;else r.noStats=true}r.edited=Date.now();
 S.plays=S.plays.map(x=>x.id===id?r:x).sort((a,b)=>b.started-a.started);put('play-'+id,{kind:'play',...r});closeOv();renderPlays();openPlay(id);toast('Round updated')}}
-function openPlay(id){const r=S.plays.find(x=>x.id===id);if(!r)return;plOpen=id;$('plDel').hidden=$('plShare').hidden=!!FV;$('plTitle').textContent=r.course;$('plEdit').onclick=()=>editPlay(id);$('plSub').textContent=[plDate(r.started),r.layout,(()=>{const v=roundRating(r);return v!=null?'Round rating ✦ '+rtx(v):''})()].filter(Boolean).join(' · ');
+function openPlay(id){const r=S.plays.find(x=>x.id===id);if(!r)return;plOpen=id;$('plDel').hidden=$('plShare').hidden=!!FV;$('plTitle').textContent=(r.feel!=null?FEELS[r.feel]+' ':'')+(r.title||r.course);$('plEdit').onclick=()=>editPlay(id);$('plPers').onclick=()=>personalizePlay(id);
+{const hl=PHL[r.id]||[];$('plTop').innerHTML=playFacts(r)+(hl.length?`<div class="plhl">${hl.map(h=>`<div class="rc2n">${esc(h)}</div>`).join('')}</div>`:'')+(r.notes||r.cad?`<div class="plnotes">${r.cad?`<b>Caddy meter</b> <span class="pscadv">${'★'.repeat(r.cad)}${'☆'.repeat(5-r.cad)}</span> <span class="mute">(only you)</span><br>`:''}${r.notes?`<b>Notes</b> <span class="mute">(only you)</span><p>${esc(r.notes)}</p>`:''}</div>`:'')+(SHOW_VIS?`<p class="mute" style="font-size:12.5px;margin:6px 2px">${r.vis==='me'?'🔒 Only you and the people on this card can see this round.':'👥 Public: your friends can see this round.'}</p>`:'')}$('plSub').textContent='';
 const n=r.pars.length;let hd='<th></th>',pr='<td>Par</td>';for(let i=0;i<n;i++){hd+=`<th>${i+1}</th>`;pr+=`<td>${r.pars[i]||'–'}</td>`}hd+='<th>Tot</th><th>±</th>';pr+=`<td>${r.pars.reduce((a,x)=>a+x,0)||'–'}</td><td></td>`;
 const rows=r.players.map(pl=>{let c=`<td>${esc(pl.name)}</td>`;pl.scores.forEach((x,i)=>{const p=r.pars[i];c+=`<td class="${x&&p?(x<p?'b2':x>p?'bo':''):''}">${x||''}</td>`});const T=plTot(pl,r.pars);return`<tr>${c}<td><b>${T.t||''}</b></td><td>${T.k?vpTxt(T.vp):''}</td></tr>`}).join('');
 $('plGrid').innerHTML=`<div class="scgrid"><table><thead><tr>${hd}</tr></thead><tbody><tr class="mute">${pr}</tr>${rows}</tbody></table></div>`;$('plDel').textContent='Delete this round';$('plDel').dataset.sure='';$('playSheet').hidden=false}
@@ -1537,7 +1575,7 @@ $('sfL').innerHTML=L.length?L.map(row).join(''):`<p class="mute">${sfTab==='rece
 draw();$('sfT').onclick=e=>{const b=e.target.closest('[data-sf]');if(b){sfTab=b.dataset.sf;draw()}};$('sfX').onclick=closeOv;
 $('sfL').onclick=e=>{const b=e.target.closest('[data-sfc]');if(b){closeOv();roundSetup(b.dataset.sfc,false,{back:true})}}}
 function refreshRound(){try{if(!$('cardSheet').hidden)drawCard()}catch(e){}try{typeof drawRound==='function'&&drawRound()}catch(e){}renderPlays()}
-function playCourse(p){S.round.courseId=p;S.round.hole=1;S.round.strokes={};S.round.mates={};S.round.shots={};S.round.st={};S.round.walk=0;S.round.rid=uid();S.round.started=Date.now();S.round.past=false;S.round.layout='';S.round.teams=S.round.nextTeams||[];S.round.turn=false;S.round.off=[];S.round.opt={};S.round.pshots={};S.round.noStats=false;delete S.round.nextTeams;S.chat=[];saveRound();tab(typeof startPhoneRound==='function'?'home':'caddy');startRound()}
+function playCourse(p){S.round.courseId=p;S.round.hole=1;S.round.strokes={};S.round.mates={};S.round.shots={};S.round.st={};S.round.walk=0;S.round.rid=uid();S.round.started=Date.now();S.round.past=false;S.round.layout='';S.round.teams=S.round.nextTeams||[];S.round.turn=false;S.round.off=[];S.round.opt={};S.round.pshots={};S.round.meta={};S.round.noStats=false;delete S.round.nextTeams;S.chat=[];saveRound();tab(typeof startPhoneRound==='function'?'home':'caddy');startRound()}
 $('courses').addEventListener('click',e=>{const fv=e.target.closest('[data-fav]');if(fv){const c=S.courses.find(x=>x.id===fv.dataset.fav);c.fav=!c.fav;saveCourse(c);renderCourses();return}const p=e.target.dataset.play,ed=e.target.dataset.ec;if(e.target.dataset.cmap){openCourseMap(e.target.dataset.cmap);return}
 if(p)roundSetup(p);if(ed)courseForm(S.courses.find(c=>c.id===ed))});
 $('addCourse').onclick=()=>courseForm();
@@ -2119,7 +2157,8 @@ ${best?`<p class="mute" style="margin:6px 2px">Best hole: ${best.i} (${vpTxt(bes
 ${final?`<button class="b" id="rvSave" style="width:100%;margin-top:10px">Save round</button><button class="b s" id="rvDel" style="width:100%;margin-top:8px">Discard round</button>`:`<button class="b" id="rvGo" style="width:100%;margin-top:10px">Continue to hole 10</button>`}`);
 $('rvX').onclick=closeOv;
 $('ovc').querySelector('.scgrid').onclick=e=>{const td=e.target.closest('[data-gh]');if(!td)return;closeOv();goHole(+td.dataset.gh)};
-if(final){$('rvSave').onclick=saveRoundNow;$('rvDel').onclick=()=>{const b=$('rvDel');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete this round';return}discardRoundNow()}}
+if(final){$('rvSave').onclick=()=>{closeOv();archiveRound();const r=S.plays.find(x=>x.id===S.round.rid);const miss=scorers().filter(p=>{let k=0;for(let x=1;x<=n;x++)if(getSc(p.id,x))k++;return k<n});
+if(!r){saveRoundNow();return}personalize(r,{title:'Save round',note:miss.length?`Some holes have no score for ${miss.map(p=>p.name).join(', ')}. You can still save, or go back to fill them in.`:'',onBack:()=>roundReview(true),onSave:o=>{S.round.meta=o;saveRoundNow()}})};$('rvDel').onclick=()=>{const b=$('rvDel');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete this round';return}discardRoundNow()}}
 else $('rvGo').onclick=()=>{closeOv();goHole(10)}}
 let lastRH=null;
 function checkTurn(){const c=course(),i=S.round.hole;if(!c||!S.round.active||S.round.turn||c.holes.length<18){lastRH=i;return}
