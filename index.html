@@ -468,6 +468,10 @@ body.noTrk #rThrow,body.noTrk #rUndoT,body.noTrk #rLie,body.noTrk #rShots{displa
 .bpnone{color:#fff;opacity:.7;padding:12px 14px}
 .rlz[hidden]{display:none}
 .rmapit{width:100%;margin:6px 0;border-style:dashed}.rmapit[hidden]{display:none}
+.pvm{position:relative;isolation:isolate;height:min(46vh,420px);border-radius:14px;overflow:hidden;background:#12241c}#pvMap{position:absolute;inset:0;background:#12241c;color:#fff}#pvMap p{padding:16px;color:#fff}
+#pvCr{position:absolute;left:6px;top:6px;z-index:500;font-size:10px;line-height:1.3;padding:2px 6px;border-radius:6px;background:rgba(0,0,0,.45);color:#fff;pointer-events:none;max-width:80%}#pvCr:empty{display:none}#pvAll{position:absolute;right:8px;bottom:8px;z-index:500}
+#pvI{margin:10px 2px;font-size:14.5px}.pvh{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px}.pvh button{flex:none;min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}.pvh button.no{opacity:.5}.pvh button[aria-pressed=true]{background:var(--pine2);color:var(--onpine2,#fff);opacity:1}
+.pvgo{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));padding:8px 0 calc(16px + env(safe-area-inset-bottom));margin-bottom:calc(-16px - env(safe-area-inset-bottom));background:var(--card)}.pvgo .b{width:100%}
 #ov{z-index:80}#toast{z-index:90}
 .acct{display:flex;gap:12px;align-items:center;justify-content:space-between}
 .acct p{margin:2px 0 0}
@@ -1543,9 +1547,10 @@ try{const r=await aiJSON(`${q?`Find disc golf courses matching "${q}" (a course 
 const list=(r.courses||[]).filter(c=>c&&c.name).map(c=>({name:String(c.name),city:c.city||'',nholes:+c.holes||0,center:isFinite(+c.lat)&&isFinite(+c.lon)&&+c.lat?{lat:+c.lat,lon:+c.lon,z:17}:null,miles:c.miles,webRate:+c.rating||0,diff:['Easy','Moderate','Hard','Expert'].includes(c.difficulty)?c.difficulty:'',tags:(c.tags||[]).slice(0,3).map(String),about:c.about||''}));
 S.nearby={title:q?`Results for “${q}”`:'Courses near you',list,at:Date.now(),where,q:q||'',msg:list.length?'':'No courses found. Try another search.'};lsSave()}
 catch(x){S.nearby={list:[],q:q||'',msg:typeof osmCourses==='function'?(osmErr?'Course search is busy right now. Try again in a minute.':'No courses found on OpenStreetMap. Try the town name, or tap “Not listed? Start a course right here”.'):'Search failed. '+(x.message||'')}}drawNear()}
-function addNear(i,play){const c=S.nearby.list[i];if(!c)return;const k=Math.max(1,Math.min(36,c.nholes||18));
-const co={id:uid(),name:c.name,city:c.city,layout:'',holes:Array.from({length:k},()=>({})),src:'',about:c.about,center:c.center,diff:c.diff,tags:c.tags,webRate:c.webRate};S.courses.push(co);saveCourse(co);renderCourses();
-if(play)roundSetup(co.id);else toast(c.name+' saved. Tap Edit, then Look up holes, to fill in the holes.')}
+function addNear(i,play,back){const c=S.nearby.list[i];if(!c)return;const k=Math.max(1,Math.min(36,c.nholes||18));
+const co={id:uid(),name:c.name,city:c.city,layout:'',holes:Array.from({length:k},()=>({})),src:'',about:c.about,center:c.center,diff:c.diff,tags:c.tags,webRate:c.webRate},keep=()=>{if(!S.courses.some(x=>x.id===co.id)){S.courses.push(co);saveCourse(co);renderCourses()}};
+if(play&&typeof coursePreview==='function'){const show=()=>coursePreview(co,{back,play:()=>{keep();roundSetup(co.id,false,{ready:true,back:true,prev:show})}});show();return}
+keep();if(play)roundSetup(co.id);else toast(c.name+' saved. Tap Edit, then Look up holes, to fill in the holes.')}
 $('cNear').addEventListener('click',e=>{const a=e.target.closest('[data-nadd]'),p=e.target.closest('[data-nplay]');if(a)addNear(+a.dataset.nadd);if(p)addNear(+p.dataset.nplay,true)});
 $('cSF').onsubmit=e=>{e.preventDefault();const q=$('cSQ').value.trim();cQ=q;renderCourses();if(q){const hit=S.courses.some(c=>(c.name+' '+(c.city||'')).toLowerCase().includes(q.toLowerCase()));findCourses(q);if(hit)toast('Showing your saved matches and web results')}};
 $('cSQ').oninput=e=>{cQ=e.target.value.trim();renderCourses()};
@@ -1592,7 +1597,7 @@ $('rsI')?.addEventListener('change',e=>{const x=e.target.closest('[data-inv]');i
 $('rsX').onclick=()=>{if(edit){S.round.teams=apply();saveRound();refreshRound()}closeOv()};
 if(!edit){const p2=x=>String(x).padStart(2,'0'),dl=ms=>{const d=new Date(ms);return`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`};$('rsDt').value=dl(Date.now());$('rsDt').max=dl(Date.now()+6e4);
 $('rsP').addEventListener('click',e=>{const b=e.target.closest('[data-so]');if(!b)return;b.dataset.v==='1'?RS.off.add(b.dataset.so):RS.off.delete(b.dataset.so);draw()});
-if($('rsB'))$('rsB').onclick=()=>{closeOv();startFlow()}}
+if($('rsB'))$('rsB').onclick=()=>{closeOv();opt.prev?opt.prev():startFlow()}}
 if(!edit)$('rsGo').onclick=()=>{const t=apply(),st=+$('rsSt').value||1,dt=new Date($('rsDt').value).getTime(),o={noPen:!$('rsPn').checked,hideTot:$('rsH').checked,tee:$('rsTe').checked,track:$('rsTr').value,enter:$('rsEn').value},ns=!$('rsS').checked,off=[...RS.off].filter(id=>id==='me'||P.some(p=>p.id===id));S.round.nextTeams=t;closeOv();playCourse(cid);
 S.round.opt=o;S.round.noStats=ns;S.round.off=off;S.round.start=st;if(dt&&dt<Date.now()-6e4)S.round.started=dt;if(st>1)S.round.hole=st;saveRound();refreshRound();if(st>1&&typeof goHole==='function')goHole(st);
 if(inv.size)setTimeout(async()=>{let ok=0;for(const id of inv){try{await Live.invite(id);ok++}catch(x){}}toast(ok?`Invited ${ok} friend${ok>1?'s':''}. It shows up in their app.`:'Could not send the invites. Tap Live to try again.')},600)}}
@@ -1609,7 +1614,7 @@ if(sfTab==='recent')L=L.filter(c=>last[c.id]).sort((a,b)=>last[b.id]-last[a.id])
 else L.sort((a,b)=>{const x=mi(a),y=mi(b);if(x!=null||y!=null)return(x??1e9)-(y??1e9);return(last[b.id]||0)-(last[a.id]||0)});
 if(sfTab==='near'){/* Edgar (Dec 24): search surrounding courses, then play one and map it as you go */
 const N=S.nearby||{},have=new Set(S.courses.map(c=>c.name.toLowerCase())),W=(N.list||[]).map((c,i)=>({c,i})).filter(x=>!have.has(String(x.c.name).toLowerCase()));
-const wrow=({c,i})=>`<button class="sfc" data-sfn="${i}"><b>${esc(c.name)}</b><span>${[c.city,c.miles!=null&&isFinite(+c.miles)?(+c.miles<10?(+c.miles).toFixed(1):Math.round(c.miles))+' mi':'',c.nholes?c.nholes+' holes':''].filter(Boolean).map(esc).join(' · ')}</span><span class="mute">Not saved yet · tap to play and map it as you go</span></button>`;
+const wrow=({c,i})=>`<button class="sfc" data-sfn="${i}"><b>${esc(c.name)}</b><span>${[c.city,c.miles!=null&&isFinite(+c.miles)?(+c.miles<10?(+c.miles).toFixed(1):Math.round(c.miles))+' mi':'',c.nholes?c.nholes+' holes':''].filter(Boolean).map(esc).join(' · ')}</span><span class="mute">Not saved yet · tap to see it, then map it as you play</span></button>`;
 $('sfL').innerHTML=`<form class="sfsearch" id="sfS"><input id="sfQ" type="search" placeholder="Search a course or city" value="${esc(N.q||'')}" enterkeyhint="search"><button class="b s" type="submit">Search</button><button class="b s" type="button" id="sfMe" aria-label="Courses near me">📍 Near me</button></form><button class="b s sfhere" type="button" id="sfHere">➕ Not listed? Start a course right here</button>`
 +(L.length?`<h3 class="rsh">Your courses</h3>`+L.map(row).join(''):'')
 +'<div id="sfLib"></div>'+(N.msg&&!W.length?`<p class="mute">${esc(N.msg)}</p>`:'')
@@ -1622,12 +1627,12 @@ $('sfL').innerHTML=`<h3 class="rsh">Start a course here</h3><p class="mute" styl
 $('hBack').onclick=draw;$('hGo').onclick=async()=>{const name=$('hN').value.trim();if(!name){toast('Give the course a name');$('hN').focus();return}const n=Math.max(1,Math.min(36,+$('hH').value||18));$('hGo').disabled=true;$('hGo').textContent='Finding your spot…';
 let w=null;try{if(typeof gpsOnce==='function')w=await gpsOnce().catch(()=>null)}catch(e){}
 const co={id:uid(),name,city:S.profile.city||'',layout:'',holes:Array.from({length:n},()=>({})),src:'',center:w&&w.lat?{lat:w.lat,lon:w.lon,z:17}:null};S.courses.push(co);saveCourse(co);renderCourses();
-if(!co.center)toast("Couldn't get GPS, so the map starts zoomed out. You can still mark holes on the satellite photo.");closeOv();roundSetup(co.id)}};$('sfMe').onclick=()=>{$('sfQ').value='';go('')};
+if(!co.center)toast("Couldn't get GPS, so the map starts zoomed out. You can still mark holes on the satellite photo.");closeOv();roundSetup(co.id,false,{ready:true})}};$('sfMe').onclick=()=>{$('sfQ').value='';go('')};
 if(typeof sfLibFill==='function')try{sfLibFill($('sfLib'),N.q||'')}catch(x){}
 if(!N.list&&!N.msg&&!sfAuto){sfAuto=1;go('')}return}
 $('sfL').innerHTML=L.length?L.map(row).join(''):`<p class="mute">${sfTab==='recent'?'No rounds played yet.':'No saved courses yet. Use Custom to add one, or search on the Courses tab.'}</p>`};
 draw();$('sfT').onclick=e=>{const b=e.target.closest('[data-sf]');if(b){sfTab=b.dataset.sf;draw()}};$('sfX').onclick=closeOv;
-$('sfL').onclick=e=>{const l=e.target.closest('[data-sfl]');if(l&&typeof Lib!=='undefined'){closeOv();Lib.open(l.dataset.sfl).then(id=>id&&roundSetup(id,false,{back:true}));return}const w=e.target.closest('[data-sfn]');if(w){closeOv();addNear(+w.dataset.sfn,true);return}const b=e.target.closest('[data-sfc]');if(b){closeOv();roundSetup(b.dataset.sfc,false,{back:true})}}}
+$('sfL').onclick=e=>{const l=e.target.closest('[data-sfl]');if(l&&typeof Lib!=='undefined'){closeOv();Lib.peek(l.dataset.sfl,startFlow);return}const w=e.target.closest('[data-sfn]');if(w){closeOv();addNear(+w.dataset.sfn,true,startFlow);return}const b=e.target.closest('[data-sfc]');if(b){closeOv();roundSetup(b.dataset.sfc,false,{back:true})}}}
 let sfAuto=0;
 function refreshRound(){try{if(!$('cardSheet').hidden)drawCard()}catch(e){}try{typeof drawRound==='function'&&drawRound()}catch(e){}renderPlays()}
 function playCourse(p){S.round.courseId=p;S.round.hole=1;S.round.strokes={};S.round.mates={};S.round.shots={};S.round.st={};S.round.walk=0;S.round.rid=uid();S.round.started=Date.now();S.round.past=false;S.round.layout='';S.round.teams=S.round.nextTeams||[];S.round.turn=false;S.round.off=[];S.round.opt={};S.round.pshots={};S.round.meta={};S.round.noStats=false;delete S.round.nextTeams;S.chat=[];saveRound();tab(typeof startPhoneRound==='function'?'home':'caddy');startRound()}
@@ -1981,7 +1986,7 @@ $('mDraw').onclick=()=>showPanel('draw');
 $('mScore').onclick=()=>openCard();
 /* course overview */
 const NUM=(n,ok)=>Lf.divIcon({className:'hnum-ic',html:`<div class="hnum${ok?'':' todo'}">${n}</div>`,iconSize:[30,30],iconAnchor:[15,44]});
-function holeFeat(g,h,n){const P=[h.tee,...(h.path||[]),h.basket].filter(Boolean);
+function holeFeat(g,h,n,open=goHole){const P=[h.tee,...(h.path||[]),h.basket].filter(Boolean);
 (h.ob||[]).forEach(o=>{if(o.zone)Lf.polygon(o.pts.map(ll),{color:'#ff3b30',weight:2,fillColor:'#ff3b30',fillOpacity:.25,interactive:false}).addTo(g);else Lf.polyline(o.pts.map(ll),{color:'#ff3b30',weight:4,interactive:false}).addTo(g)});
 if(n&&P.length>1)Lf.polyline(P.map(ll),{color:'#fff',weight:2,dashArray:'6 8',opacity:.7,interactive:false}).addTo(g);
 if(!n)(h.path||[]).forEach(p=>Lf.circleMarker(ll(p),{radius:4,color:'#fff',weight:2,fillColor:'#2a6b52',fillOpacity:1,interactive:false}).addTo(g));
@@ -1993,7 +1998,7 @@ if(!n&&panel==='round'){const sh=shotsOf(),P=[h.tee,...sh].filter(p=>p&&p.lat!=n
 sh.forEach((p,i)=>p.lat!=null&&Lf.marker(ll(p),{icon:Lf.divIcon({className:'shot-ic',html:`<div class="shot">${i+1}</div>`,iconSize:[22,22],iconAnchor:[11,11]}),interactive:false}).addTo(g))}
 if(h.tee)Lf.marker(ll(h.tee),{icon:pin(TEE_SVG,n?26:34),interactive:false}).addTo(g);
 if(h.basket)Lf.marker(ll(h.basket),{icon:pin(BAS_SVG,n?24:36),interactive:false}).addTo(g);
-if(n&&(h.tee||h.basket)){const mk=Lf.marker(ll(h.tee||h.basket),{icon:NUM(n,h.tee&&h.basket),zIndexOffset:600}).addTo(g);mk.on('click',()=>goHole(n))}}
+if(n&&(h.tee||h.basket)){const mk=Lf.marker(ll(h.tee||h.basket),{icon:NUM(n,h.tee&&h.basket),zIndexOffset:600}).addTo(g);mk.on('click',()=>open(n))}}
 function goHole(n){S.round.hole=n;saveRound();renderCaddy();updResume();openMapView(S.round.active&&course()?'round':'hole')}
 function drawFeat(){if(!map)return;const c=course(),h=curHole();
 const key=JSON.stringify(mode==='course'?[mode,c?.id,c?.holes]:[mode,panel,c?.id,S.round.hole,h.tee,h.basket,h.path,h.ob,h.mandos,h.drops,draft,tool,panel==='round'?shotsOf():0]);if(key===featKey)return;featKey=key;
@@ -2261,6 +2266,37 @@ const pl=await geoPlace(q).catch(()=>null);if(!pl)return[];const L=osmMap((await
 /* not on the map as a disc golf course, but the place exists (e.g. a park): offer it so it can be played and mapped */
 if(!pl.town&&pl.name&&!L.some(c=>distFt(c.center,pl)<2000)){const mi=at?Math.round(distFt(at,pl)/528)/10:null;L.unshift({name:pl.name,city:pl.city,nholes:0,center:{lat:pl.lat,lon:pl.lon,z:17},miles:mi,webRate:0,diff:'',tags:[],about:'Not listed as a disc golf course yet. Play it and map the holes as you go.',osm:'place'})}
 return L}
+
+/* ---------- course preview (Edgar, Dec 26): see the whole course before starting a round, so a wrong pick shows right away ---------- */
+let pvMap=null;
+function pvTiles(m,i=0){let ok=0,bad=0;const[u,a,nz]=IMG[i],t=Lf.tileLayer(u,{maxNativeZoom:nz,maxZoom:21}).addTo(m);t.bringToBack();if($('pvCr'))$('pvCr').textContent=a+' · Leaflet';
+t.on('tileload',()=>ok++);t.on('tileerror',()=>{if(++bad===4&&!ok&&i<IMG.length-1&&m===pvMap){t.remove();pvTiles(m,i+1)}})}
+function coursePreview(c,{play,back}){if(pvMap){pvMap.remove();pvMap=null}
+const H=c.holes,done=h=>h.tee&&h.basket,k=H.filter(done).length,par=H.reduce((s,h)=>s+(+h.par||0),0),ft=H.reduce((s,h)=>s+(+h.dist||0),0),pars=H.every(h=>+h.par),fts=H.every(h=>+h.dist),mi=courseMiles(c),has=!!cPoint(c);
+const info=k?'Tap a hole to see it up close.':has?'No holes are mapped yet. This is where the course is, and you can map it as you play.':'No map yet. You can map it as you play.';
+openOv(`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><button class="b s" id="pvB">‹ Back</button><h2 style="flex:1;text-align:center">Course preview</h2><button class="b s" id="pvX">Cancel</button></div>
+<div class="rshd"><b>${esc(c.name)}</b><span class="mute">${[c.layout,c.city,mi!=null?(mi<10?mi.toFixed(1):Math.round(mi))+' mi away':''].filter(Boolean).map(esc).join(' · ')}</span><span class="mute">${[H.length+' holes',par&&pars?'Par '+par:'',ft&&fts?ft.toLocaleString()+' ft':'',c.diff,k===H.length?'All holes mapped':k?`${k} of ${H.length} mapped`:''].filter(Boolean).map(esc).join(' · ')}</span></div>
+${has?'<div class="pvm"><div id="pvMap" aria-label="Course map"></div><span id="pvCr"></span><button class="b s" id="pvAll" hidden>Whole course</button></div>':''}
+<p id="pvI" aria-live="polite">${info}</p>
+${k?`<div class="pvh" id="pvH">${H.map((h,i)=>`<button data-n="${i+1}" ${h.tee||h.basket?'':'class="no"'} aria-pressed="false" aria-label="Hole ${i+1}">${i+1}</button>`).join('')}</div>`:''}
+<div class="pvgo"><button class="b p" id="pvGo">Play this course</button></div>`);
+$('ov').querySelector('.card').scrollTop=0;
+const leave=f=>()=>{closeOv();if(pvMap){pvMap.remove();pvMap=null}f?.()};
+$('pvX').onclick=leave();$('pvB').onclick=leave(back);$('pvGo').onclick=leave(play);
+const fit=P=>pvMap&&(P.length>1?pvMap.fitBounds(P.map(ll),{padding:[36,36],maxZoom:19,animate:false}):P[0]&&pvMap.setView(ll(P[0]),17,{animate:false}));
+const all=()=>{const P=H.flatMap(h=>[h.tee,h.basket]).filter(Boolean);fit(P.length?P:[cPoint(c)])};
+const pick=n=>{const h=H[n-1];$('pvH')?.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===n));if($('pvAll'))$('pvAll').hidden=!n;
+if(!n){$('pvI').textContent=info;all();return}
+$('pvI').textContent=[`Hole ${n}`,+h.par?'Par '+h.par:'',+h.dist?h.dist+' ft':'',done(h)?h.notes:'Not mapped yet'].filter(Boolean).join(' · ');
+const P=[h.tee,...(h.path||[]),h.basket].filter(Boolean);if(P.length)fit(P);else all()};
+if($('pvH'))$('pvH').onclick=e=>{const b=e.target.closest('[data-n]');if(b)pick(+b.dataset.n)};
+if(!has)return;$('pvAll').onclick=()=>pick(0);
+const box=$('pvMap');loadLeaflet().then(L=>{if(!box.isConnected||$('ov').hidden)return;Lf=L;
+pvMap=L.map(box,{zoomControl:false,attributionControl:false,maxZoom:21,zoomSnap:0});all();pvTiles(pvMap);const g=L.layerGroup().addTo(pvMap);H.forEach((h,i)=>holeFeat(g,h,i+1,pick));if(!k)L.circleMarker(ll(cPoint(c)),{radius:9,color:'#fff',weight:3,fillColor:'#ff6b1a',fillOpacity:1,interactive:false}).addTo(g)})
+.catch(()=>{if(box.isConnected)box.innerHTML='<p>The map could not load. Check your signal.</p>'})}
+/* every way of picking a course goes through roundSetup, so the preview sits in front of it. ready:true skips it. */
+const setupNow=roundSetup;roundSetup=(id,edit,opt)=>{const c=S.courses.find(x=>x.id===id);if(edit||opt?.ready||!c)return setupNow(id,edit,opt);
+const again=()=>roundSetup(id,edit,opt);coursePreview(c,{back:opt?.back?startFlow:null,play:()=>roundSetup(id,false,{ready:true,back:true,prev:again})})};
 
 /* ---------- accounts: saved data, friends and live scorecards (Supabase) ----------
    The phone stays the source of truth, so everything works signed out or with no signal.
@@ -2831,12 +2867,17 @@ function card(x){const mi=courseMiles(x),u=satThumb(x);return`<div class="ccard"
 function draw(){const el=$('cLib');if(!el)return;const L=R.list.filter(x=>!have(x.id)&&(!cDiff||x.com.diff===cDiff));
 el.innerHTML=L.length&&!cFavOnly?`<h2 class="csec">Community courses</h2>${L.map(card).join('')}`:''}
 // Save a copy on this phone. Resolves to the local course id.
-async function open(id){const x=S.courses.find(c=>c.lib===id);if(x)return x.id;const r=await read('lib_get',{p_id:id});if(!r){toast('That course is no longer shared');return null}
-const old=S.courses.find(c=>c.lib===r.id);if(old)return old.id;
+async function open(id){const c=await get(id);return c&&keep(c)}
+async function get(id){const x=S.courses.find(c=>c.lib===id);if(x)return x;const r=await read('lib_get',{p_id:id});if(!r){toast('That course is no longer shared');return null}
+const old=S.courses.find(c=>c.lib===r.id);if(old)return old;
 const c={id:uid(),name:String(r.name).slice(0,80),city:String(r.city||''),layout:String(r.layout||''),holes:Array.from({length:Math.min(72,+r.nholes||18)},()=>({})),src:'',...(r.lat!=null?{center:{lat:+r.lat,lon:+r.lon,z:17}}:{})};
-apply(c,r);c.lv='|';seen[c.id]=Date.now();S.courses.push(c);saveCourse(c);renderCourses();return c.id}
+apply(c,r);c.lv='|';return c}
+function keep(c){const x=S.courses.find(y=>y.id===c.id||y.lib===c.lib);if(x)return x.id;seen[c.id]=Date.now();S.courses.push(c);saveCourse(c);renderCourses();return c.id}
+// Look before saving: a course from the library is only kept once the player chooses Play.
+async function peek(id,back){let c;try{c=await get(id)}catch(x){toast('Could not load that course. Check your signal and try again.');back?.();return}if(!c){back?.();return}
+if(byId(c.id)){roundSetup(c.id,false,{back:!!back});return}coursePreview(c,{back,play:()=>roundSetup(keep(c),false,{ready:true,back:true,prev:()=>peek(id,back)})})}
 async function tap(e){const b=e.target.closest('[data-lsave],[data-lplay]');if(!b)return;b.disabled=true;
-try{const id=await open(b.dataset.lsave||b.dataset.lplay);if(id&&b.dataset.lplay){roundSetup(id)}else if(id)toast('Saved to your courses')}
+try{if(b.dataset.lplay){await peek(b.dataset.lplay)}else if(await open(b.dataset.lsave))toast('Saved to your courses')}
 catch(x){toast('Could not load that course. Check your signal and try again.')}b.disabled=false}
 // Nearby community courses in Start a round (its Nearby tab leaves a spot for them).
 let F={k:'',list:[]};
@@ -2908,7 +2949,7 @@ const _f=courseForm;courseForm=c=>{_f(c);if(c)return;const had=new Set(S.courses
 const _a=archiveRound;archiveRound=d=>{const c=course();_a(d);if(d&&S.plays.some(r=>r.id===S.round.rid&&!r.noStats))played(c)};
 const _t=tab;tab=t=>{_t(t);if(t==='courses'){look();linked().forEach(c=>fresh(c.id))}};
 addEventListener('online',()=>soon(1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)soon(1500)});soon(4000)}
-return{on,start,near,find,open,share,sheet,fill,btn,flush,fresh}})();
+return{on,start,near,find,open,peek,share,sheet,fill,btn,flush,fresh}})();
 function sfLibFill(el,q){if(Lib.on)Lib.fill(el,q)}
 
 /* ---------- Jarvis says (header quips) ---------- */
