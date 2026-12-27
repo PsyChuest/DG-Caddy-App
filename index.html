@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>DG Caddy</title>
 <meta name="theme-color" content="#12372a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -310,6 +310,8 @@ input.sw:checked{background:var(--acc)}input.sw:checked::before{transform:transl
 .pscad button{font-size:24px;color:var(--mute)}.pscad button[aria-pressed=true]{color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}.pscadv{color:var(--acc);letter-spacing:2px}
 .sfsearch{display:grid;grid-template-columns:1fr auto auto;gap:6px;margin:0 0 10px}.sfsearch input{min-width:0}
 .sfhere{width:100%;margin:0 0 10px;border-style:dashed}
+/* Edgar (Dec 27): no page zoom (pinch, double-tap, or tapping a text box); maps keep their own zoom */
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}input:not(.sw),textarea,select{font-size:16px!important}
 .gps{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
 .gps .b{flex:1 1 120px}
 #mapv{position:fixed;inset:0;z-index:20;background:#000;overflow:hidden}
@@ -2997,6 +2999,10 @@ lsSave();renderAll();$('impT').value='';$('impT').hidden=$('impGo').hidden=true;
 updResume();Live.start();Pal.start();Cloud.start();Lib.start();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
+
+/* no page zoom (Edgar, Dec 27): iOS ignores user-scalable, so stop pinch outside the maps */
+['gesturestart','gesturechange'].forEach(k=>document.addEventListener(k,e=>{if(!e.target?.closest?.('.leaflet-container'))e.preventDefault()},{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1&&!e.target?.closest?.('.leaflet-container'))e.preventDefault()},{passive:false});
 </script>
 </body>
 </html>
