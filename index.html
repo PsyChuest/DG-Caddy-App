@@ -312,6 +312,7 @@ input.sw:checked{background:var(--acc)}input.sw:checked::before{transform:transl
 .sfhere{width:100%;margin:0 0 10px;border-style:dashed}
 /* Edgar (Dec 27): no page zoom (pinch, double-tap, or tapping a text box); maps keep their own zoom */
 html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}input:not(.sw),textarea,select{font-size:16px!important}
+#hHere .row{flex-direction:column-reverse;align-items:stretch}#hHere .b{white-space:nowrap}
 .gps{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
 .gps .b{flex:1 1 120px}
 #mapv{position:fixed;inset:0;z-index:20;background:#000;overflow:hidden}
@@ -523,6 +524,7 @@ nav button,.ptog button{position:relative}.ptog.three{grid-template-columns:repe
 <div class="hi"><h2 id="hiT">Welcome back</h2><span class="mute" id="hiS"></span></div>
 <form class="jbox" id="jbF"><span class="jav" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></span><input id="jbIn" placeholder="Ask Jarvis anything…" autocomplete="off" aria-label="Ask your caddy"><button class="b p" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form>
 <div class="jq"><button class="cchip" data-jq="throw">What should I throw?</button><button class="cchip" data-jq="wx">Check weather</button><button class="cchip" data-jq="open">Open full chat</button></div>
+<div class="card hround" id="hHere" hidden><div><span class="live">📍 You're at a course</span><strong id="hhT"></strong><span class="mute" id="hhS"></span></div><div class="row" style="gap:6px;flex-wrap:nowrap"><button class="b s" id="hhX">Not now</button><button class="b p" id="hhMap">Map holes</button></div></div>
 <div class="card hround" id="hRound" hidden><div><span class="live">Round in progress</span><strong id="hrT"></strong><span class="mute" id="hrS"></span></div><button class="b p" id="hrGo">Resume</button></div>
 <div id="hInv"></div>
 <div class="card" id="hAcct" hidden><h2>Keep your discs and rounds safe</h2><p class="mute" style="margin:4px 0 10px">Right now they are only on this phone. A free account backs them up and lets you share live scorecards.</p><div class="row"><button class="b p" id="hAcB">Create account or sign in</button><button class="b" id="hAcX">Not now</button></div></div>
@@ -2299,6 +2301,22 @@ pvMap=L.map(box,{zoomControl:false,attributionControl:false,maxZoom:21,zoomSnap:
 /* every way of picking a course goes through roundSetup, so the preview sits in front of it. ready:true skips it. */
 const setupNow=roundSetup;roundSetup=(id,edit,opt)=>{const c=S.courses.find(x=>x.id===id);if(edit||opt?.ready||!c)return setupNow(id,edit,opt);
 const again=()=>roundSetup(id,edit,opt);coursePreview(c,{back:opt?.back?startFlow:null,play:()=>roundSetup(id,false,{ready:true,back:true,prev:again})})};
+
+/* At a course (Edgar, Dec 29): when the app opens near a saved course with unmapped holes, offer to map them without starting a round.
+   Uses location only if it's already allowed (no new permission prompt). The iPhone app can add a real arrival notification later. */
+let hereBusy=false;
+async function checkHere(){const el=$('hHere');if(!el||hereBusy)return;if(S.round.active||!S.courses.length){el.hidden=true;return}
+try{if(navigator.permissions){const st=await navigator.permissions.query({name:'geolocation'});if(st.state!=='granted')return}}catch(e){}
+hereBusy=true;let at=me;try{if(!at)at=await gpsOnce()}catch(e){at=null}hereBusy=false;if(!at||at.acc>200){el.hidden=true;return}
+try{localStorage.setItem('dgc-loc',JSON.stringify({lat:at.lat,lon:at.lon}))}catch(e){}
+const day=new Date().toDateString();let skip={};try{skip=JSON.parse(localStorage.getItem('dgc-here-skip')||'{}')}catch(e){}
+const near=S.courses.map(c=>{const ps=(c.holes||[]).flatMap(h=>[h.tee,h.basket]).filter(Boolean);if(!ps.length&&c.center)ps.push(c.center);const d=ps.length?Math.min(...ps.map(p=>distFt(at,p))):1e9;return{c,d}}).filter(x=>x.d<2640&&skip[x.c.id]!==day).sort((a,b)=>a.d-b.d)[0];
+if(!near){el.hidden=true;return}const c=near.c,n=c.holes.length,left=c.holes.filter(h=>!(h.tee&&h.basket)).length;if(!left){el.hidden=true;return}
+$('hhT').textContent=c.name;$('hhS').textContent=left===n?`None of its ${n} holes are mapped yet. Map them now, no round needed.`:`${left} of ${n} holes still need mapping. No round needed.`;
+el.dataset.cid=c.id;el.hidden=false}
+$('hhMap').onclick=()=>{const id=$('hHere').dataset.cid;if(!id)return;if(S.round.active){toast('Finish or save your round first');return}$('hHere').hidden=true;openCourseMap(id)};
+$('hhX').onclick=()=>{const id=$('hHere').dataset.cid;let s={};try{s=JSON.parse(localStorage.getItem('dgc-here-skip')||'{}')}catch(e){}s[id]=new Date().toDateString();try{localStorage.setItem('dgc-here-skip',JSON.stringify(s))}catch(e){}$('hHere').hidden=true};
+setTimeout(checkHere,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(checkHere,800)});
 
 /* ---------- accounts: saved data, friends and live scorecards (Supabase) ----------
    The phone stays the source of truth, so everything works signed out or with no signal.
