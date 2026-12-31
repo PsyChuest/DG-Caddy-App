@@ -313,6 +313,7 @@ input.sw:checked{background:var(--acc)}input.sw:checked::before{transform:transl
 /* Edgar (Dec 27): no page zoom (pinch, double-tap, or tapping a text box); maps keep their own zoom */
 html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}input:not(.sw),textarea,select{font-size:16px!important}
 #hHere .row{flex-direction:column-reverse;align-items:stretch}#hHere .b{white-space:nowrap}
+.thl{display:grid;gap:6px;margin-top:10px}.thr{display:grid;grid-template-columns:78px 1fr auto;gap:10px;align-items:center;text-align:left;width:100%;padding:10px 12px;border-radius:14px;border:1px solid var(--line,rgba(0,0,0,.1));background:var(--card,#fff);color:inherit;font:inherit;cursor:pointer}.thd{font-size:22px}.thd small{font-size:12px;font-weight:600;opacity:.7}.thm{font-size:20px}
 .gps{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
 .gps .b{flex:1 1 120px}
 #mapv{position:fixed;inset:0;z-index:20;background:#000;overflow:hidden}
@@ -1433,12 +1434,26 @@ const PR=playerRating();$('pgSub').innerHTML=(PR?`<span class="rtg">✦ ${rtx(PR
 let holes=0,thr=0;R.forEach(x=>x.me.scores.forEach(v=>{if(v){holes++;thr+=v}}));
 $('pgTop').innerHTML=`<div class="pit"><b>⛳ ${R.length}</b><span>Rounds</span></div><div class="pit"><b>🚩 ${holes}</b><span>Holes</span></div><div class="pit"><b>🥏 ${thr}</b><span>Throws</span></div>`;
 const cc={};R.forEach(x=>{cc[x.r.course]=(cc[x.r.course]||0)+1});const most=Object.entries(cc).sort((a,b)=>b[1]-a[1])[0];
-const rated=S.courses.filter(c=>c.rate);let meas=0,lg=null;R.forEach(x=>(x.r.shots||[]).forEach((sh,i)=>{if(!sh?.length)return;const P=[x.r.tees?.[i],...sh];for(let j=1;j<P.length;j++){if(!P[j-1])continue;meas++;const d=Math.round(hav(P[j-1],P[j]));if(!lg||d>lg.d)lg={d,c:x.r.course,h:i+1}}}));
+const rated=S.courses.filter(c=>c.rate);const TL=throwList(S.plays),meas=TL.length,lg=TL[0]?{d:TL[0].d,c:TL[0].c,h:TL[0].h}:null;
 $('pgCourses').innerHTML=`<h2 style="margin:18px 2px 2px">${Object.keys(cc).length} course${Object.keys(cc).length===1?'':'s'} played</h2>${most?`<p class="mute" style="margin:0 2px 10px">Most played: ${esc(most[0])} · ${most[1]} round${most[1]>1?'s':''}</p>`:''}
 <button class="card pgrow" id="pgRated"><span class="pgic">★</span><span><strong>${rated.length} course${rated.length===1?'':'s'} rated</strong><br><span class="mute">${rated.length?rated.map(c=>esc(c.name)+' '+'★'.repeat(c.rate)).join(' · '):'Rate a course from its Edit screen'}</span></span><span class="chev">›</span></button>
-<div class="card pgrow"><span class="pgic">📏</span><span><strong>${meas} throw${meas===1?'':'s'} measured</strong><br><span class="mute">${lg?`Longest throw ${lg.d} ft · ${esc(lg.c)}, hole ${lg.h}`:'Tap Mark throw, then 📍, during a round to measure throws'}</span></span></div>`;
-$('pgRated').onclick=()=>tab('courses');
+${meas&&!FV?'<button class="card pgrow" id="pgThr">':'<div class="card pgrow">'}<span class="pgic">📏</span><span><strong>${meas} throw${meas===1?'':'s'} measured</strong><br><span class="mute">${lg?`Longest throw ${lg.d} ft · ${esc(lg.c)}, hole ${lg.h}`:'Tap Mark throw, then 📍, during a round to measure throws'}</span></span>${meas&&!FV?'<span class="chev">›</span></button>':'</div>'}`;
+$('pgRated').onclick=()=>tab('courses');if($('pgThr'))$('pgThr').onclick=()=>openThrows(S.plays);
 drawChart(R,H);drawProgStats(R)}
+/* Edgar (Dec 31): every measured throw from past rounds, furthest first, with course, hole and throw number.
+   A throw has a distance only when both ends have a spot: the tee (if mapped) or a throw marked on the map / with 📍. Fairway/C1/C2 taps have no spot. */
+function throwList(rs){const L=[];(rs||[]).forEach(r=>(r.shots||[]).forEach((sh,i)=>{if(!sh?.length)return;const P=[r.tees?.[i],...sh];
+for(let j=1;j<P.length;j++){const a=P[j-1],b=P[j];if(!a||!b||a.lat==null||b.lat==null)continue;const d=Math.round(hav(a,b));if(!(d>0))continue;
+L.push({d,n:j,c:r.course||'A course',h:i+1,at:r.started,id:r.id,tee:j===1&&!!r.tees?.[i],inB:!!b.in})}}));return L.sort((a,b)=>b.d-a.d)}
+let thrSort='far';
+function openThrows(rs){const L=throwList(rs);const draw=()=>{const A=thrSort==='far'?L:L.slice().sort((a,b)=>b.at-a.at||a.h-b.h||a.n-b.n);
+$('thL').innerHTML=A.map((x,k)=>`<button class="thr" data-tp="${esc(x.id)}"><b class="thd">${x.d}<small> ft</small></b><span><strong>Throw ${x.n}${x.tee?' · drive':''}${x.inB?' · in the basket 🥏':''}</strong><br><span class="mute">${esc(x.c)} · hole ${x.h} · ${x.at?new Date(x.at).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):''}</span></span>${thrSort==='far'&&k<3?`<span class="thm">${['🥇','🥈','🥉'][k]}</span>`:''}</button>`).join('');
+document.querySelectorAll('#thS [data-ts]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ts===thrSort))};
+openOv(`<div class="row" style="justify-content:space-between"><h2>Your throws</h2><button class="b s" id="thX">Done</button></div><p class="mute" style="margin:2px 0 8px">${L.length} measured throw${L.length===1?'':'s'}. Tap one to open its round.</p>
+<div class="pseg two" id="thS"><button data-ts="far">Furthest</button><button data-ts="new">Newest</button></div><div id="thL" class="thl"></div>
+<p class="mute" style="font-size:12.5px;margin-top:8px">Distances come from throws marked on the map or with 📍. Fairway, C1 and C2 taps don't have a spot, so they aren't listed.</p>`);
+draw();$('thS').onclick=e=>{const b=e.target.closest('[data-ts]');if(b){thrSort=b.dataset.ts;draw()}};$('thX').onclick=closeOv;
+$('thL').onclick=e=>{const b=e.target.closest('[data-tp]');if(b){closeOv();openPlay(b.dataset.tp)}}}
 let chartM='rt';
 function drawChart(R0,H0){const rt=chartM==='rt';document.querySelectorAll('#pgCM [data-cm]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.cm==='rt')===rt));
 $('pgCT').textContent=rt?'Rating history':'Handicap history';
