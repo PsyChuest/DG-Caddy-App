@@ -476,6 +476,7 @@ body.noTrk #rThrow,body.noTrk #rUndoT,body.noTrk #rLie,body.noTrk #rShots{displa
 #pvCr{position:absolute;left:6px;top:6px;z-index:500;font-size:10px;line-height:1.3;padding:2px 6px;border-radius:6px;background:rgba(0,0,0,.45);color:#fff;pointer-events:none;max-width:80%}#pvCr:empty{display:none}#pvAll{position:absolute;right:8px;bottom:8px;z-index:500}
 #pvI{margin:10px 2px;font-size:14.5px}.pvh{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px}.pvh button{flex:none;min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}.pvh button.no{opacity:.5}.pvh button[aria-pressed=true]{background:var(--pine2);color:var(--onpine2,#fff);opacity:1}
 .pvgo{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));padding:8px 0 calc(16px + env(safe-area-inset-bottom));margin-bottom:calc(-16px - env(safe-area-inset-bottom));background:var(--card)}.pvgo .b{width:100%}
+#mapv{overflow:clip}html,body{overflow-x:hidden;overscroll-behavior-x:none}
 #ov{z-index:80}#toast{z-index:90}
 .acct{display:flex;gap:12px;align-items:center;justify-content:space-between}
 .acct p{margin:2px 0 0}
@@ -2098,7 +2099,7 @@ $('rRows').innerHTML=players().filter(p=>OFF.includes(p.id)).map(pl=>`<div class
 return`<div class="scr"><div><div class="nm">${esc(pl.name)}</div><div class="tot">${T.k?`${T.t} thru ${T.k} · <span class="${T.vp<0?'sc-u':T.vp>0?'sc-o':''}">${vpTxt(T.vp)}</span>`:'E (0)'}</div></div><span></span>
 <div class="row qty" style="gap:6px;flex-wrap:nowrap"><button class="b" data-sc="${esc(pl.id)}" data-d="-1" aria-label="${n?'One fewer':'Birdie'} for ${esc(pl.name)}">−</button><output>${n||'–'}</output><button class="b" data-sc="${esc(pl.id)}" data-d="1" aria-label="One more for ${esc(pl.name)}">+</button></div></div>`}).join('');
 const n=c.holes.length;$('rTabs').innerHTML=Array.from({length:n},(_,k)=>`<button data-h="${k+1}" class="${getSc('me',k+1)?'done':''}" aria-current="${k+1===i}" aria-label="Hole ${k+1}">${k+1}</button>${n>=18&&k===8?'<button class="rvtab" data-rv="half">Review</button>':''}`).join('')+'<button class="rvtab" data-rv="final">Review</button>';
-$('rTabs').querySelector('[aria-current=true]')?.scrollIntoView({inline:'center',block:'nearest'});drawRoundDist();drawShots()}
+{/* scroll only the hole bar: scrollIntoView also slid the whole round screen sideways on iPhone (Edgar, Jan 1) */const bar=$('rTabs'),cur=bar.querySelector('[aria-current=true]');if(cur)bar.scrollLeft=Math.max(0,cur.offsetLeft-bar.offsetLeft-(bar.clientWidth-cur.offsetWidth)/2)}drawRoundDist();drawShots()}
 function drawRoundDist(){const h=curHole();$('rMapIt').hidden=!!(h.tee&&h.basket)||!!S.round.past;$('rMapIt').textContent=h.tee?'📍 Mark the basket to finish mapping this hole':'📍 This hole isn\'t mapped yet · Map it now';$('rDist').hidden=!(h.tee&&h.basket);if($('rDist').hidden)return;
 let t=`Tee to basket ${h.dist} ft`;if(me&&distFt(me,h.basket)<1500){t+=` · You ${Math.round(distFt(me,h.basket))} ft`}$('rDist').textContent=t}
 $('rRows').addEventListener('click',e=>{const b=e.target.closest('button[data-sc]');if(!b)return;const pid=b.dataset.sc,cur=getSc(pid),d=+b.dataset.d,par=parOf(S.round.hole);
@@ -2332,6 +2333,10 @@ el.dataset.cid=c.id;el.hidden=false}
 $('hhMap').onclick=()=>{const id=$('hHere').dataset.cid;if(!id)return;if(S.round.active){toast('Finish or save your round first');return}$('hHere').hidden=true;openCourseMap(id)};
 $('hhX').onclick=()=>{const id=$('hHere').dataset.cid;let s={};try{s=JSON.parse(localStorage.getItem('dgc-here-skip')||'{}')}catch(e){}s[id]=new Date().toDateString();try{localStorage.setItem('dgc-here-skip',JSON.stringify(s))}catch(e){}$('hHere').hidden=true};
 setTimeout(checkHere,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(checkHere,800)});
+
+/* keep the round screen from ever sitting scrolled sideways */
+['mapv','mapwrap'].forEach(id=>{const e=$(id);e&&e.addEventListener('scroll',()=>{if(e.scrollLeft||e.scrollTop){e.scrollLeft=0;e.scrollTop=0}})});
+addEventListener('scroll',()=>{if(scrollX)scrollTo(0,scrollY)},{passive:true});
 
 /* ---------- accounts: saved data, friends and live scorecards (Supabase) ----------
    The phone stays the source of truth, so everything works signed out or with no signal.
