@@ -293,6 +293,7 @@ html.navc nav{background:color-mix(in srgb,var(--nav) 55%,transparent)}
 .fprev h3{font-size:26px}
 .navplay{cursor:pointer}.pseg.three{grid-template-columns:repeat(3,1fr)}
 .sfl{display:grid;gap:8px;margin-top:12px}.sfc{display:grid;gap:3px;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}.sfc b{font-size:17px}.sfc span{font-size:13px;color:var(--mute)}
+.rspr{margin-top:14px;border-bottom:1px solid var(--line)}.rspr>span{font-weight:700;font-size:17px;color:var(--ink)}.rspr small{display:block;font-weight:400;font-size:13px;color:var(--mute);margin-top:2px}.rspr .sw:disabled{opacity:.45}.prrv{margin:10px 2px 0;font-weight:700}
 .rshd{display:grid;gap:2px;margin:4px 0 10px}.rshd b{font-size:20px}.rshd span{font-size:13px}
 .rsso{display:flex;gap:8px;margin:2px 0 10px}.rsso button{flex:1;padding:8px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--mute);font:600 13px var(--fb);cursor:pointer}.rsso button[aria-pressed=true]{border-color:var(--acc);color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
 .rscz{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}.rscz summary{font-weight:700;font-size:17px;padding:8px 0;cursor:pointer}.rscz .rsrow select,.rscz .rsrow input:not(.sw){max-width:55%}
@@ -447,6 +448,9 @@ body.pastmode #rThrow,body.pastmode #rUndoT,body.pastmode #rAsk,body.pastmode #r
 .scp .row{display:flex;gap:8px}.scp .row button{flex:1;display:block;text-align:center;border:1px solid rgb(255 255 255/.25);border-radius:99px;padding:10px;font-weight:700}
 .scp .row button[aria-pressed=true]{background:rgb(255 255 255/.16);border-color:var(--acc);color:var(--acc)}
 body.nopen #rOB,body.nopen #rOBu,body.nopen #rOBn{display:none!important}
+.rpr{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2px 10px;width:100%;box-sizing:border-box;text-align:left;font:600 14px var(--fb);color:#fff;background:rgb(255 200 60/.14);border:1px solid rgb(255 200 60/.5);border-radius:12px;padding:7px 12px;cursor:pointer}.rpr[hidden]{display:none}
+.rpr b{font:700 24px/1 var(--fh)}.rpr small{grid-column:1/-1;font:500 13.5px var(--fb);color:#e6eee8}.rpr em{grid-column:3;font-style:normal;font-weight:700}.rpr .up{color:#5ee08f}.rpr .dn{color:#ffb27f}
+body.pastmode #moPRl{display:none}
 body.hidetot #rRows .tot{visibility:hidden}
 .scr.off .qty{display:none}.scr.off .tot{visibility:visible!important}.scr.off{opacity:.6}
 .mmenu .mmrow>span,.mmenu .mtog>span{font-size:16px;opacity:1;font-weight:600}.mmenu .mtog small{font-size:12.5px}.mmrow select,.mmrow input{max-width:52%}
@@ -811,6 +815,7 @@ nav button,.ptog button{position:relative}.ptog.three{grid-template-columns:repe
 <label class="mtog"><span>Include in my stats<small>Counts toward your rating, handicap and progress</small></span><input type="checkbox" class="sw" id="moStats"></label>
 <label class="mtog"><span>Track penalties<small>Shows the OB buttons</small></span><input type="checkbox" class="sw" id="moPen"></label>
 <label class="mtog"><span>Hide overall score<small>Only this hole's score shows while you play</small></span><input type="checkbox" class="sw" id="moHide"></label>
+<label class="mtog" id="moPRl"><span>PR RUN<small id="moPRn"></small></span><input type="checkbox" class="sw" id="moPR"></label>
 <label class="mtog"><span>Order players by tee position<small>Best score on the last hole tees first</small></span><input type="checkbox" class="sw" id="moTee"></label>
 <div class="mmsec">Map and card</div>
 <button role="menuitem" class="go" id="mRev">Review card<span>Check every score before you save</span></button>
@@ -849,6 +854,7 @@ nav button,.ptog button{position:relative}.ptog.three{grid-template-columns:repe
 <div class="rhole"><span class="rh">Hole <b id="rNum">1</b></span><span class="rft"><b id="rFt">—</b> ft</span><button class="rpar" id="rPar">Set par</button><button class="rwx" id="rWx" hidden aria-label="Live weather, tap to refresh"></button><span class="rtools"><button class="b s" id="rFollow" aria-pressed="false">Follow</button></span></div>
 <div class="rnote" id="rNote" hidden></div>
 <div class="rdist" id="rDist"></div>
+<button class="rpr" id="rPR" hidden></button>
 <button class="b s rmapit" id="rMapIt" hidden>📍 This hole isn't mapped yet · Map it now</button>
 <div class="rtrk" id="rTrk" hidden><div class="rwho" id="rWho" hidden></div><button class="b s rmark" id="rTap" aria-expanded="false">🎯 Mark throw</button><div class="rlz" id="rLz" hidden><button class="b s" data-lz="fw">Fairway</button><button class="b s" data-lz="c2">C2</button><button class="b s" data-lz="c1">C1</button><button class="b s" data-lz="pin" aria-label="Let the app decide from GPS">📍</button></div></div>
 <div class="row rthrow"><button class="b pp" id="rThrow">🎒 My bag</button><button class="b s" id="rUndoT" hidden>Undo</button><button class="b s" id="rAsk">What to throw?</button></div>
@@ -1178,7 +1184,7 @@ normBags();const bag=S.discs.filter(d=>inB(d));
 return`PLAYER: ${p.hand}-handed, mostly ${p.style}. Furthest backhand ${p.max?p.max+' ft':'unknown'}${p.fhMax?', furthest forehand '+p.fhMax+' ft':''}.${p.max||p.fhMax?' Power scale: '+[100,90,75,50].map(x=>x+'% = '+[p.max?Math.round(p.max*x/100)+' ft BH':'',p.fhMax?Math.round(p.fhMax*x/100)+' ft FH':''].filter(Boolean).join(' / ')).join(', ')+'.':''}${p.notes?' Notes: '+p.notes:''}
 BAG "${bagName()}" (name, type, speed/glide/turn/fade, stability adjustment, weight, notes). When a disc has a stability adjustment, trust it over the stock numbers when picking discs and lines:
 ${bag.length?bag.map(d=>`- ${d.brand} ${d.name} ${d.plastic||''} | ${d.type} | ${flight(d)}${+d.stab?` | flies ${Math.abs(d.stab)} point${Math.abs(d.stab)>1?'s':''} more ${d.stab>0?'OVERSTABLE':'UNDERSTABLE'} than these numbers (player's own disc)`:''}${d.weight?' | '+d.weight+'g':''}${d.wear?' | '+d.wear:''}${d.notes?' | '+d.notes:''}`).join('\n'):'(empty — say so and give generic advice by disc type)'}
-HOLE: ${c?`${c.name}${c.layout?' ('+c.layout+')':''}, hole ${S.round.hole}`:'single hole'}. ${h.dist?h.dist+' ft':'distance unknown'}, ${h.par?'par '+h.par:'par unknown'}, ${h.elev||'flat'}${h.bear?', throwing toward '+h.bear:''}.${h.notes?' Shape/hazards: '+h.notes:''}${(h.mandos||[]).length?' Mando'+(h.mandos.length>1?'s':'')+': '+h.mandos.map(m=>'must pass '+(m.side==='R'?'right':'left')+' of it').join('; ')+' (missing a mando is a penalty).':''}${(h.ob||[]).some(o=>o.label)?' OB: '+[...new Set(h.ob.map(o=>o.label).filter(Boolean))].join(', ')+'.':(h.ob||[]).length?' OB is drawn on this hole.':''}${S.round.strokes?.[sKey()]?` Player has thrown ${S.round.strokes[sKey()]} shot(s) on this hole so far.`:''}
+HOLE: ${c?`${c.name}${c.layout?' ('+c.layout+')':''}, hole ${S.round.hole}`:'single hole'}. ${h.dist?h.dist+' ft':'distance unknown'}, ${h.par?'par '+h.par:'par unknown'}, ${h.elev||'flat'}${h.bear?', throwing toward '+h.bear:''}.${h.notes?' Shape/hazards: '+h.notes:''}${(h.mandos||[]).length?' Mando'+(h.mandos.length>1?'s':'')+': '+h.mandos.map(m=>'must pass '+(m.side==='R'?'right':'left')+' of it').join('; ')+' (missing a mando is a penalty).':''}${(h.ob||[]).some(o=>o.label)?' OB: '+[...new Set(h.ob.map(o=>o.label).filter(Boolean))].join(', ')+'.':(h.ob||[]).length?' OB is drawn on this hole.':''}${S.round.strokes?.[sKey()]?` Player has thrown ${S.round.strokes[sKey()]} shot(s) on this hole so far.`:''}${(s=>s&&!s.none?` Playing against their best round here (${prLabel(s.R)}): it had ${s.want} on this hole. ${s.k?`${prLead(s.d)} compared with it on the other ${s.k} holes played. `:''}${prNeed(s)}.`:'')(prState())}
 WEATHER: ${w.temp!==''&&w.temp!=null?w.temp+'°F, ':''}${w.spd?'wind '+w.spd+' mph from '+(w.dir||'?'):'calm or unknown wind'}${w.gust?', gusts '+w.gust:''}${w.cond?', '+w.cond:''}. Relative to the hole: ${wi.text}`}
 const SYS0=`You are an expert disc golf caddy. Recommend only discs from the player's BAG. Account for the player's hand and throw (for a right-hand backhand thrower turn goes right and fade goes left; mirror that for left-hand backhand and right-hand forehand). Wind rules: headwind makes discs play less stable (more turn) so go more stable; tailwind makes them more stable, so go less stable and add glide; crosswind from the right on a RHBH hyzer pushes the disc down, an anhyzer into the wind lifts. Cold air (under 50°F) costs distance, so club up. Wet conditions: favor grippy plastic and controlled throws.
 Answer in this shape, short, plain text, no tables:
@@ -1590,17 +1596,50 @@ $('cSQ').oninput=e=>{cQ=e.target.value.trim();renderCourses()};
 $('cSort').onclick=()=>{const k=SORTS.findIndex(x=>x[0]===cSort);let n=(k+1)%SORTS.length;if(SORTS[n][0]==='near'&&typeof courseMiles!=='function')n=0;cSort=SORTS[n][0];renderCourses()};
 $('cDiff').onclick=()=>{const D=['','Easy','Moderate','Hard','Expert'];cDiff=D[(D.indexOf(cDiff)+1)%D.length];renderCourses()};
 $('cFav').onclick=()=>{cFavOnly=!cFavOnly;renderCourses()};
+/* ---------- PR? (Edgar, Dec 31): play against your best full round on this course and layout, hole by hole ----------
+   Best = fewest throws with every hole scored. Team rounds and rounds left out of stats don't count. A round saved without a
+   layout name counts as this layout. On a tie the newer round is used. */
+function myRecord(c,lay=c?.layout||''){if(!c)return null;const n=c.holes.length,key=x=>String(x||'').trim().toLowerCase(),L=key(lay);
+const all=S.plays.filter(r=>r.courseId===c.id&&r.id!==S.round.rid&&!r.teams&&!r.noStats&&r.pars.length===n).map(r=>{const me=r.players.find(x=>x.me)||r.players[0];return me&&me.scores.length===n&&me.scores.every(x=>x>0)?{r,sc:me.scores,...plTot(me,r.pars)}:null}).filter(Boolean);
+let M=all.filter(x=>!key(x.r.layout)||key(x.r.layout)===L);if(!M.length&&!L)M=all;
+return M.sort((a,b)=>a.t-b.t||b.r.started-a.r.started)[0]||null}
+const prLabel=R=>`${R.t}${R.r.pars.some(Boolean)?` (${vpTxt(R.vp)})`:''}`;
+const prTeams=()=>(S.round.teams||[]).some(t=>t.length>1);
+/* where you stand: the hole you're on is left out of ahead/behind, since its score is still moving while you play it */
+function prState(){const c=course();if(!c||!S.round.opt?.pr||S.round.past||prTeams()||(S.round.off||[]).includes('me'))return null;
+const R=myRecord(c,S.round.layout||c.layout||'');if(!R)return{none:true};const n=c.holes.length,i=S.round.hole;let k=0,mine=0,d=0;
+for(let h=1;h<=n;h++){const x=getSc('me',h);if(x&&h!==i){k++;mine+=x;d+=x-R.sc[h-1]}}
+return{R,i,n,k,d,mine,want:R.sc[i-1],last:k===n-1&&n>1,beat:R.t-1-mine}}
+function prNeed(s){const w=s.want;
+if(s.last)return s.beat>=1?`Throw ${s.beat}${s.beat>1?' or better':''} here to beat your record, ${s.beat+1} to tie it`:s.beat===0?'An ace here ties your record':'Your record is out of reach this round';
+if(!s.k)return`Throw ${w} to match your best round${w>1?`, ${w-1} to get ahead`:''}`;
+if(s.d<0)return`Throw ${w} to stay ${-s.d} ahead`;
+return`Throw ${w} to ${s.d?`stay ${s.d} behind`:'stay even'}${w>1?`, ${w-1} to ${s.d?'gain one back':'get ahead'}`:''}`}
+const prLead=d=>d<0?`${-d} ahead`:d>0?`${d} behind`:'Even';
+function prGrid(R,c,you){const C=c.holes.map((_,k)=>k);return`<div class="scgrid"><table><thead><tr><th>Hole</th>${C.map(k=>`<th>${k+1}</th>`).join('')}<th>Tot</th></tr></thead><tbody><tr class="mute"><td>Par</td>${C.map(k=>`<td>${R.r.pars[k]||'–'}</td>`).join('')}<td>${R.r.pars.reduce((a,b)=>a+b,0)||''}</td></tr>
+<tr><td>Record</td>${C.map(k=>{const x=R.sc[k],p=R.r.pars[k];return`<td class="${p&&x<p?'b2':p&&x>p?'bo':''}">${x}</td>`}).join('')}<td><b>${R.t}</b></td></tr>
+${you?`<tr><td>You</td>${C.map(k=>{const x=getSc('me',k+1);return`<td class="${x?(x<R.sc[k]?'b2':x>R.sc[k]?'bo':''):''}${k+1===S.round.hole?' cur':''}">${x||'·'}</td>`}).join('')}<td><b>${totals('me').t||''}</b></td></tr>`:''}</tbody></table></div>`}
+function prSheet(){const s=prState(),c=course();if(!s||s.none)return;const hide=!!S.round.opt.hideTot;
+openOv(`<div class="row" style="justify-content:space-between"><h2>🏆 Your record: ${prLabel(s.R)}</h2><button class="b s" id="prX">Close</button></div><p class="mute" style="margin:2px 0 0">${esc(c.name)}${s.R.r.layout?' · '+esc(s.R.r.layout):''} · ${plDate(s.R.r.started)}</p>${prGrid(s.R,c,!hide)}${hide?'':'<p class="mute" style="font-size:13px;margin:8px 2px 0">In your row, green beat your record on that hole and orange was worse.</p>'}`);
+$('prX').onclick=closeOv}
+/* round so far against the record, for the review card (holes 1 to H) */
+function prReview(H){const s=prState();if(!s||s.none)return null;let k=0,d=0;for(let h=1;h<=H;h++){const x=getSc('me',h);if(x){k++;d+=x-s.R.sc[h-1]}}
+const full=k===s.n;return{R:s.R,d,full,txt:!k?'':full?(d<0?`New record! ${-d} better than your best, ${prLabel(s.R)}.`:d?`${d} more than your record, ${prLabel(s.R)}.`:`You tied your record, ${prLabel(s.R)}.`):d?`${prLead(d)} ${d<0?'of':''} your record after ${k} hole${k>1?'s':''}.`.replace('  ',' '):`Even with your record after ${k} hole${k>1?'s':''}.`}}
 /* ---------- Round setup (Edgar, Dec 24): players + friend invites, optional teams, then start. Also opens mid-round to remove players / change teams. ---------- */
 function roundSetup(cid,edit,opt){const c=S.courses.find(x=>x.id===cid)||course();if(!c){playCourse(cid);return}
 if(!edit&&S.round.active&&S.round.courseId&&S.round.courseId!==cid&&Object.keys(S.round.strokes||{}).length&&!confirm('End your current round and start a new one?'))return;
 let RS={off:new Set(),start:1,when:Date.now(),stats:true,pen:true,hide:false,tee:false};let P=(S.round.players||[]).map(x=>({...x})),T=edit?(S.round.teams||[]).map(t=>[...t]):[],teamOn=edit?T.some(t=>t.length>1):false;const inv=new Set();
 const fr=(typeof Cloud!=='undefined'&&Cloud.on&&Cloud.home?.friends)||[],canInv=!edit&&!S.round.past&&typeof Live!=='undefined'&&fr.length;
 const all=()=>[{id:'me',name:myName()},...P];
+const canPR=!edit&&typeof startPhoneRound==='function',rec=canPR?myRecord(c):null;let prOn=false;
+const drawPR=()=>{const x=$('rsPR');if(!x)return;const no=teamOn?'Team rounds can\'t be compared with your own best':RS.off.has('me')?'Turn your scores on to use this':!rec?'No full round saved here yet. Finish one and it becomes your record':'';
+x.disabled=!!no;x.checked=prOn&&!no;$('rsPRn').textContent=no||(x.checked?`Your best here: ${prLabel(rec)} on ${plDate(rec.r.started)}`:'See what to throw on each hole to match your best round here');
+$('rsPRg').hidden=!x.checked;$('rsPRg').innerHTML=x.checked?prGrid(rec,c):''};
 const autoTeams=()=>{const ids=all().map(x=>x.id);T=[];for(let i=0;i<ids.length;i+=2)T.push(ids.slice(i,i+2))};
 const teamOf=id=>T.findIndex(t=>t.includes(id));
 const draw=()=>{const A=all(),L='ABCDEFGH';const nT=Math.max(2,Math.ceil(A.length/2));
 $('rsP').innerHTML=A.map(p=>`<div class="rsrow"><span>${esc(p.name)}${p.id==='me'?' <span class="mute">(you)</span>':''}</span>${teamOn?`<span class="rsteam">${Array.from({length:nT},(_,i)=>`<button data-tm="${i}" data-pid="${esc(p.id)}" aria-pressed="${teamOf(p.id)===i}">${L[i]}</button>`).join('')}</span>`:''}${p.id==='me'?'<span></span>':`<button class="b s x" data-rmp="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">×</button>`}</div>${edit?'':`<div class="rsso"><button data-so="${esc(p.id)}" data-v="1" aria-pressed="${RS.off.has(p.id)}">✕ Scores off</button><button data-so="${esc(p.id)}" data-v="0" aria-pressed="${!RS.off.has(p.id)}">✓ Scores on</button></div>`}`).join('');
-const solo=teamOn?A.filter(p=>!T.some(t=>t.length>1&&t.includes(p.id))):[];$('rsTN').textContent=teamOn?(solo.length?`${solo.map(p=>p.name).join(', ')} ${solo.length>1?'are':'is'} playing alone. Put at least 2 on a team.`:'Each team plays one ball and keeps one score (best shot). Team rounds don\'t count toward your rating or handicap.'):''};
+const solo=teamOn?A.filter(p=>!T.some(t=>t.length>1&&t.includes(p.id))):[];$('rsTN').textContent=teamOn?(solo.length?`${solo.map(p=>p.name).join(', ')} ${solo.length>1?'are':'is'} playing alone. Put at least 2 on a team.`:'Each team plays one ball and keeps one score (best shot). Team rounds don\'t count toward your rating or handicap.'):'';drawPR()};
 const nH=c.holes.length,parT=c.holes.reduce((s,h)=>s+(+h.par||0),0),ftT=c.holes.reduce((s,h)=>s+(+h.dist||0),0);
 openOv(`<div class="row" style="justify-content:space-between">${!edit&&opt?.back?'<button class="b s" id="rsB" aria-label="Back to courses">‹</button>':''}<h2 style="flex:1">${edit?'Players and teams':'Round setup'}</h2><button class="b s" id="rsX">${edit?'Done':'Cancel'}</button></div>
 ${edit?`<p class="mute" style="margin:2px 0 8px">${esc(c.name)}${c.layout?' · '+esc(c.layout):''}</p>`:`<div class="rshd"><b>${esc(c.name)}</b><span class="mute">${[c.layout,c.city].filter(Boolean).map(esc).join(' · ')}</span><span class="mute">${nH} holes${parT?' · Par '+parT:''}${ftT?' · '+ftT.toLocaleString()+' ft':''}</span></div>`}
@@ -1608,6 +1647,7 @@ ${edit?`<p class="mute" style="margin:2px 0 8px">${esc(c.name)}${c.layout?' · '
 <button class="b s" id="rsG" type="button" style="width:100%;margin-top:8px">＋ Create guest</button><form class="row" id="rsF" style="gap:8px;margin-top:8px;flex-wrap:nowrap" hidden><input id="rsN" placeholder="Guest's name" autocomplete="off" style="flex:1"><button class="b s">Add</button></form>
 ${canInv?`<h3 class="rsh">Invite friends</h3><p class="mute" style="margin:0 0 6px;font-size:13px">They get the round in their app and keep their own score. Invites go out when you start.</p><div id="rsI">${fr.map(f=>`<label class="rsrow"><span>${esc(f.name||f.username||'Friend')}</span><input type="checkbox" data-inv="${esc(f.id)}"></label>`).join('')}</div>`:''}
 <h3 class="rsh">Format</h3><div class="pseg two" id="rsM"><button data-m="solo" aria-pressed="${!teamOn}">Everyone for themselves</button><button data-m="team" aria-pressed="${teamOn}">Teams</button></div><p class="mute" id="rsTN" style="font-size:13px;margin:6px 2px"></p>
+${edit||!canPR?'':`<label class="rsrow rspr"><span>🏆 PR RUN<small id="rsPRn"></small></span><input type="checkbox" class="sw" id="rsPR"></label><div id="rsPRg" hidden></div>`}
 ${edit?'':`<details class="rscz"><summary>Customize your round</summary>
 <label class="rsrow"><span>Starting hole</span><select id="rsSt">${Array.from({length:nH},(_,k)=>`<option value="${k+1}">Hole ${k+1}</option>`).join('')}</select></label>
 <label class="rsrow"><span>Start date and time</span><input type="datetime-local" id="rsDt"></label>
@@ -1620,6 +1660,7 @@ ${edit?'':`<details class="rscz"><summary>Customize your round</summary>
 <button class="b" id="rsGo" style="width:100%;margin-top:12px">Start my round</button>`}`);
 draw();
 const apply=()=>{S.round.players=P;if(S.round.mates)for(const k of Object.keys(S.round.mates))if(!P.some(p=>p.id===k))delete S.round.mates[k];if(S.round.pshots)for(const k of Object.keys(S.round.pshots))if(!P.some(p=>p.id===k))delete S.round.pshots[k];return teamOn?T.filter(t=>t.length>1):[]};
+if($('rsPR'))$('rsPR').onchange=e=>{prOn=e.target.checked;drawPR()};
 $('rsG').onclick=()=>{$('rsG').hidden=true;$('rsF').hidden=false;$('rsN').focus()};
 $('rsF').onsubmit=e=>{e.preventDefault();const n=$('rsN').value.trim();if(!n){$('rsN').focus();return}$('rsF').hidden=true;$('rsG').hidden=false;const p={id:uid(),name:n.slice(0,30)};P.push(p);if(teamOn){const i=T.findIndex(t=>t.length<2);if(i>=0)T[i].push(p.id);else T.push([p.id])}$('rsN').value='';draw()};
 $('rsP').onclick=e=>{const rm=e.target.closest('[data-rmp]'),tm=e.target.closest('[data-tm]');
@@ -1631,7 +1672,7 @@ $('rsX').onclick=()=>{if(edit){S.round.teams=apply();saveRound();refreshRound()}
 if(!edit){const p2=x=>String(x).padStart(2,'0'),dl=ms=>{const d=new Date(ms);return`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`};$('rsDt').value=dl(Date.now());$('rsDt').max=dl(Date.now()+6e4);
 $('rsP').addEventListener('click',e=>{const b=e.target.closest('[data-so]');if(!b)return;b.dataset.v==='1'?RS.off.add(b.dataset.so):RS.off.delete(b.dataset.so);draw()});
 if($('rsB'))$('rsB').onclick=()=>{closeOv();opt.prev?opt.prev():startFlow()}}
-if(!edit)$('rsGo').onclick=()=>{const t=apply(),st=+$('rsSt').value||1,dt=new Date($('rsDt').value).getTime(),o={noPen:!$('rsPn').checked,hideTot:$('rsH').checked,tee:$('rsTe').checked,track:$('rsTr').value,enter:$('rsEn').value},ns=!$('rsS').checked,off=[...RS.off].filter(id=>id==='me'||P.some(p=>p.id===id));S.round.nextTeams=t;closeOv();playCourse(cid);
+if(!edit)$('rsGo').onclick=()=>{const t=apply(),st=+$('rsSt').value||1,dt=new Date($('rsDt').value).getTime(),o={noPen:!$('rsPn').checked,hideTot:$('rsH').checked,tee:$('rsTe').checked,track:$('rsTr').value,enter:$('rsEn').value,...($('rsPR')?.checked?{pr:true}:{})},ns=!$('rsS').checked,off=[...RS.off].filter(id=>id==='me'||P.some(p=>p.id===id));S.round.nextTeams=t;closeOv();playCourse(cid);
 S.round.opt=o;S.round.noStats=ns;S.round.off=off;S.round.start=st;if(dt&&dt<Date.now()-6e4)S.round.started=dt;if(st>1)S.round.hole=st;saveRound();refreshRound();if(st>1&&typeof goHole==='function')goHole(st);
 if(inv.size)setTimeout(async()=>{let ok=0;for(const id of inv){try{await Live.invite(id);ok++}catch(x){}}toast(ok?`Invited ${ok} friend${ok>1?'s':''}. It shows up in their app.`:'Could not send the invites. Tap Live to try again.')},600)}}
 /* Start a round: pick a course (Nearby / Recent / Custom), then Round setup */
@@ -2102,7 +2143,7 @@ const arr=s&&f!=null?`<svg class="rwa" viewBox="0 0 16 16" style="transform:rota
 el.innerHTML=`${w.temp!==''&&w.temp!=null?`<b>${w.temp}°</b>`:''}${s?`${arr}<span>${s}${w.gust?'–'+w.gust:''} mph</span>`:'<span>Calm</span>'}`;
 const wi=windInfo();el.title=wi.text;el.setAttribute('aria-label',`${w.temp}°F, ${wi.text}. Tap to refresh.`)}
 function drawRound(){checkTurn();drawTrk();drawRWx();$('rAsk').textContent='💬 '+caddyName();const c=course(),h=curHole(),i=S.round.hole,par=parOf(i),mapped=h.tee&&h.basket;
-{const n=c?c.holes.length:0;let k=0;const sp=scorers()[0]?.id||'me';for(let x=1;x<=n;x++)if(getSc(sp,x))k++;$('rSave').hidden=!(n&&k===n)}
+drawPR();{const n=c?c.holes.length:0;let k=0;const sp=scorers()[0]?.id||'me';for(let x=1;x<=n;x++)if(getSc(sp,x))k++;$('rSave').hidden=!(n&&k===n)}
 $('rNum').textContent=i;$('rFt').textContent=h.dist||'—';drawPar();
 const OB=h.ob||[],lbs=[...new Set(OB.map(o=>o.label).filter(Boolean))],ob=OB.filter(o=>!o.label).length,M=h.mandos||[],notes=[h.notes,lbs.length?'OB: '+lbs.join(', '):'',ob?`${ob}${lbs.length?' more':''} OB ${ob>1?'zones':'zone'} drawn`:'',M.length?(M.length>1?M.map((m,j)=>`Mando ${j+1}: pass ${mSide(m)}`).join(' · '):`Mando: pass ${mSide(M[0])}`):''].filter(Boolean).join(' · ');$('rNote').hidden=!notes;$('rNote').textContent=notes?'⚠ '+notes:'';
 $('rFollow').hidden=!mapped;$('rFollow').setAttribute('aria-pressed',headUp);
@@ -2113,6 +2154,11 @@ return`<div class="scr"><div><div class="nm">${esc(pl.name)}</div><div class="to
 <div class="row qty" style="gap:6px;flex-wrap:nowrap"><button class="b" data-sc="${esc(pl.id)}" data-d="-1" aria-label="${n?'One fewer':'Birdie'} for ${esc(pl.name)}">−</button><output>${n||'–'}</output><button class="b" data-sc="${esc(pl.id)}" data-d="1" aria-label="One more for ${esc(pl.name)}">+</button></div></div>`}).join('');
 const n=c.holes.length;$('rTabs').innerHTML=Array.from({length:n},(_,k)=>`<button data-h="${k+1}" class="${getSc('me',k+1)?'done':''}" aria-current="${k+1===i}" aria-label="Hole ${k+1}">${k+1}</button>${n>=18&&k===8?'<button class="rvtab" data-rv="half">Review</button>':''}`).join('')+'<button class="rvtab" data-rv="final">Review</button>';
 {/* scroll only the hole bar: scrollIntoView also slid the whole round screen sideways on iPhone (Edgar, Jan 1) */const bar=$('rTabs'),cur=bar.querySelector('[aria-current=true]');if(cur)bar.scrollLeft=Math.max(0,cur.offsetLeft-bar.offsetLeft-(bar.clientWidth-cur.offsetWidth)/2)}drawRoundDist();drawShots()}
+/* PR?: your best round's score on this hole, and where you stand against it */
+function drawPR(){const el=$('rPR'),s=prState();el.hidden=!s;if(!s)return;el.disabled=!!s.none;
+if(s.none){el.innerHTML='<small>🏆 No full round saved here yet. Finish this one to set your record.</small>';return}const hide=!!RO().hideTot;
+el.innerHTML=`<span>🏆 Your record on this hole</span><b>${s.want}</b>${!hide&&s.k?`<em class="${s.d<0?'up':s.d>0?'dn':''}">${prLead(s.d)}</em>`:''}${hide?'':`<small>${prNeed(s)}</small>`}`}
+$('rPR').onclick=prSheet;
 function drawRoundDist(){const h=curHole();$('rMapIt').hidden=!!(h.tee&&h.basket)||!!S.round.past;$('rMapIt').textContent=h.tee?'📍 Mark the basket to finish mapping this hole':'📍 This hole isn\'t mapped yet · Map it now';$('rDist').hidden=!(h.tee&&h.basket);if($('rDist').hidden)return;
 let t=`Tee to basket ${h.dist} ft`;if(me&&distFt(me,h.basket)<1500){t+=` · You ${Math.round(distFt(me,h.basket))} ft`}$('rDist').textContent=t}
 $('rRows').addEventListener('click',e=>{const b=e.target.closest('button[data-sc]');if(!b)return;const pid=b.dataset.sc,cur=getSc(pid),d=+b.dataset.d,par=parOf(S.round.hole);
@@ -2203,7 +2249,7 @@ const pad2=x=>String(x).padStart(2,'0'),dtLocal=ms=>{const d=new Date(ms);return
 function fillRoundOpts(){const c=course(),n=c?c.holes.length:18,st=S.round.start||1;
 $('mmStart').innerHTML=Array.from({length:n},(_,k)=>`<option value="${k+1}"${k+1===st?' selected':''}>Hole ${k+1}</option>`).join('');
 $('mmDate').value=dtLocal(S.round.started||Date.now());$('mmDate').max=dtLocal(Date.now()+6e4);
-$('mmTrk').value=TRK();$('mmEnt').value=RO().enter||'each';$('moStats').checked=!S.round.noStats;$('moPen').checked=!RO().noPen;$('moHide').checked=!!RO().hideTot;$('moTee').checked=!!RO().tee;
+$('mmTrk').value=TRK();$('mmEnt').value=RO().enter||'each';$('moStats').checked=!S.round.noStats;$('moPen').checked=!RO().noPen;$('moHide').checked=!!RO().hideTot;$('moTee').checked=!!RO().tee;{const t=prTeams(),R=c&&myRecord(c,S.round.layout||c.layout||'');$('moPR').checked=!!RO().pr&&!t;$('moPR').disabled=t;$('moPRn').textContent=t?"Team rounds can't be compared with your own best":R?`Compare each hole with your best here: ${prLabel(R)}`:'No full round saved here yet'}
 const off=(S.round.off||[]).length;$('mmScoreS').textContent=off?`Scores off for ${off} player${off>1?'s':''}`:"Everyone's scores are on"}
 function optChanged(){saveRound();if(S.round.rid&&S.plays.some(x=>x.id===S.round.rid))archiveRound();drawRound()}
 $('mmX').onclick=e=>{e.stopPropagation();closeMenu()};
@@ -2211,6 +2257,7 @@ $('moStats').onchange=e=>{S.round.noStats=!e.target.checked;optChanged();toast(e
 $('mmTrk').onchange=e=>{RO().track=e.target.value;optChanged()};$('mmEnt').onchange=e=>{RO().enter=e.target.value;optChanged()};
 $('moPen').onchange=e=>{RO().noPen=!e.target.checked;optChanged()};
 $('moHide').onchange=e=>{RO().hideTot=e.target.checked;optChanged()};
+$('moPR').onchange=e=>{RO().pr=e.target.checked;optChanged()};
 $('moTee').onchange=e=>{RO().tee=e.target.checked;optChanged()};
 $('mmStart').onchange=e=>{const v=+e.target.value;S.round.start=v;S.round.turn=false;saveRound();closeMenu();goHole(v);toast('Starting on hole '+v)};
 $('mmDate').onchange=e=>{const v=new Date(e.target.value).getTime();if(!v)return;if(v>Date.now()+6e4){toast("The date can't be in the future");e.target.value=dtLocal(S.round.started||Date.now());return}S.round.started=v;optChanged();toast('Round date updated')};
@@ -2232,7 +2279,7 @@ $('mMin').onclick=minimizeRound;
 $('mBack').onclick=()=>{draft=[];tool=null;openMapView('round')};
 $('resumeBar').onclick=()=>{$('resumeBar').hidden=true;openMapView('round')};
 $('mEnd').onclick=e=>{e.stopPropagation();closeMenu();roundReview(true)};
-function saveRoundNow(){closeOv();const T=totals('me');archiveRound(true);S.round.active=false;S.round.past=false;S.round.layout='';syncPast();saveRound();minimizeRound();$('mClose').hidden=false;toast(T.k?`Round saved: ${T.t} through ${T.k} (${vpTxt(T.vp)}).`:'Round saved.');if(T.k)Quip?.say?.(T.vp<0?`Great round! ${vpTxt(T.vp)}.`:`Round in the books. ${vpTxt(T.vp)}.`)}
+function saveRoundNow(){closeOv();const T=totals('me'),pr=prReview(course()?.holes.length||0);archiveRound(true);S.round.active=false;S.round.past=false;S.round.layout='';syncPast();saveRound();minimizeRound();$('mClose').hidden=false;toast(pr?.full&&pr.d<0?`🏆 ${pr.txt}`:T.k?`Round saved: ${T.t} through ${T.k} (${vpTxt(T.vp)}).`:'Round saved.');if(T.k)Quip?.say?.(T.vp<0?`Great round! ${vpTxt(T.vp)}.`:`Round in the books. ${vpTxt(T.vp)}.`)}
 $('mPl').onclick=e=>{e.stopPropagation();closeMenu();roundSetup(S.round.courseId,true)};
 $('mRev').onclick=e=>{e.stopPropagation();closeMenu();roundReview(true)};$('rSave').onclick=()=>roundReview(true);
 $('mFb').onclick=e=>{e.stopPropagation();closeMenu();openFeedback('round')};
@@ -2252,13 +2299,15 @@ const tot=pid=>{let t=0,vp=0,k=0;for(let i=1;i<=H;i++){const x=getSc(pid,i);if(x
 const st=P.map(p=>({p,T:tot(p.id)})).sort((a,b)=>(a.T.k&&b.T.k?a.T.vp-b.T.vp:b.T.k-a.T.k));
 let bd=0,pa=0,bo=0,best=null,worst=null;for(let i=1;i<=H;i++){const x=getSc('me',i),p=par(i);if(!x||!p)continue;const d=x-p;if(d<0)bd++;else if(d===0)pa++;else bo++;if(!best||d<best.d)best={i,d};if(!worst||d>worst.d)worst={i,d}}
 const rng=a=>a.length===H?'every hole':(a.length>1?'holes ':'hole ')+a.join(', '),miss=P.map(p=>{const a=[];for(let i=1;i<=H;i++)if(!getSc(p.id,i))a.push(i);return a.length?`${esc(p.name)}: ${rng(a)}`:''}).filter(Boolean);
-const cols=Array.from({length:H},(_,k)=>k+1);
+const cols=Array.from({length:H},(_,k)=>k+1),pr=prReview(H);
 const grid=`<div class="scgrid"><table><thead><tr><th></th>${cols.map(i=>`<th>${i}</th>`).join('')}<th>Tot</th></tr></thead><tbody><tr class="mute"><td>Par</td>${cols.map(i=>`<td>${par(i)||'–'}</td>`).join('')}<td></td></tr>
+${pr?`<tr class="mute"><td>Record</td>${cols.map(i=>`<td>${pr.R.sc[i-1]}</td>`).join('')}<td>${pr.R.sc.slice(0,H).reduce((a,b)=>a+b,0)}</td></tr>`:''}
 ${P.map(p=>`<tr><td>${esc(p.name)}</td>${cols.map(i=>{const x=getSc(p.id,i),q=par(i);return`<td class="rvc ${x?(q&&x<q?'b2':q&&x>q?'bo':''):'rvmiss'}" data-gh="${i}">${x||'·'}</td>`}).join('')}<td><b>${tot(p.id).t||''}</b></td></tr>`).join('')}</tbody></table></div>`;
 openOv(`<div class="row" style="justify-content:space-between"><h2>${final?'Review your round':'Front nine done'}</h2><button class="b s" id="rvX">${final?'Back':'Close'}</button></div>
 <p class="mute" style="margin:2px 0 8px">${esc(c.name)} · ${final?'all '+n+' holes':'holes 1–9'}. Tap any hole to fix a score.</p>
 <div class="rvst">${st.map((x,k)=>`<div class="rvrow"><span class="rvpos">${k+1}</span><span>${esc(x.p.name)}</span><b>${x.T.k?`${x.T.t} (${vpTxt(x.T.vp)})`:'–'}</b><span class="mute">${x.T.k}/${H}</span></div>`).join('')}</div>
 ${grid}
+${pr?.txt?`<p class="prrv">🏆 ${pr.txt}</p>`:''}
 ${miss.length?`<p class="rvwarn">⚠ Missing scores. ${miss.join(' · ')}. Tap a hole to fill it in.</p>`:''}
 <div class="kpis" style="margin-top:10px"><div class="kpi"><b>${bd}</b><span>Birdies or better</span></div><div class="kpi"><b>${pa}</b><span>Pars</span></div><div class="kpi"><b>${bo}</b><span>Bogeys or worse</span></div></div>
 ${best?`<p class="mute" style="margin:6px 2px">Best hole: ${best.i} (${vpTxt(best.d)}) · Toughest: ${worst.i} (${vpTxt(worst.d)})</p>`:''}
