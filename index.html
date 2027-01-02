@@ -802,7 +802,7 @@ nav button,.ptog button{position:relative}.ptog.three{grid-template-columns:repe
 <label class="mtog"><span>Include in my stats<small>Counts toward your rating, handicap and progress</small></span><input type="checkbox" class="sw" id="moStats"></label>
 <label class="mtog"><span>Track penalties<small>Shows the OB buttons</small></span><input type="checkbox" class="sw" id="moPen"></label>
 <label class="mtog"><span>Hide overall score<small>Only this hole's score shows while you play</small></span><input type="checkbox" class="sw" id="moHide"></label>
-<label class="mtog" id="moPRl"><span>PR?<small id="moPRn"></small></span><input type="checkbox" class="sw" id="moPR"></label>
+<label class="mtog" id="moPRl"><span>PR RUN<small id="moPRn"></small></span><input type="checkbox" class="sw" id="moPR"></label>
 <label class="mtog"><span>Order players by tee position<small>Best score on the last hole tees first</small></span><input type="checkbox" class="sw" id="moTee"></label>
 <div class="mmsec">Map and card</div>
 <button role="menuitem" class="go" id="mRev">Review card<span>Check every score before you save</span></button>
@@ -1634,7 +1634,7 @@ ${edit?`<p class="mute" style="margin:2px 0 8px">${esc(c.name)}${c.layout?' · '
 <button class="b s" id="rsG" type="button" style="width:100%;margin-top:8px">＋ Create guest</button><form class="row" id="rsF" style="gap:8px;margin-top:8px;flex-wrap:nowrap" hidden><input id="rsN" placeholder="Guest's name" autocomplete="off" style="flex:1"><button class="b s">Add</button></form>
 ${canInv?`<h3 class="rsh">Invite friends</h3><p class="mute" style="margin:0 0 6px;font-size:13px">They get the round in their app and keep their own score. Invites go out when you start.</p><div id="rsI">${fr.map(f=>`<label class="rsrow"><span>${esc(f.name||f.username||'Friend')}</span><input type="checkbox" data-inv="${esc(f.id)}"></label>`).join('')}</div>`:''}
 <h3 class="rsh">Format</h3><div class="pseg two" id="rsM"><button data-m="solo" aria-pressed="${!teamOn}">Everyone for themselves</button><button data-m="team" aria-pressed="${teamOn}">Teams</button></div><p class="mute" id="rsTN" style="font-size:13px;margin:6px 2px"></p>
-${edit||!canPR?'':`<label class="rsrow rspr"><span>🏆 PR?<small id="rsPRn"></small></span><input type="checkbox" class="sw" id="rsPR"></label><div id="rsPRg" hidden></div>`}
+${edit||!canPR?'':`<label class="rsrow rspr"><span>🏆 PR RUN<small id="rsPRn"></small></span><input type="checkbox" class="sw" id="rsPR"></label><div id="rsPRg" hidden></div>`}
 ${edit?'':`<details class="rscz"><summary>Customize your round</summary>
 <label class="rsrow"><span>Starting hole</span><select id="rsSt">${Array.from({length:nH},(_,k)=>`<option value="${k+1}">Hole ${k+1}</option>`).join('')}</select></label>
 <label class="rsrow"><span>Start date and time</span><input type="datetime-local" id="rsDt"></label>
