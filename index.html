@@ -511,6 +511,18 @@ nav button,.ptog button{position:relative}.ptog.three{grid-template-columns:repe
 .wskip{background:none;border:0;color:inherit;font:600 16px var(--fb);text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 12px;cursor:pointer}.wfine{font-size:13.5px;opacity:.8}
 .gb{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;border-radius:10px;border:1px solid #747775;background:#fff;color:#1f1f1f;font:600 16px var(--fb);cursor:pointer}.gb:disabled{opacity:.6}
 .gor{text-align:center;font-size:13.5px;margin:10px 0 0!important;opacity:.8}
+.pnr{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 0;min-height:60px;color:inherit;font:inherit;line-height:1.35;cursor:pointer}.pnr>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}.pnr .chev{color:var(--mute);font-size:22px}
+.pnd{flex:none;width:50px;border-radius:10px;border:1px solid var(--line);background:var(--bg);display:grid;justify-items:center;padding:5px 0;line-height:1.1}.pnd i{font:700 11px var(--fb);text-transform:uppercase;color:var(--acc)}.pnd b{font:700 22px var(--fh)}
+.pnr.off strong,.pnr.off b{text-decoration:line-through;opacity:.65}.pnw{color:var(--acc);font-weight:700}
+.calh{display:flex;align-items:center;justify-content:space-between;margin:12px 0 6px}.calh b{font:700 22px var(--fh)}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}.calg>span{font:600 12px var(--fb);color:var(--mute);padding:4px 0}
+.calg button{min-height:44px;border:1px solid transparent;border-radius:10px;background:none;color:var(--ink);font:600 16px var(--fb);cursor:pointer;padding:4px 0;display:grid;align-content:center;justify-items:center;gap:3px}.calg button.past{color:var(--mute)}.calg button.now{border-color:var(--line);background:var(--bg)}.calg button[aria-pressed=true]{background:var(--pine2);color:var(--onpine2)}
+.calg i{display:flex;gap:3px;height:7px}.calg i u{width:7px;height:7px;border-radius:50%;background:var(--acc)}.calg i u.w{background:none;border:2px solid var(--acc)}
+.pnf{display:grid;gap:12px;margin-top:12px}.pnf .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pnf .two[hidden]{display:none}.pnf input[type=date],.pnf input[type=time]{min-width:0;-webkit-appearance:none;appearance:none}
+.pnp{display:flex;gap:6px;margin-top:4px}.pnp button{flex:1;min-width:0;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px var(--fb);cursor:pointer}.pnp button[aria-pressed=true]{background:var(--pine2);border-color:var(--pine2);color:var(--onpine2)}.pnp input{flex:1.4;min-width:0;text-align:center}
+.pne{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-around;gap:8px;text-align:center;border:1px solid var(--line);border-radius:14px;padding:12px 8px;background:var(--bg)}.pne span{display:grid;gap:2px;font-size:13px;color:var(--mute);font-weight:600}.pne b{font:700 19px/1.1 var(--fh);color:var(--ink);white-space:nowrap}
+.pna{display:grid;gap:8px;margin-top:14px}.pna .b{width:100%}.pna .row .b{flex:1;width:auto}
+.pvgo .b+.b{margin-top:8px}
 
 .gps .row{flex-wrap:wrap}
 .keyrow{display:flex;gap:8px;flex-wrap:nowrap}
@@ -532,7 +544,7 @@ nav button,.ptog button{position:relative}.ptog.three{grid-template-columns:repe
 <div class="jq"><button class="cchip" data-jq="throw">What should I throw?</button><button class="cchip" data-jq="wx">Check weather</button><button class="cchip" data-jq="open">Open full chat</button></div>
 <div class="card hround" id="hHere" hidden><div><span class="live">📍 You're at a course</span><strong id="hhT"></strong><span class="mute" id="hhS"></span></div><div class="row" style="gap:6px;flex-wrap:nowrap"><button class="b s" id="hhX">Not now</button><button class="b p" id="hhMap">Map holes</button></div></div>
 <div class="card hround" id="hRound" hidden><div><span class="live">Round in progress</span><strong id="hrT"></strong><span class="mute" id="hrS"></span></div><button class="b p" id="hrGo">Resume</button></div>
-<div id="hInv"></div>
+<div id="hInv"></div><div id="hPlans"></div>
 <div class="card" id="hAcct" hidden><h2>Keep your discs and rounds safe</h2><p class="mute" style="margin:4px 0 10px">Right now they are only on this phone. A free account backs them up and lets you share live scorecards.</p><div class="row"><button class="b p" id="hAcB">Create account or sign in</button><button class="b" id="hAcX">Not now</button></div></div>
 <div class="card" id="hProgC" hidden><div class="row" style="justify-content:space-between"><h2 id="hProgT">Your progress</h2><button class="b s" id="hProgAll">Show all</button></div><div class="prog" id="hProg"></div><div class="pdots" id="hProgD"><i class="on"></i><i></i></div></div>
 <div class="card"><div class="row" style="justify-content:space-between"><h2>Recent rounds</h2><button class="b s" id="hAll" hidden>See all</button></div><div class="hscroll" id="hRecent"></div></div>
@@ -742,6 +754,7 @@ nav button,.ptog button{position:relative}.ptog.three{grid-template-columns:repe
 <li><b>Friends you accept</b> also see your username, how many discs you have, the course, date and your scores for rounds you finish, the stats and rating worked out from them, and when you are playing a live round. Not your card mates, throws, steps, discs, chats or location.</li>
 <li><b>Courses you share</b> can be found by every player: the name, city, holes and map, marked as mapped by the community, never by name. Your star rating and difficulty vote count toward the course, and so do your scores there, but players only see the averages and totals. Your review, hole notes and photo stay yours. Rounds marked Only me are left out.</li>
 <li><b>To list shared courses near you</b>, the app sends your location rounded to about half a mile.</li>
+<li><b>Rounds you plan</b> are seen by you and the friends you invite: course, date, start time, pace, and who is invited with their answers.</li>
 <li><b>In a live round</b>, everyone in it sees the course and map, player names and scores, and can enter scores. Those scores stay on their cards.</li>
 <li><b>Questions you ask <span data-cn>Jarvis</span></b> and disc photos you snap go to Anthropic with your own API key.</li>
 <li><b>Your location</b> is used for distances and maps while the app is open. Spots you mark with GPS are saved with your round or course, and backed up if you have an account. Your location is sent to the weather service for weather, to OpenStreetMap search services when you look for courses near you, and to Anthropic if the AI search is used. The map companies, Esri and the U.S. Geological Survey, can tell which area you are viewing.</li>
@@ -2521,7 +2534,7 @@ const askWelcome=()=>welcome((!Y||!!Y.out)&&!jget('dgc-welc',0)&&!S.round.active
 
 /* account sheet */
 const saved=()=>!Y||Y.out?'':!user&&!busy&&navigator.onLine!==false&&lastOk===0&&sb?'Sign in again to keep saving.':busy?'Saving…':note||(lastOk?'Everything is saved to your account.':'Saved on this phone. Checking your account…');
-function drawAcct(){if($('cAcS'))$('cAcS').textContent=saved();if(!$('saveNote'))return;const s=Y&&!Y.out;
+function drawAcct(){Plans.sync();if($('cAcS'))$('cAcS').textContent=saved();if(!$('saveNote'))return;const s=Y&&!Y.out;
 $('saveNote').textContent=s?`Signed in as ${Y.email}. ${saved()}`:'Everything is saved on this phone only. Make an account to back it up and use it on another phone.';
 $('hAcct').hidden=!on||!!s||!!jget('dgc-noacct',0);$('acB').textContent=s?'Account':'Create account or sign in';drawHome()}
 function open(mode='up',after){if(Y&&!Y.out&&user)return openMine();if(Y)mode='in';form(mode,after)}
@@ -2566,7 +2579,7 @@ function unlink(){if(chan){sb.removeChannel(chan);chan=null}user=null;acct=home=
 /* friends */
 // Friends and people you ask see your rating, so keep the saved one current.
 let rtSent;async function sendRating(){const v=playerRating()?.v??null,k=user.id+':'+v;if(rtSent===k||jget('dgc-rt',0)===k)return;ok(await sb.rpc('set_rating',{p_rating:v}));rtSent=k;jset('dgc-rt',k)}
-async function loadHome(){if(!user)return;sendRating().catch(()=>{});try{const was=home&&new Set(home.asks.map(f=>f.id));home=ok(await sb.rpc('friends_home'));drawHome();drawAsks();const nw=was?home.asks.filter(f=>!was.has(f.id)):[];if(nw.length&&($('ov').hidden||!$('qrA'))&&!frOpen())toast(nw.map(f=>f.name).join(' and ')+' wants to be friends')}catch(e){}}
+async function loadHome(){if(!user)return;Plans.load();sendRating().catch(()=>{});try{const was=home&&new Set(home.asks.map(f=>f.id));home=ok(await sb.rpc('friends_home'));drawHome();drawAsks();const nw=was?home.asks.filter(f=>!was.has(f.id)):[];if(nw.length&&($('ov').hidden||!$('qrA'))&&!frOpen())toast(nw.map(f=>f.name).join(' and ')+' wants to be friends')}catch(e){}}
 const ini=n=>`<span class="fav">${esc(String(n||'?').slice(0,1).toUpperCase())}</span>`;
 const nums=a=>Array.isArray(a)?a.slice(0,72).map(x=>Number.isFinite(+x)?+x:0):[];
 const invites=h=>(user&&acct&&!acct.username?'<div class="card hround"><div><strong>Pick a username</strong><span class="mute">It replaces friend codes, so friends can find you by name.</span></div><button class="b p" style="flex:none" data-fa="user">Pick</button></div>':'')+(h?h.invites.map(i=>`<div class="card hround"><div><span class="live">Live round</span><strong>${esc(i.from)} invited you</strong><span class="mute">${esc(i.course||'')}${i.friend===false?`<br>${i.user?'@'+esc(i.user)+' is not':'Not'} on your friends list`:''}</span></div><span class="row" style="gap:6px;flex-wrap:nowrap"><button class="b s" data-no="${esc(i.code)}">Not now</button><button class="b p" data-jn="${esc(i.code)}">Join</button></span></div>`).join(''):'');
@@ -2575,7 +2588,7 @@ const feed=who=>(user&&home?.rounds||[]).filter(r=>!who||r.who===who).map(r=>{co
 const score=x=>`${x.r.teams===true?'a team ':''}<b>${x.T.t}</b> <span class="${x.T.vp<0?'sc-u':x.T.vp>0?'sc-o':''}">(${vpTxt(x.T.vp)})</span>`,when=x=>(x.at?plDate(x.at):'')+(x.T.k<x.n?` · ${x.T.k} of ${x.n} holes`:'');
 const feedHtml=L=>L.map(x=>`<div class="fitem" style="cursor:default">${ini(x.r.name)}<span><strong>${esc(x.r.name)}</strong> shot ${score(x)} at ${esc(x.r.course||'a course')}<br><span class="mute">${when(x)}</span></span></div>`).join('');
 function drawHome(){const inv=$('hInv');if(!inv)return;const h=user?home:null;inv.innerHTML=invites(h);
-const n=h?h.asks.length+h.invites.length:0;document.querySelectorAll('.bdg').forEach(b=>{b.hidden=!n;b.textContent=n;b.setAttribute('aria-label',n+' waiting')});
+Plans.sync();const n=h?h.asks.length+h.invites.length+Plans.waiting():0;document.querySelectorAll('.bdg').forEach(b=>{b.hidden=!n;b.textContent=n;b.setAttribute('aria-label',n+' waiting')});
 const L=feed().slice(0,3);if(L.length)$('hFriends').innerHTML=feedHtml(L);
 drawTab()}
 const IC={scan:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/>',qr:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z"/>',code:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'};
@@ -2589,14 +2602,14 @@ function drawTab(){const el=$('frP');if(!el||!frOpen())return;
 if(!Y||Y.out||(!user&&sb)){el.innerHTML=`<div class="card"><h2>Play with friends</h2><p class="mute" style="margin:4px 0 12px">With a free account you can add friends, see the rounds they finish and score live rounds together.</p><button class="b p" data-fa="acct" style="width:100%">Create account or sign in</button></div>`;return}
 const h=home;if(!h){el.innerHTML='<p class="mute" style="margin:14px 2px">'+(navigator.onLine===false?'No signal. Your friends will show up when you are back online.':'Loading your friends…')+'</p>';return}
 const canInv=S.round.active&&course(),last={};feed().forEach(x=>{last[x.r.who]=last[x.r.who]||x});const F=feed().slice(0,10),on=f=>(h.live||[]).includes(f.id),fr=[...h.friends].sort((a,b)=>on(b)-on(a));
-el.innerHTML=invites(h)+(h.asks.length?`<div class="card frask"><h2>Friend requests</h2>${askRows(h)}</div>`:'')
+el.innerHTML=invites(h)+Plans.asks()+(h.asks.length?`<div class="card frask"><h2>Friend requests</h2>${askRows(h)}</div>`:'')
 +`<div class="card"><h2>Add a friend</h2><div class="frts">${tile('scan','scan','Scan a player')}${tile('qr','qr','My QR code')}${tile('code','code','Find by username')}</div></div>
 <div class="card"><h2>Your friends${h.friends.length?` <span class="mute">${h.friends.length}</span>`:''}</h2>${fr.map(f=>{const x=last[f.id];return`<div class="frow"><button class="fro" data-fo="${esc(f.id)}">${ini(f.name)}<span><strong>${esc(f.name)}</strong><br>${on(f)?'<span class="live">Playing now</span>':`<span class="mute">${x?`${x.T.t} (${vpTxt(x.T.vp)}) at ${esc(x.r.course||'a course')}`:'No rounds yet'}</span>`}</span></button>${canInv?invBtn(f.id):'<span class="chev" aria-hidden="true">›</span>'}</div>`}).join('')}${h.sent.map(f=>`<div class="frow"><button class="fro" data-fo="${esc(f.id)}">${ini(f.name)}<span><strong>${esc(f.name)}</strong><br><span class="mute">Waiting for an answer</span></span></button><button class="b s" data-fno="${esc(f.id)}">Cancel</button></div>`).join('')}
 ${h.friends.length||h.sent.length?'':'<p class="mute" style="margin:6px 0 0">No friends added yet. If you are together, scan their code. If not, find them by username.</p>'}</div>`
-+(F.length?`<div class="card"><h2>What they've played</h2>${feedHtml(F)}</div>`:'')}
++Plans.card()+(F.length?`<div class="card"><h2>What they've played</h2>${feedHtml(F)}</div>`:'')}
 const invBtn=id=>{const d=Live.invited(id);return`<button class="b s ${d?'':'p'}" data-fi="${esc(id)}" ${d?'disabled':''}>${d?'Invited':'Invite'}</button>`};
 // Every friend button, wherever it is drawn.
-async function friendTap(e){const b=e.target.closest('button');if(!b)return;const{fa,fo,fi,fno,fyes,frm,jn,no}=b.dataset;
+async function friendTap(e){const b=e.target.closest('button');if(!b)return;if(b.closest('#frP'))Plans.tap(e);const{fa,fo,fi,fno,fyes,frm,jn,no}=b.dataset;
 if(fa==='scan')QR.scan();else if(fa==='qr')QR.mine();else if(fa==='code')openFind();else if(fa==='user')openUser();else if(fa==='acct')need('Friends need an account, so you can find each other.',()=>openFriends());
 else if(fo){if(home?.friends.some(f=>f.id===fo))Pal.show(fo);else QR.player({id:fo})}else if(jn)Live.openJoin(jn);
 else if(no){b.disabled=true;try{ok(await sb.rpc('live_decline',{p_code:no}))}catch(x){}loadHome()}
@@ -2632,7 +2645,7 @@ const q=new URLSearchParams(location.search),f=q.get('friend'),k=q.get('p'),code
 drawAcct();askGoogle();if(back){fromGoogle(code,q.get('error'));return}
 if(Y&&!Y.out)load().then(async()=>{if(!user){drawAcct();return}await sync();await account();loadHome()}).catch(()=>{note='No signal. Changes are kept on this phone and will save when you are back online.';drawAcct();dirty(60000)});
 if(f||k){if(!Y||Y.out)jset('dgc-link',{f,k,at:Date.now()});follow({f,k})}else askWelcome()}
-return{on,start,need,invBtn,goFriends,friendTap,openFind,invites:()=>user?invites(home):'',share,here,frErr,sync,openFriends,loadHome,open,pending,rpc:async(n,a)=>{await load();if(!user)throw new Error('sign_in');return ok(await sb.rpc(n,a))},get sb(){return sb},get acct(){return acct},get user(){return user},get home(){return home}}})();
+return{on,start,need,invBtn,goFriends,friendTap,openFind,invites:()=>user?invites(home):'',share,here,frErr,sync,openFriends,loadHome,redrawHome:drawHome,open,pending,rpc:async(n,a)=>{await load();if(!user)throw new Error('sign_in');return ok(await sb.rpc(n,a))},get sb(){return sb},get acct(){return acct},get user(){return user},get home(){return home}}})();
 
 /* ---------- live scorecards ----------
    L is the shared round this phone is in. L.s holds each score as the server last had it, so any difference is
@@ -3042,6 +3055,110 @@ addEventListener('online',()=>soon(1500));document.addEventListener('visibilityc
 return{on,start,near,find,open,peek,share,sheet,fill,btn,flush,fresh}})();
 function sfLibFill(el,q){if(Lib.on)Lib.fill(el,q)}
 
+/* ---------- planned rounds and calendar (Edgar, Dec 31) ----------
+   Plan a round at a course and time, invite friends, they answer, and it lands on everyone's calendar.
+   Length = holes x minutes per hole. Times show in the planner's time zone, with the zone named when this phone is in another one.
+   The last list is kept on the phone, so the calendar opens without signal. */
+const Plans=(()=>{
+const KEY='dgc-plans',who=()=>{const y=jget('dgc-sync',null);return y&&!y.out?y.uid:null};
+let all=[],of=null,mon=null,day='';
+const own=()=>{const c=jget(KEY,null);return c&&c.uid===who()&&Array.isArray(c.list)?c.list:null};
+const fmt=(t,tz,o)=>{try{return new Date(t).toLocaleString(undefined,{...o,timeZone:tz})}catch(e){return new Date(t).toLocaleString(undefined,o)}};
+const clock=(t,tz)=>{const o={hour:'numeric',minute:'2-digit'};return fmt(t,tz,o)};
+const zone=p=>{const o={hour:'numeric',minute:'2-digit',day:'numeric'};if(fmt(p.at,p.tz,o)===fmt(p.at,undefined,o))return'';try{return' '+new Intl.DateTimeFormat(undefined,{timeZone:p.tz,timeZoneName:'short'}).formatToParts(p.at).find(x=>x.type==='timeZoneName').value}catch(e){return''}};
+const ymd=(t,tz)=>{const P={};let f;const o={year:'numeric',month:'2-digit',day:'2-digit'};try{f=new Intl.DateTimeFormat('en-US',{...o,timeZone:tz})}catch(e){f=new Intl.DateTimeFormat('en-US',o)}f.formatToParts(t).forEach(x=>P[x.type]=x.value);return`${P.year}-${P.month}-${P.day}`};
+const dur=m=>{const h=Math.floor(m/60),r=m%60;return[h?h+' hr':'',r||!h?r+' min':''].filter(Boolean).join(' ')};
+const mins=p=>p.holes*p.pace,end=p=>p.at+mins(p)*6e4,dayT=(p,o={weekday:'long',month:'long',day:'numeric'})=>fmt(p.at,p.tz,o);
+const endT=p=>clock(end(p),p.tz)+(ymd(end(p),p.tz)!==ymd(p.at,p.tz)?' next day':'');
+const span=p=>clock(p.at,p.tz)+' to '+endT(p)+zone(p);
+const ask=p=>!p.mine&&!p.off&&p.answer==null&&end(p)>Date.now(),gone=p=>!p.mine&&p.off&&end(p)>Date.now();
+const on=p=>!p.off&&(p.mine||p.answer===true);
+const clean=L=>(Array.isArray(L)?L:[]).filter(p=>p&&UUID.test(p.id)&&Number.isFinite(+p.at)).map(p=>({...p,at:+p.at,holes:+p.holes||18,pace:+p.pace||5,course:String(p.course||'A course'),people:Array.isArray(p.people)?p.people:[]}));
+const going=p=>{const y=p.people.filter(x=>x.a===true&&!x.me).map(x=>x.name),w=p.people.filter(x=>x.a==null&&!x.me).length,A=[...(p.mine?[]:[p.host]),...y];return(A.length?'With '+A.join(', '):p.people.length?'':'Just you')+(w?(A.length?' · ':'')+w+' waiting':'')||'No one can make it yet'};
+const stat=p=>p.off?'<span class="pnw">Cancelled</span>':ask(p)?'<span class="pnw">'+(p.moved?'Changed, answer again':'Waiting for your answer')+'</span>':p.answer===false?'<span class="mute">You said no</span>':`<span class="mute">${esc(going(p))}</span>`;
+const row=p=>`<button class="pnr ${p.off?'off':''}" data-pn="${esc(p.id)}"><span class="pnd"><i>${esc(fmt(p.at,p.tz,{month:'short'}))}</i><b>${esc(fmt(p.at,p.tz,{day:'numeric'}))}</b></span><span><strong>${esc(p.course)}</strong><br><span class="mute">${esc(fmt(p.at,p.tz,{weekday:'short'})+', '+span(p))}</span><br>${stat(p)}</span><span class="chev" aria-hidden="true">›</span></button>`;
+const next=()=>all.filter(p=>on(p)&&end(p)>Date.now()).sort((a,b)=>a.at-b.at);
+const waiting=()=>all.filter(p=>ask(p)||gone(p)).length;
+function asks(){return all.filter(p=>ask(p)||gone(p)).map(p=>`<div class="card hround"><div><span class="live">${p.off?'Round cancelled':p.moved?'Round changed':'Round invite'}</span><strong>${p.off?esc(p.course):esc(p.host)+(p.moved?' changed the plan':' wants to play')}</strong><span class="mute">${p.off?`${esc(p.host)} called off ${esc(dayT(p))}`:`${esc(p.course)}<br>${esc(dayT(p)+', '+span(p))}`}</span></div>${p.off?`<button class="b s" style="flex:none" data-pno="${esc(p.id)}">OK</button>`:`<button class="b p" style="flex:none" data-pn="${esc(p.id)}">Answer</button>`}</div>`).join('')}
+function card(){const N=next().slice(0,3);return`<div class="card"><div class="row" style="justify-content:space-between"><h2>Your calendar</h2><button class="b s" data-pcal>Open</button></div>${N.length?N.map(row).join(''):'<p class="mute" style="margin:6px 0 10px">No rounds planned. Pick a course and time, and invite friends.</p>'}<button class="b" style="width:100%;margin-top:6px" data-pnew>＋ Plan a round</button></div>`}
+function draw(){const el=$('hPlans');if(!el)return;el.innerHTML=asks()+card();if($('calG'))drawCal()}
+function set(L){all=clean(L);of=who();jset(KEY,{uid:who(),list:all})}
+async function load(){if(!Cloud.user)return;const was=own(),uid=who();let L;try{L=await Cloud.rpc('plans_home')}catch(e){return}if(who()!==uid)return;set(L);
+if(was){const old=new Map(was.map(p=>[p.id,p]));const M=[];for(const p of all){const o=old.get(p.id);if(ask(p)&&(!o||o.at!==p.at||o.course!==p.course))M.push(`${p.host} ${p.moved?'changed the round at':'invited you to play at'} ${p.course}`);
+else if(p.mine&&o)for(const x of p.people){const y=o.people.find(z=>z.id===x.id);if(y&&y.a!==x.a&&x.a!=null)M.push(x.a?`${x.name} is in for ${dayT(p,{weekday:'long'})}`:`${x.name} can't make ${dayT(p,{weekday:'long'})}`)}}
+if(M.length)toast(M.slice(0,2).join('. '))}
+Cloud.redrawHome();const d=$('pnD');if(d&&!$('ov').hidden){const p=all.find(x=>x.id===d.dataset.id);if(!p){closeOv();toast('That round is no longer planned')}else if(JSON.stringify(p)!==d.dataset.v)show(p.id)}}
+const err=e=>/bad_time/.test(e.message)?'Pick a time that is still ahead, within about a year.':/not_friends/.test(e.message)?'One of those players is no longer on your friends list.':/no_plan/.test(e.message)?'That round was changed or called off.':/too_many/.test(e.message)?'That is a lot of plans for one day. Try again tomorrow.':/round_full/.test(e.message)?'A round holds up to 20 players.':'Could not reach your account. Check your signal and try again.';
+const head=(t,x='Done')=>`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2 style="overflow-wrap:anywhere">${t}</h2><button class="b s" id="cX">${x}</button></div>`;
+const top=()=>{$('ov').querySelector('.card').scrollTop=0};
+
+/* calendar: a month at a time, with the picked day (or everything coming up) under it */
+function cal(){const n=new Date();mon=[n.getFullYear(),n.getMonth()];day='';
+openOv(`${head('Your calendar')}<div class="calh"><button class="b s" id="calP" aria-label="Previous month">‹</button><b id="calT" aria-live="polite"></b><button class="b s" id="calN" aria-label="Next month">›</button></div><div class="calg" id="calG"></div><div id="calL" style="margin-top:14px"></div><button class="b p" id="calA" style="width:100%;margin-top:10px">＋ Plan a round</button>`);
+$('cX').onclick=closeOv;const go=k=>{const d=new Date(mon[0],mon[1]+k,1);mon=[d.getFullYear(),d.getMonth()];day='';drawCal()};$('calP').onclick=()=>go(-1);$('calN').onclick=()=>go(1);
+$('calG').onclick=e=>{const b=e.target.closest('[data-d]');if(b){day=day===b.dataset.d?'':b.dataset.d;drawCal()}};$('calA').onclick=()=>form({day:day>=ymd(Date.now())?day:''});drawCal();top();load()}
+function drawCal(){const[y,m]=mon,first=new Date(y,m,1),n=new Date(y,m+1,0).getDate(),now=ymd(Date.now()),by={};all.filter(p=>!p.off&&p.answer!==false).forEach(p=>(by[ymd(p.at,p.tz)]=by[ymd(p.at,p.tz)]||[]).push(p));
+$('calT').textContent=first.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+const wd=Array.from({length:7},(_,i)=>new Date(2023,0,1+i).toLocaleDateString(undefined,{weekday:'short'}));
+$('calG').innerHTML=wd.map(w=>`<span>${w}</span>`).join('')+'<span></span>'.repeat(first.getDay())+Array.from({length:n},(_,i)=>{const d=`${y}-${String(m+1).padStart(2,'0')}-${String(i+1).padStart(2,'0')}`,L=by[d]||[];
+return`<button data-d="${d}" class="${d<now?'past':d===now?'now':''}" aria-pressed="${d===day}" aria-label="${esc(new Date(y,m,i+1).toLocaleDateString(undefined,{month:'long',day:'numeric'}))}${L.length?', '+L.length+' planned':''}">${i+1}<i>${L.slice(0,3).map(p=>`<u class="${on(p)?'':'w'}"></u>`).join('')}</i></button>`}).join('');
+const L=(day?all.filter(p=>ymd(p.at,p.tz)===day):all.filter(p=>end(p)>Date.now())).sort((a,b)=>a.at-b.at);
+$('calL').innerHTML=`<h3 style="margin:0 0 6px">${day?esc(new Date(day+'T12:00').toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})):'Coming up'}</h3>${L.map(row).join('')||`<p class="mute" style="margin:0">${day?'Nothing planned this day.':'No rounds planned yet.'}</p>`}`}
+
+/* one plan: times, who is coming, and what you can do about it */
+function show(id){const p=all.find(x=>x.id===id);if(!p){toast('That round is no longer planned');return}
+const A=[{name:p.mine?'You':p.host,t:'Planned it'},...p.people.map(x=>({name:x.me?'You':x.name,t:x.a===true?'Going':x.a===false?"Can't make it":'Waiting',a:x.a}))],over=end(p)<Date.now(),c=mine(p),soon=!over&&p.at-Date.now()<12*36e5;
+openOv(`<div id="pnD"></div>${head(esc(p.course))}<p class="mute" style="margin:2px 0 12px">${[p.layout,p.city,p.holes+' holes'].filter(Boolean).map(esc).join(' · ')}</p>
+<p style="margin:0 0 10px;font-size:18px"><strong>${esc(dayT(p))}</strong>${p.off?' <span class="pnw">Cancelled</span>':''}</p>${est(p)}
+<h3 style="margin:16px 0 4px">Who's playing</h3>${A.map(x=>`<div class="frow"><span class="fav">${esc(String(x.name||'?').slice(0,1).toUpperCase())}</span><span><strong>${esc(x.name)}</strong></span><span class="${x.t==='Waiting'?'pnw':'mute'}" style="flex:none">${x.t}</span></div>`).join('')}
+<div class="pna">${over||p.off?'':p.mine?`${soon?'<button class="b p" id="pnG">Start this round</button>':''}<div class="row"><button class="b" id="pnC">Change</button><button class="b" id="pnS">Text the plan</button></div><button class="b" id="pnX">Cancel this round</button>`
+:`${soon&&p.answer&&c?'<button class="b p" id="pnG">Start this round</button>':''}<div class="row"><button class="b ${p.answer===true?'':'p'}" id="pnY" ${p.answer===true?'disabled':''}>${p.answer===true?"✓ You're going":"I'm in"}</button><button class="b" id="pnN" ${p.answer===false?'disabled':''}>Can't make it</button></div>`}
+${!c&&UUID.test(p.lib||'')?'<button class="b" id="pnL">See the course</button>':''}</div>`);
+$('pnD').dataset.id=p.id;$('pnD').dataset.v=JSON.stringify(p);top();$('cX').onclick=closeOv;
+if($('pnY'))$('pnY').onclick=()=>answer(p,true);if($('pnN'))$('pnN').onclick=()=>answer(p,false);if($('pnL'))$('pnL').onclick=()=>{closeOv();Lib.peek(p.lib)};
+if($('pnC'))$('pnC').onclick=()=>form({p});if($('pnS'))$('pnS').onclick=()=>Cloud.share('Disc golf',`Disc golf at ${p.course} on ${dayT(p)}, ${span(p)}. Answer in DG Caddy:`,Cloud.here());if($('pnG'))$('pnG').onclick=()=>begin(p,c);
+if($('pnX'))$('pnX').onclick=async e=>{const b=e.target;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=p.people.length?'Tap again to cancel it for everyone':'Tap again to cancel it';return}b.disabled=true;
+try{await Cloud.rpc('plan_cancel',{p_id:p.id});closeOv();toast('Round cancelled');await load()}catch(x){b.disabled=false;toast(err(x))}}}
+const est=p=>`<div class="pne"><span>Start<b>${esc(clock(p.at,p.tz)+zone(p))}</b></span><span>About<b>${dur(mins(p))}</b></span><span>Finish<b>${esc(endT(p))}</b></span></div><p class="mute" style="font-size:13px;margin:6px 2px 0">${p.holes} holes at ${p.pace} min each. Bigger groups take longer.</p>`;
+async function answer(p,yes,quiet){document.querySelectorAll('#pnY,#pnN').forEach(b=>b.disabled=true);try{await Cloud.rpc('plan_answer',{p_id:p.id,p_yes:yes});if(!quiet){closeOv();toast(yes?'You are in. It is on your calendar.':`${p.host} will see you can't make it.`)}await load()}catch(x){toast(err(x));if($('pnD'))show(p.id);load()}}
+const nm=x=>(String(x.name||x.course||'')+'|'+(x.layout||'')).trim().toLowerCase();
+const mine=p=>S.courses.find(c=>p.lib&&c.lib===p.lib)||S.courses.find(c=>nm(c)===nm(p));
+/* day of: the usual round setup, with the friends who said yes already ticked for the live round */
+function begin(p,c){if(!c){closeOv();toast('Pick the course to start');startFlow();return}closeOv();roundSetup(c.id,false,{ready:true});
+const yes=new Set(p.mine?p.people.filter(x=>x.a===true).map(x=>x.id):[]);document.querySelectorAll('#rsI [data-inv]').forEach(x=>{if(yes.has(x.dataset.inv)){x.checked=true;x.dispatchEvent(new Event('change',{bubbles:true}))}})}
+
+/* plan a round, or change one. o: {p} to change, {c} a course picked elsewhere, {day} from the calendar */
+function form(o={}){Cloud.need('Planning a round needs an account, so your friends can answer.',()=>open(o))}
+async function open({p,c,day}){if(!Cloud.home)await Cloud.loadHome();
+const L=[...S.courses].sort((a,b)=>(a.name||'').localeCompare(b.name||'')),fr=Cloud.home?.friends||[],extra=(p?.people||[]).filter(x=>!fr.some(f=>f.id===x.id)),G=new Set((p?.people||[]).map(x=>x.id));
+let own=c&&!L.some(x=>x.id===c.id)?{name:c.name,city:c.city,layout:c.layout,lib:c.lib,holes:c.holes.length}:p&&!mine(p)?{name:p.course,city:p.city,layout:p.layout,lib:p.lib,holes:p.holes}:null;
+const sel=own?'own':c?c.id:p?mine(p).id:L[0]?.id||'else',pad=x=>String(x).padStart(2,'0');let pace=p?.pace||jget('dgc-pace',5),t=p?new Date(p.at):null;const D=t?`${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`:day||ymd(Date.now()+864e5),T=t?pad(t.getHours())+':'+pad(t.getMinutes()):day===ymd(Date.now())?pad(Math.min(23,new Date().getHours()+1))+':00':'09:00';
+openOv(`${head(p?'Change the round':'Plan a round','Cancel')}<form class="pnf" id="pnF"><label>Course<select id="pfC">${own?`<option value="own">${esc(own.name+(own.layout?' · '+own.layout:''))}</option>`:''}${L.map(x=>`<option value="${esc(x.id)}">${esc(x.name+(x.layout?' · '+x.layout:''))}</option>`).join('')}<option value="else">Somewhere else…</option></select></label>
+<div class="two" id="pfE"><label>Course name<input id="pfN" maxlength="80" autocomplete="off"></label><label>Holes<input id="pfH" type="number" inputmode="numeric" min="1" max="72" value="18"></label></div>
+<div class="two"><label>Date<input id="pfD" type="date" value="${D}" min="${ymd(Date.now())}" required></label><label>Start time<input id="pfT" type="time" value="${T}" required></label></div>
+<div><span class="lbl" style="margin:0">Minutes per hole</span><div class="pnp" id="pfP">${[3,4,5,7].map(n=>`<button type="button" data-m="${n}">${n}</button>`).join('')}<input id="pfM" type="number" inputmode="numeric" min="1" max="30" placeholder="Other" aria-label="Other minutes per hole"></div></div>
+<div id="pfS" aria-live="polite"></div>
+<div><h3 style="margin:0 0 4px">Invite friends</h3>${fr.length||extra.length?`<div id="pfI">${[...fr,...extra].map(f=>`<label class="rsrow"><span>${esc(f.name)}</span><input type="checkbox" class="sw" data-g="${esc(f.id)}" ${G.has(f.id)?'checked':''}></label>`).join('')}</div>`:'<p class="mute" style="margin:0">No friends added yet. You can still plan it for yourself and invite people later.</p>'}</div>
+<p class="cerr" id="pfX" role="alert" hidden></p><button class="b p" id="pfG"></button></form>`);top();
+$('pfC').value=sel;$('pfM').value=[3,4,5,7].includes(pace)?'':pace;$('cX').onclick=()=>p?show(p.id):closeOv();
+const pick=()=>{const v=$('pfC').value;if(v==='own')return own;if(v==='else')return{name:$('pfN').value.trim(),holes:Math.round(+$('pfH').value)||0};const x=S.courses.find(k=>k.id===v);return{name:x.name,city:x.city,layout:x.layout,lib:x.lib,holes:x.holes.length}};
+const at=()=>new Date($('pfD').value+'T'+$('pfT').value).getTime(),tz=()=>Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
+const upd=()=>{const k=pick(),a=at();$('pfE').hidden=$('pfC').value!=='else';$('pfP').querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===pace));$('pfS').innerHTML=a&&k.holes>0&&pace>0?est({at:a,tz:tz(),holes:k.holes,pace}):'';$('pfG').textContent=p?'Save changes':G.size?`Send ${G.size} invite${G.size>1?'s':''}`:'Add to my calendar'};
+$('pnF').oninput=e=>{if(e.target.id==='pfM')pace=Math.round(+e.target.value)||0;if(e.target.dataset.g)e.target.checked?G.add(e.target.dataset.g):G.delete(e.target.dataset.g);$('pfX').hidden=true;upd()};
+$('pfP').onclick=e=>{const b=e.target.closest('[data-m]');if(b){pace=+b.dataset.m;$('pfM').value='';upd()}};
+const say=(m,id)=>{$('pfX').textContent=m;$('pfX').hidden=false;if(id)$(id).focus()};
+$('pnF').noValidate=true;$('pnF').onsubmit=async e=>{e.preventDefault();const k=pick(),a=at();if(!k.name)return say('Give the course a name.','pfN');if(!(k.holes>=1&&k.holes<=72))return say('Holes should be between 1 and 72.','pfH');if(!a)return say('Pick a date and time.','pfD');if(a<Date.now()-6e4)return say('That time has already passed.','pfT');if(!(pace>=1&&pace<=30))return say('Minutes per hole should be between 1 and 30.','pfM');
+const b=$('pfG'),was=b.textContent;b.disabled=true;b.textContent='Saving…';try{const id=await Cloud.rpc('plan_save',{p_id:p?.id||null,p_course:String(k.name).slice(0,80),p_city:String(k.city||'').slice(0,80),p_layout:String(k.layout||'').slice(0,80),p_lib:UUID.test(k.lib||'')?k.lib:null,p_holes:k.holes,p_pace:pace,p_starts:new Date(a).toISOString(),p_tz:tz(),p_friends:[...G]});jset('dgc-pace',pace);await load();
+toast(p?(G.size?'Saved. Your friends see the change.':'Saved'):G.size?'Invites sent. They show up in their app.':'On your calendar');if(all.some(x=>x.id===id))show(id);else closeOv()}catch(x){b.disabled=false;b.textContent=was;say(err(x))}};upd()}
+
+function tap(e){const b=e.target.closest('button');if(!b)return;const{pn,pno}=b.dataset;if(pn)show(pn);else if(pno){const p=all.find(x=>x.id===pno);b.disabled=true;if(p)answer(p,false,true)}else if('pcal'in b.dataset)cal();else if('pnew'in b.dataset)form()}
+function start(){if(!Cloud.on)return;$('hPlans').onclick=tap;document.addEventListener('click',e=>{if(e.target.closest('#calL'))tap(e)});sync();
+/* any course you look at can be planned instead of played now */
+const _cp=coursePreview;coursePreview=(c,o)=>{_cp(c,o);const g=$('pvGo');if(!g||S.round.active)return;const b=document.createElement('button');b.className='b';b.id='pvPl';b.textContent='Plan for later';g.after(b);b.onclick=()=>{closeOv();if(pvMap){pvMap.remove();pvMap=null}form({c})}}}
+/* sign-out or another account: show only what belongs to whoever is signed in now */
+const sync=()=>{if(!Cloud.on)return;if(of!==who()){of=who();all=clean(own())}draw()};
+return{start,load,draw,sync,waiting,form,cal,show,tap,asks,card}})();
+
 /* ---------- Jarvis says (header quips) ---------- */
 const Quip=(()=>{let last='',timer=0,hold=0;const el=$('quip'),sp=el.querySelector('span');
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -3084,7 +3201,7 @@ $('impGo').onclick=()=>{try{const d=JSON.parse($('impT').value);if(!Array.isArra
 const merge=(cur,inc)=>{const m=new Map(cur.map(x=>[x.id,x]));inc.forEach(x=>{const y={...x};delete y.kind;m.set(y.id,y)});return[...m.values()]};
 S.discs=merge(S.discs,d.discs);S.courses=merge(S.courses,d.courses);if(d.bags?.list?.length)S.bags=d.bags;if(d.profile){const p={...d.profile};delete p.kind;S.profile={...S.profile,...p}}
 lsSave();renderAll();$('impT').value='';$('impT').hidden=$('impGo').hidden=true;toast(`Loaded ${d.discs.length} discs and ${d.courses.length} courses`)}catch(e){toast('That backup text could not be read')}};
-updResume();Live.start();Pal.start();Cloud.start();Lib.start();
+updResume();Live.start();Pal.start();Cloud.start();Lib.start();Plans.start();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 
