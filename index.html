@@ -481,6 +481,7 @@ body.noTrk #rThrow,body.noTrk #rUndoT,body.noTrk #rLie,body.noTrk #rShots{displa
 #pvI{margin:10px 2px;font-size:14.5px}.pvh{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px}.pvh button{flex:none;min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}.pvh button.no{opacity:.5}.pvh button[aria-pressed=true]{background:var(--pine2);color:var(--onpine2,#fff);opacity:1}
 .pvgo{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));padding:8px 0 calc(16px + env(safe-area-inset-bottom));margin-bottom:calc(-16px - env(safe-area-inset-bottom));background:var(--card)}.pvgo .b{width:100%}
 #mapv{overflow:clip}html,body{overflow-x:hidden;overscroll-behavior-x:none}
+.nlk{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:600 14px var(--fb);text-decoration:none}.nlk.wide{display:flex;min-height:44px;margin:4px 0 12px}#cNear .cmeta span:empty{display:none}
 #ov{z-index:80}#toast{z-index:90}
 .acct{display:flex;gap:12px;align-items:center;justify-content:space-between}
 .acct p{margin:2px 0 0}
@@ -753,7 +754,7 @@ nav button,.ptog button{position:relative}.ptog.three{grid-template-columns:repe
 <li><b>People who scan your QR code</b> see the same, and can join the live round you are playing. Each code works for up to 15 minutes. The camera picture stays on the phone that scans.</li>
 <li><b>Friends you accept</b> also see your username, how many discs you have, the course, date and your scores for rounds you finish, the stats and rating worked out from them, and when you are playing a live round. Not your card mates, throws, steps, discs, chats or location.</li>
 <li><b>Courses you share</b> can be found by every player: the name, city, holes and map, marked as mapped by the community, never by name. Your star rating and difficulty vote count toward the course, and so do your scores there, but players only see the averages and totals. Your review, hole notes and photo stay yours. Rounds marked Only me are left out.</li>
-<li><b>To list shared courses near you</b>, the app sends your location rounded to about half a mile.</li>
+<li><b>To list courses near you</b>, the app sends your location rounded to about half a mile. If you are signed in, our server also sends that rounded location to DiscGolfAPI, without your name or account.</li>
 <li><b>Rounds you plan</b> are seen by you and the friends you invite: course, date, start time, pace, and who is invited with their answers.</li>
 <li><b>In a live round</b>, everyone in it sees the course and map, player names and scores, and can enter scores. Those scores stay on their cards.</li>
 <li><b>Questions you ask <span data-cn>Jarvis</span></b> and disc photos you snap go to Anthropic with your own API key.</li>
@@ -1139,7 +1140,7 @@ try{await navigator.clipboard.writeText(t);toast('Scorecard copied. Paste it in 
 $('plShare').onclick=()=>shareCard(S.plays.find(x=>x.id===plOpen));
 $('scShare').onclick=()=>{archiveRound();shareCard(S.plays.find(x=>x.id===S.round.rid))};
 /* ---------- find courses near me ---------- */
-$('nearMe').onclick=()=>{$('cSQ').value='';cQ='';renderCourses();findCourses('')};
+$('nearMe').onclick=()=>{if(typeof setNear==='function'){setNear(!nearOn);return}$('cSQ').value='';cQ='';renderCourses();findCourses('')};
 $('scClose').onclick=()=>{$('cardSheet').hidden=true};
 $('scPrev').onclick=()=>cardGo(-1);$('scNext').onclick=()=>cardGo(1);
 $('scFull').onclick=e=>{const g=$('scGrid');g.hidden=!g.hidden;e.currentTarget.setAttribute('aria-pressed',!g.hidden);if(!g.hidden)drawGrid()};
@@ -1552,7 +1553,7 @@ if(k==='wx')$('cWx').click();else if(k==='throw'){const c=course();ask(c?`What s
 $('chBack').onclick=()=>tab('home');
 $('hrGo').onclick=()=>{if(typeof openMapView==='function'&&$('resumeBar')){$('resumeBar').click()}else{tab('caddy');$('holeSheet').hidden=false;openCard()}};
 $('v-home').addEventListener('click',e=>{const pl=e.target.closest('[data-pl]'),hp=e.target.closest('[data-hp]');if(pl)openPlay(pl.dataset.pl);if(hp)roundSetup(hp.dataset.hp);
-if(e.target.closest('#hMoreC'))tab('courses');if(e.target.closest('#hAll'))goRounds();if(e.target.closest('#hStats,#hProgAll'))goProg();if(e.target.closest('#hAddC')){tab('courses');$('nearMe').click()}});
+if(e.target.closest('#hMoreC'))tab('courses');if(e.target.closest('#hAll'))goRounds();if(e.target.closest('#hStats,#hProgAll'))goProg();if(e.target.closest('#hAddC')){tab('courses');typeof setNear==='function'?setNear(true):$('nearMe').click()}});
 let cSort='recent',cDiff='',cFavOnly=false,cQ='';
 const SORTS=[['recent','Recent'],['name','Name'],['rating','Rating'],['played','Most played'],['near','Closest']];
 const estT=n=>{const m=Math.round(n*4.4);return m>=60?`${Math.floor(m/60)} hr ${m%60} min`:`${m} min`};
@@ -1562,9 +1563,9 @@ function ccard(c,o={}){const n=c.holes?.length||+c.nholes||0,mi=typeof courseMil
 const M=c.com||{},df=M.diff||c.diff,diff=df?`<span><i class="ddot" style="background:${DCOL[df]||'#888'}"></i>${esc(df)}</span>`:'';
 return`<div class="ccard"><div class="cimg" ${cImg(c)}>${c.photo||typeof satThumb==='function'&&satThumb(c)?'':`<span class="cini">${esc(c.name.slice(0,1))}</span>`}${o.near?'':`<button class="cfav" data-fav="${esc(c.id)}" aria-pressed="${!!c.fav}" aria-label="Save ${esc(c.name)}">${c.fav?'★':'☆'}</button>`}</div>
 <div class="cbody"><strong class="cname">${esc(c.name)}</strong><div class="cmeta"><span>${esc(c.city||'')}</span>${mi!=null?`<span class="cmi">➤ ${mi<10?mi.toFixed(1):Math.round(mi)} mi</span>`:''}${n?`<span>⛳ ${n}</span>`:''}${M.stars?`<span>★ ${M.stars.toFixed(1)} (${M.starsN})</span>`:c.rate||c.webRate?`<span>★ ${c.rate||(+c.webRate).toFixed(1)}</span>`:''}</div>
-<div class="cmeta">${diff}${n?`<span>Est. ${estT(n)}</span>`:''}${pl?`<span>Played ${pl}×</span>`:''}${c.lib?`<span>${M.mapped>=M.n?'All':M.mapped+' of '+M.n} holes mapped by the community</span>`:''}</div>
+<div class="cmeta">${diff}${n?`<span>Est. ${estT(n)}</span>`:''}${pl?`<span>Played ${pl}×</span>`:''}${c.lib?`<span>${M.mapped>=M.n?'All':M.mapped+' of '+M.n} holes mapped by the community</span>`:o.map?`<span>${esc(o.map)}</span>`:''}</div>
 ${(c.tags||[]).length?`<div class="ctags">${c.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}
-${o.near?`<p class="mute" style="margin:6px 0 0;font-size:13.5px">${esc(c.about||'')}</p><div class="row" style="gap:6px;margin-top:10px"><button class="b s p" data-nadd="${o.i}">Save course</button><button class="b s" data-nplay="${o.i}">Play</button></div>`:`<div class="row" style="gap:6px;margin-top:10px"><button class="b s" data-play="${esc(c.id)}">Play</button><button class="b s" data-cmap="${esc(c.id)}">Map</button><button class="b s" data-ec="${esc(c.id)}">Edit</button>${typeof Lib!=='undefined'?Lib.btn(c):''}</div>`}</div></div>`}
+${o.near?`<p class="mute" style="margin:6px 0 0;font-size:13.5px">${esc(c.about||'')}</p><div class="row" style="gap:6px;margin-top:10px"><button class="b s p" data-nadd="${o.i}">Save course</button><button class="b s" data-nplay="${o.i}">Play</button>${o.dir||''}</div>`:`<div class="row" style="gap:6px;margin-top:10px"><button class="b s" data-play="${esc(c.id)}">Play</button><button class="b s" data-cmap="${esc(c.id)}">Map</button><button class="b s" data-ec="${esc(c.id)}">Edit</button>${typeof Lib!=='undefined'?Lib.btn(c):''}${o.dir||''}</div>`}</div></div>`}
 function renderCourses(){const el=$('courses');$('cSort').textContent='⇅ '+SORTS.find(x=>x[0]===cSort)[1];$('cDiff').textContent='◆ '+(cDiff||'Any difficulty');$('cFav').setAttribute('aria-pressed',cFavOnly);
 const q=cQ.toLowerCase(),last={},cnt={};S.plays.forEach(r=>{last[r.courseId]=Math.max(last[r.courseId]||0,r.started);cnt[r.courseId]=(cnt[r.courseId]||0)+1});
 let L=S.courses.filter(c=>(!q||(c.name+' '+(c.city||'')).toLowerCase().includes(q))&&(!cDiff||(c.com?.diff||c.diff)===cDiff)&&(!cFavOnly||c.fav));
@@ -1573,15 +1574,18 @@ L.sort(cSort==='name'?(a,b)=>a.name.localeCompare(b.name):cSort==='rating'?(a,b)
 $('cMineH').hidden=!S.courses.length;
 el.innerHTML=L.length?L.map(c=>ccard(c)).join(''):S.courses.length?'<p class="mute">No saved courses match. Press search to look on the web.</p>':'<p class="mute">No saved courses yet. Tap Near me, or search for a course.</p>';
 drawNear()}
-function drawNear(){const N=S.nearby,el=$('cNear');if(!N?.list?.length){el.innerHTML=N?.msg?`<p class="mute">${esc(N.msg)}</p>`:'';return}
+/* where a list of looked-up courses came from */
+const nearSrc=N=>N.src==='osm'?(typeof osmCredit==='function'?osmCredit(N):'Course data © OpenStreetMap contributors.'):'';
+function drawNear(){const N=S.nearby,el=$('cNear');if(typeof nearOn!=='undefined'&&nearOn){nearView(el);return}if(!N?.list?.length){el.innerHTML=N?.msg?`<p class="mute">${esc(N.msg)}</p>`:'';return}
 const have=new Set(S.courses.map(c=>c.name.toLowerCase()));const L=N.list.map((c,i)=>({c,i})).filter(x=>!have.has(String(x.c.name).toLowerCase())&&(!cDiff||x.c.diff===cDiff));
-el.innerHTML=`<h2 class="csec">${esc(N.title||'Nearby')}</h2>${L.length?L.map(x=>ccard(x.c,{near:true,i:x.i})).join(''):'<p class="mute">You have saved all of these.</p>'}<p class="mute" style="font-size:12.5px">${N.src==='osm'?'Course data © OpenStreetMap contributors.':`Found with a web search${N.at?' on '+new Date(N.at).toLocaleDateString():''}. Ratings and details come from public course listings and can be off.`}</p>`}
+el.innerHTML=`<h2 class="csec">${esc(N.title||'Nearby')}</h2>${L.length?L.map(x=>ccard(x.c,{near:true,i:x.i})).join(''):'<p class="mute">You have saved all of these.</p>'}<p class="mute" style="font-size:12.5px">${N.src==='osm'?nearSrc(N):`Found with a web search${N.at?' on '+new Date(N.at).toLocaleDateString():''}. Ratings and details come from public course listings and can be off.`}</p>`}
 async function findCourses(q){let where=S.profile.city||'',ll=null;
-if(!q){try{if(typeof gpsOnce==='function'){const w=await gpsOnce().catch(()=>null);if(w&&w.lat){ll=w;where=`${w.lat.toFixed(3)}, ${w.lon.toFixed(3)}`;try{localStorage.setItem('dgc-loc',JSON.stringify({lat:w.lat,lon:w.lon}))}catch(e){}}}}catch(e){}
-if(!where){toast('Add your city in Profile, Settings, or allow location');return}}
+if(!q){if(typeof nearOn!=='undefined'){S.nearby={...(S.nearby?.q?{}:S.nearby),msg:'Finding your spot…'};drawNear()}try{if(typeof gpsOnce==='function'){const w=await gpsOnce().catch(()=>null);if(w&&w.lat){ll=w;where=`${w.lat.toFixed(3)}, ${w.lon.toFixed(3)}`;try{localStorage.setItem('dgc-loc',JSON.stringify({lat:w.lat,lon:w.lon}))}catch(e){}}}}catch(e){}
+if(!where&&typeof nearOn!=='undefined')where=localStorage.getItem('dgc-loc')||'';
+if(!where){S.nearby={list:[],msg:'Allow location for this app, or add your city in Profile, Settings.'};drawNear();toast('Add your city in Profile, Settings, or allow location');return}}
 S.nearby={title:q?`Results for “${q}”`:'Courses near you',list:[],msg:'Searching…'};drawNear();
 /* Edgar (Dec 24): search OpenStreetMap first (plain lookup, no AI, no key); AI web search only as a backup */
-let osmErr='';if(typeof osmCourses==='function'){try{const list=await osmCourses(q,ll);if(list.length){S.nearby={title:q?`Results for “${q}”`:'Courses near you',list,at:Date.now(),where,q:q||'',src:'osm',msg:''};lsSave();drawNear();return}}catch(e){osmErr=e.message||'map search failed'}}
+let osmErr='';if(typeof osmCourses==='function'){try{const list=await osmCourses(q,ll);if(list.length){S.nearby={off:!q&&!ll,title:q?`Results for “${q}”`:'Courses near you',list,at:Date.now(),where,q:q||'',src:'osm',msg:''};lsSave();drawNear();return}}catch(e){osmErr=e.message||'map search failed'}}
 try{const r=await aiJSON(`${q?`Find disc golf courses matching "${q}" (a course name or a place).`:`List up to 10 disc golf courses closest to ${where}.`} Search the web (UDisc course pages, DG Course Review, park and city websites). Return only JSON {"courses":[{"name":string,"city":"City, ST","holes":number,"lat":number,"lon":number,"miles":number distance from ${where||'the searcher'} or null,"rating":number 0-5 average player rating if listed or null,"difficulty":"Easy"|"Moderate"|"Hard"|"Expert"|null,"tags":["up to 3 short tags like Beginner friendly, Wooded, Scenic, Long, Hilly"],"about":"one short sentence about terrain and what it is known for"}]}${q?'':' sorted by distance'}.`,true);
 const list=(r.courses||[]).filter(c=>c&&c.name).map(c=>({name:String(c.name),city:c.city||'',nholes:+c.holes||0,center:isFinite(+c.lat)&&isFinite(+c.lon)&&+c.lat?{lat:+c.lat,lon:+c.lon,z:17}:null,miles:c.miles,webRate:+c.rating||0,diff:['Easy','Moderate','Hard','Expert'].includes(c.difficulty)?c.difficulty:'',tags:(c.tags||[]).slice(0,3).map(String),about:c.about||''}));
 S.nearby={title:q?`Results for “${q}”`:'Courses near you',list,at:Date.now(),where,q:q||'',msg:list.length?'':'No courses found. Try another search.'};lsSave()}
@@ -1591,9 +1595,9 @@ const co={id:uid(),name:c.name,city:c.city,layout:'',holes:Array.from({length:k}
 if(play&&typeof coursePreview==='function'){const show=()=>coursePreview(co,{back,play:()=>{keep();roundSetup(co.id,false,{ready:true,back:true,prev:show})}});show();return}
 keep();if(play)roundSetup(co.id);else toast(c.name+' saved. Tap Edit, then Look up holes, to fill in the holes.')}
 $('cNear').addEventListener('click',e=>{const a=e.target.closest('[data-nadd]'),p=e.target.closest('[data-nplay]');if(a)addNear(+a.dataset.nadd);if(p)addNear(+p.dataset.nplay,true)});
-$('cSF').onsubmit=e=>{e.preventDefault();const q=$('cSQ').value.trim();cQ=q;renderCourses();if(q){const hit=S.courses.some(c=>(c.name+' '+(c.city||'')).toLowerCase().includes(q.toLowerCase()));findCourses(q);if(hit)toast('Showing your saved matches and web results')}};
-$('cSQ').oninput=e=>{cQ=e.target.value.trim();renderCourses()};
-$('cSort').onclick=()=>{const k=SORTS.findIndex(x=>x[0]===cSort);let n=(k+1)%SORTS.length;if(SORTS[n][0]==='near'&&typeof courseMiles!=='function')n=0;cSort=SORTS[n][0];renderCourses()};
+$('cSF').onsubmit=e=>{e.preventDefault();if(typeof nearOn!=='undefined')nearOn=false;const q=$('cSQ').value.trim();cQ=q;renderCourses();if(q){const hit=S.courses.some(c=>(c.name+' '+(c.city||'')).toLowerCase().includes(q.toLowerCase()));findCourses(q);if(hit)toast('Showing your saved matches and web results')}};
+$('cSQ').oninput=e=>{cQ=e.target.value.trim();if(cQ&&typeof nearOn!=='undefined')nearOn=false;renderCourses()};
+$('cSort').onclick=()=>{if(typeof nearOn!=='undefined')nearOn=false;const k=SORTS.findIndex(x=>x[0]===cSort);let n=(k+1)%SORTS.length;if(SORTS[n][0]==='near'&&typeof courseMiles!=='function')n=0;cSort=SORTS[n][0];renderCourses()};
 $('cDiff').onclick=()=>{const D=['','Easy','Moderate','Hard','Expert'];cDiff=D[(D.indexOf(cDiff)+1)%D.length];renderCourses()};
 $('cFav').onclick=()=>{cFavOnly=!cFavOnly;renderCourses()};
 /* ---------- PR? (Edgar, Dec 31): play against your best full round on this course and layout, hole by hole ----------
@@ -1692,7 +1696,7 @@ const wrow=({c,i})=>`<button class="sfc" data-sfn="${i}"><b>${esc(c.name)}</b><s
 $('sfL').innerHTML=`<form class="sfsearch" id="sfS"><input id="sfQ" type="search" placeholder="Search a course or city" value="${esc(N.q||'')}" enterkeyhint="search"><button class="b s" type="submit">Search</button><button class="b s" type="button" id="sfMe" aria-label="Courses near me">📍 Near me</button></form><button class="b s sfhere" type="button" id="sfHere">➕ Not listed? Start a course right here</button>`
 +(L.length?`<h3 class="rsh">Your courses</h3>`+L.map(row).join(''):'')
 +'<div id="sfLib"></div>'+(N.msg&&!W.length?`<p class="mute">${esc(N.msg)}</p>`:'')
-+(W.length?`<h3 class="rsh">${esc(N.title||'Courses near you')}</h3>`+W.map(wrow).join('')+`<p class="mute" style="font-size:12.5px">${N.src==='osm'?'Course data © OpenStreetMap contributors.':'Found with a web search. Details come from public listings and can be off.'}</p>`:'')
++(W.length?`<h3 class="rsh">${esc(N.title||'Courses near you')}</h3>`+W.map(wrow).join('')+`<p class="mute" style="font-size:12.5px">${N.src==='osm'?nearSrc(N):'Found with a web search. Details come from public listings and can be off.'}</p>`:'')
 +(!L.length&&!W.length&&!N.msg?'<p class="mute">Search for a course, or tap Near me.</p>':'');
 const go=q=>{findCourses(q).then(()=>{if($('sfL'))draw()});draw()};
 $('sfS').onsubmit=e=>{e.preventDefault();go($('sfQ').value.trim())};
@@ -1710,7 +1714,7 @@ $('sfL').onclick=e=>{const l=e.target.closest('[data-sfl]');if(l&&typeof Lib!=='
 let sfAuto=0;
 function refreshRound(){try{if(!$('cardSheet').hidden)drawCard()}catch(e){}try{typeof drawRound==='function'&&drawRound()}catch(e){}renderPlays()}
 function playCourse(p){S.round.courseId=p;S.round.hole=1;S.round.strokes={};S.round.mates={};S.round.shots={};S.round.st={};S.round.walk=0;S.round.rid=uid();S.round.started=Date.now();S.round.past=false;S.round.layout='';S.round.teams=S.round.nextTeams||[];S.round.turn=false;S.round.off=[];S.round.opt={};S.round.pshots={};S.round.meta={};S.round.noStats=false;delete S.round.nextTeams;S.chat=[];saveRound();tab(typeof startPhoneRound==='function'?'home':'caddy');startRound()}
-$('courses').addEventListener('click',e=>{const fv=e.target.closest('[data-fav]');if(fv){const c=S.courses.find(x=>x.id===fv.dataset.fav);c.fav=!c.fav;saveCourse(c);renderCourses();return}const p=e.target.dataset.play,ed=e.target.dataset.ec;if(e.target.dataset.cmap){openCourseMap(e.target.dataset.cmap);return}
+for(const el of[$('courses'),$('cNear')])el.addEventListener('click',e=>{const fv=e.target.closest('[data-fav]');if(fv){const c=S.courses.find(x=>x.id===fv.dataset.fav);c.fav=!c.fav;saveCourse(c);renderCourses();return}const p=e.target.dataset.play,ed=e.target.dataset.ec;if(e.target.dataset.cmap){openCourseMap(e.target.dataset.cmap);return}
 if(p)roundSetup(p);if(ed)courseForm(S.courses.find(c=>c.id===ed))});
 $('addCourse').onclick=()=>courseForm();
 function holeRows(holes){return holes.map((h,i)=>`<tr><td>${i+1}</td><td><input data-k="par" data-i="${i}" type="number" value="${esc(h.par??'')}" style="width:56px"></td><td><input data-k="dist" data-i="${i}" type="number" value="${esc(h.dist??'')}" style="width:76px"></td><td><select data-k="bear" data-i="${i}"><option value="">—</option>${DIRS.map(d=>`<option ${d===h.bear?'selected':''}>${d}</option>`).join('')}</select></td><td><select data-k="elev" data-i="${i}">${['','Flat','Uphill','Downhill','Steep downhill'].map(e=>`<option value="${e}" ${e===(h.elev||'')?'selected':''}>${e||'—'}</option>`).join('')}</select></td><td><input data-k="notes" data-i="${i}" value="${esc(h.notes||'')}" style="min-width:140px"></td></tr>`).join('')}
@@ -2332,7 +2336,7 @@ $('mJarvis').onclick=openJarvis;$('jClose').onclick=closeJarvis;$('jWx').onclick
 /* Course search without AI (Edgar, Dec 24): OpenStreetMap's free data via Overpass (leisure=disc_golf_course),
    Nominatim to turn a typed city into a spot. Only runs when the person searches. Credit: © OpenStreetMap contributors. */
 const OVP=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter'];
-async function ovp(qs){let last;for(const u of OVP){try{const r=await fetch(u,{method:'POST',body:new URLSearchParams({data:qs})});if(r.ok)return await r.json();last=new Error('HTTP '+r.status)}catch(e){last=e}}throw last||new Error('map search failed')}
+async function ovp(qs){let last;for(const u of OVP){try{const r=await fetch(u,{method:'POST',body:new URLSearchParams({data:qs}),signal:soonEnough(12000)});if(r.ok)return await r.json();last=new Error('HTTP '+r.status)}catch(e){last=e}}throw last||new Error('map search failed')}
 async function geoPlace(q){const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&addressdetails=1&countrycodes=us&q='+encodeURIComponent(q));if(!r.ok)return null;const j=await r.json(),x=j[0];if(!x)return null;const a=x.address||{},st=(a['ISO3166-2-lvl4']||'').replace(/^US-/,'');
 return{lat:+x.lat,lon:+x.lon,name:x.name||'',city:[a.city||a.town||a.village||a.hamlet||a.county,st].filter(Boolean).join(', '),town:['city','town','village','hamlet','county','state','administrative','postcode'].includes(x.addresstype||x.type)}}
 function osmMap(els,from){const seen=new Set();return(els||[]).map(e=>{const g=e.tags||{},lat=e.lat??e.center?.lat,lon=e.lon??e.center?.lon;if(lat==null)return null;
@@ -2341,13 +2345,45 @@ const mi=from?distFt(from,{lat,lon})/5280:null;return{name,city,nholes:+(g.holes
 async function osmCourses(q,ll){let at=ll&&ll.lat?ll:null;if(!at)try{at=JSON.parse(localStorage.getItem('dgc-loc')||'null')}catch(e){}
 if(!at&&S.profile.city)at=await geoPlace(S.profile.city).catch(()=>null);
 const T='["leisure"="disc_golf_course"]',head='[out:json][timeout:25];';
-if(!q){if(!at)throw new Error('no location');return osmMap((await ovp(`${head}nwr${T}(around:50000,${at.lat},${at.lon});out center tags 60;`)).elements,at)}
+if(!q){if(!at)throw new Error('no location');return publicNear(at)}
 const rx=q.replace(/[^\p{L}\p{N} '&-]/gu,' ').replace(/\s+/g,' ').trim();if(!rx)return[];
 if(at){const L=osmMap((await ovp(`${head}nwr${T}["name"~"${rx}",i](around:150000,${at.lat},${at.lon});out center tags 25;`)).elements,at);if(L.length)return L}
 const pl=await geoPlace(q).catch(()=>null);if(!pl)return[];const L=osmMap((await ovp(`${head}nwr${T}(around:30000,${pl.lat},${pl.lon});out center tags 40;`)).elements,at||pl);
 /* not on the map as a disc golf course, but the place exists (e.g. a park): offer it so it can be played and mapped */
 if(!pl.town&&pl.name&&!L.some(c=>distFt(c.center,pl)<2000)){const mi=at?Math.round(distFt(at,pl)/528)/10:null;L.unshift({name:pl.name,city:pl.city,nholes:0,center:{lat:pl.lat,lon:pl.lon,z:17},miles:mi,webRate:0,diff:'',tags:[],about:'Not listed as a disc golf course yet. Play it and map the holes as you go.',osm:'place'})}
 return L}
+
+/* ---------- Near me (Edgar, Jan 2): every course around you in one list, closest first ----------
+   Saved courses, community courses and two public lists (DiscGolfAPI through our own server function, OpenStreetMap), with doubles
+   folded together. Not Google's data: its Places terms don't allow it in an app whose maps aren't Google's. Directions open Google Maps. */
+const NEAR_MI=60,soonEnough=ms=>{const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal};
+const cKey=n=>String(n||'').toLowerCase().normalize('NFKD').replace(/\b(disc|disk|frisbee)\s*golf\b|\b(course|dgc|dg|the|park)\b|[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+// Two lists' entries for one course: the same name within 3 miles, a shared word within 2,000 ft, or nearly the same spot.
+function sameCourse(a,b){const p=cPoint(a),q=cPoint(b);if(!p||!q)return 0;const d=distFt(p,q),x=cKey(a.name),y=cKey(b.name);if(x&&x===y)return d<15840?2:0;
+const W=x.split(' ').filter(w=>w.length>2);return d<250||(d<2000&&(!x||!y||W.some(w=>y.split(' ').includes(w))))?1:0}
+// Lists in order of trust. Entries of one list are never folded into each other: a park can hold two courses.
+function foldCourses(lists){const out=[];for(const l of lists){const was=out.slice();for(const c of l){const m=was.find(o=>sameCourse(o,c)===2)||was.find(o=>sameCourse(o,c)===1);
+if(!m){out.push(c);continue}if(m.osm){if(!m.nholes)m.nholes=c.nholes;if(!/,/.test(m.city||'')&&c.city)m.city=c.city;if(!m.about)m.about=c.about||''}}}return out}
+async function dgaNear(at){if(!Cloud.user)return[];const{data,error}=await Promise.race([Cloud.sb.functions.invoke('nearby-courses',{body:{latitude:+at.lat.toFixed(2),longitude:+at.lon.toFixed(2),radius_km:50,limit:25}}),new Promise((_,no)=>setTimeout(()=>no(new Error('slow')),12000))]);
+if(error)throw error;return(data?.courses||[]).map(c=>({name:String(c.name),city:String(c.region_code||'').replace(/^US-/,''),nholes:+c.holes||0,center:{lat:+c.latitude,lon:+c.longitude,z:17},webRate:0,diff:'',tags:[],about:'',osm:'dga/'+c.id})).filter(c=>Number.isFinite(c.center.lat)&&Number.isFinite(c.center.lon))}
+async function osmNear(at){const q=m=>`[out:json][timeout:25];(nwr["leisure"="disc_golf_course"](around:${m},${at.lat},${at.lon});nwr["sport"~"disc_golf"]["leisure"~"^(park|pitch|sports_centre|track)$"]["name"](around:${m},${at.lat},${at.lon}););out center tags 400;`;
+let L=osmMap((await ovp(q(50000))).elements,at);if(!L.length)L=osmMap((await ovp(q(95000))).elements,at);return L}
+async function publicNear(at){const r=await Promise.allSettled([dgaNear(at),osmNear(at)]),L=foldCourses(r.map(x=>x.value||[]));
+if(!L.length&&r.some(x=>x.status==='rejected'))throw new Error('map search failed');
+for(const c of L)c.miles=Math.round(distFt(at,c.center)/528)/10;return L.sort((a,b)=>a.miles-b.miles).slice(0,40)}
+const osmCredit=N=>{const a=(h,t)=>`<a href="${h}" target="_blank" rel="noopener">${t}</a>`,o='© '+a('https://www.openstreetmap.org/copyright','OpenStreetMap contributors');
+return(N.list||[]).some(c=>/^dga/.test(c.osm||''))?`Course data supplied by ${a('https://discgolfapi.com/licence/','DiscGolfAPI')} (ODbL 1.0), including ${o}.`:`Course data ${o}.`};
+let nearOn=false;
+function setNear(on){nearOn=on;if(on){$('cSQ').value='';cQ='';scrollTo(0,0)}renderCourses();if(on&&!findCourses.busy){findCourses.busy=1;findCourses('').finally(()=>{findCourses.busy=0;renderCourses()})}}
+const holesMapped=c=>{const n=c.holes.length,k=c.holes.filter(h=>h.tee&&h.basket).length;return!k?'No holes mapped yet':k===n?'All holes mapped':`${k} of ${n} holes mapped`};
+function nearRows(){const pub=S.nearby&&!S.nearby.q?S.nearby.list||[]:[],at=pub.map((c,i)=>({...c,i,pub:1}));
+return foldCourses([S.courses.filter(cPoint),typeof Lib!=='undefined'?Lib.around():[],at]).map(c=>({c,mi:courseMiles(c)})).filter(x=>x.mi!=null&&x.mi<=NEAR_MI&&(!cDiff||(x.c.com?.diff||x.c.diff)===cDiff)&&(!cFavOnly||x.c.fav)).sort((a,b)=>a.mi-b.mi).slice(0,40)}
+function nearView(el){const N=S.nearby||{},L=nearRows(),wait=/…$/.test(N.msg||''),note=wait?N.msg:N.off?'Your location is off, so this uses your last known spot or city.':L.length&&!N.msg?'':N.msg||(cDiff||cFavOnly?'No courses near you match these filters.':'');
+const dir=c=>{const p=cPoint(c);return`<a class="nlk" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}" target="_blank" rel="noopener">Directions</a>`};
+el.innerHTML=`<h2 class="csec">Closest to you</h2>${note?`<p class="mute" role="status">${esc(note)}</p>`:''}${L.map(({c})=>c.pub?ccard(c,{near:true,i:c.i,map:'No hole map yet',dir:dir(c)}):c.holes?ccard(c,{map:holesMapped(c),dir:dir(c)}):Lib.card(c,dir(c))).join('')}
+<a class="nlk wide" href="https://www.google.com/maps/search/?api=1&query=disc+golf+course" target="_blank" rel="noopener">Look on Google Maps too</a>
+${N.src==='osm'&&(N.list||[]).length?`<p class="mute" style="font-size:12.5px">${osmCredit(N)}</p>`:''}`}
+{const _r=renderCourses;renderCourses=()=>{_r();$('nearMe').setAttribute('aria-pressed',nearOn);$('courses').hidden=nearOn;if(nearOn)$('cMineH').hidden=true}}
 
 /* ---------- course preview (Edgar, Dec 26): see the whole course before starting a round, so a wrong pick shows right away ---------- */
 let pvMap=null;
@@ -2962,11 +2998,13 @@ const stars=c=>c.stars?`★ ${c.stars.toFixed(1)} (${c.starsN})`:'';
 const mapTxt=c=>!c.mapped?'No holes mapped yet':c.mapped>=c.n?'All holes mapped':`${c.mapped} of ${c.n} holes mapped`;
 const dot=d=>`<span><i class="ddot" style="background:${DCOL[d]||'#888'}"></i>${esc(d)}</span>`;
 const have=id=>S.courses.some(c=>c.lib===id);
-function card(x){const mi=courseMiles(x),u=satThumb(x);return`<div class="ccard"><div class="cimg" ${u?`style="background-image:url('${u}')"`:''}>${u?'':`<span class="cini">${esc(x.name.slice(0,1))}</span>`}</div>
+function card(x,dir=''){const mi=courseMiles(x),u=satThumb(x);return`<div class="ccard"><div class="cimg" ${u?`style="background-image:url('${u}')"`:''}>${u?'':`<span class="cini">${esc(x.name.slice(0,1))}</span>`}</div>
 <div class="cbody"><strong class="cname">${esc(x.name)}${x.layout?` <span class="mute">${esc(x.layout)}</span>`:''}</strong><div class="cmeta"><span>${esc(x.city)}</span>${mi!=null?`<span class="cmi">➤ ${mi<10?mi.toFixed(1):Math.round(mi)} mi</span>`:''}<span>⛳ ${x.nholes}</span>${x.com.stars?`<span>${stars(x.com)}</span>`:''}</div>
 <div class="cmeta">${x.com.diff?dot(x.com.diff):''}<span>${mapTxt(x.com)}</span>${x.com.isNew?'<span class="lnew">New</span>':''}</div>
-<p class="mute lby">Mapped by the community</p><div class="row" style="gap:6px;margin-top:10px"><button class="b s p" data-lsave="${esc(x.id)}">Save course</button><button class="b s" data-lplay="${esc(x.id)}">Play</button></div></div></div>`}
-function draw(){const el=$('cLib');if(!el)return;const L=R.list.filter(x=>!have(x.id)&&(!cDiff||x.com.diff===cDiff));
+<p class="mute lby">Mapped by the community</p><div class="row" style="gap:6px;margin-top:10px"><button class="b s p" data-lsave="${esc(x.id)}">Save course</button><button class="b s" data-lplay="${esc(x.id)}">Play</button>${dir}</div></div></div>`}
+// Community courses not on this phone yet, for the Near me list.
+const around=()=>R.k.startsWith('n:')?R.list.filter(x=>!have(x.id)):[];
+function draw(){const el=$('cLib');if(!el)return;if(nearOn){el.innerHTML='';drawNear();return}const L=R.list.filter(x=>!have(x.id)&&(!cDiff||x.com.diff===cDiff));
 el.innerHTML=L.length&&!cFavOnly?`<h2 class="csec">Community courses</h2>${L.map(card).join('')}`:''}
 // Save a copy on this phone. Resolves to the local course id.
 async function open(id){const c=await get(id);return c&&keep(c)}
@@ -3043,15 +3081,15 @@ function played(c){if(!c||c.asked||(c.lib?c.rate:!Cloud.user||!c.holes.some(h=>h
 const btn=c=>!on?'':c.lib?`<button class="b s" data-lcom="${esc(c.id)}">Community</button>`:`<button class="b s" data-lshare="${esc(c.id)}">Share</button>`;
 const on=Cloud.on;
 function start(){if(!on)return;rawPut=put;const _p=put;put=(id,o)=>{const r=_p(id,o);if(id.startsWith('course-')&&o.lib)soon();return r};
-const box=document.createElement('div');box.id='cLib';$('cNear').before(box);box.onclick=tap;
+const box=document.createElement('div');box.id='cLib';$('cNear').before(box);box.onclick=tap;$('cNear').addEventListener('click',tap);
 const _r=renderCourses;renderCourses=()=>{_r();draw();clearTimeout(typing);typing=setTimeout(look,400)};
-$('courses').addEventListener('click',e=>{const s=e.target.dataset.lshare,m=e.target.dataset.lcom;if(s)share(s);if(m)sheet(m)});
+for(const el of[$('courses'),$('cNear')])el.addEventListener('click',e=>{const s=e.target.dataset.lshare,m=e.target.dataset.lcom;if(s)share(s);if(m)sheet(m)});
 const _s=roundSetup;roundSetup=(id,edit,opt)=>{if(!edit&&id)fresh(id);return _s(id,edit,opt)};
 const _f=courseForm;courseForm=c=>{_f(c);if(c)return;const had=new Set(S.courses.map(x=>x.id)),b=$('cSave'),go=b.onclick;b.onclick=()=>{go();const x=S.courses.find(y=>!had.has(y.id));if(x)share(x.id,true)}};
 const _a=archiveRound;archiveRound=d=>{const c=course();_a(d);if(d&&S.plays.some(r=>r.id===S.round.rid&&!r.noStats))played(c)};
 const _t=tab;tab=t=>{_t(t);if(t==='courses'){look();linked().forEach(c=>fresh(c.id))}};
 addEventListener('online',()=>soon(1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)soon(1500)});soon(4000)}
-return{on,start,near,find,open,peek,share,sheet,fill,btn,flush,fresh}})();
+return{on,start,near,around,card,find,open,peek,share,sheet,fill,btn,flush,fresh}})();
 function sfLibFill(el,q){if(Lib.on)Lib.fill(el,q)}
 
 /* ---------- planned rounds and calendar (Edgar, Dec 31) ----------
